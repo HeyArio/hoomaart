@@ -126,7 +126,7 @@
     x.font = `600 ${15 * k}px Vazir, sans-serif`; x.fillStyle = 'rgba(255,255,255,.92)'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6 * k; x.textAlign = 'left'; x.fillText('hoomaart.ir', 14 * k, H - 14 * k);
     const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)); if (!blob) return;
     const file = new File([blob], 'hooma-art-wall.jpg', { type: 'image/jpeg' });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [file], title: 'Hooma Art' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [file], title: 'Hoomaa Private Club' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); say('saved', 3000);
   });
 

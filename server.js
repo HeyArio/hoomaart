@@ -1,4 +1,4 @@
-// Hooma Art — zero-dependency Node server (Node 18+).
+// Hoomaa Private Club — zero-dependency Node server (Node 18+).
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -220,4 +220,4 @@ const server = http.createServer(async (req, res) => {
     if (!e.code) console.error(e);
   }
 });
-server.listen(PORT, HOST, () => console.log(`Hooma Art on http://${HOST}:${PORT}${ADMIN_PASSWORD ? '' : '  (admin disabled: set ADMIN_PASSWORD)'}`));
+server.listen(PORT, HOST, () => console.log(`Hoomaa Private Club on http://${HOST}:${PORT}${ADMIN_PASSWORD ? '' : '  (admin disabled: set ADMIN_PASSWORD)'}`));

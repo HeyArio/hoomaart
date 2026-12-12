@@ -1,0 +1,37 @@
+/* Hoomaa Private Club brand layer (Dec 2026). Loaded after the other sheets: colour, type and the crown mark only. */
+@font-face{font-family:"Cinzel";src:url(/fonts/cinzel-latin.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sorts Mill Goudy";src:url(/fonts/sortsmillgoudy-latin.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(/fonts/jost-300-latin.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:"Jost";src:url(/fonts/jost-400-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --teal:#045269; --teal-d:#02394B; --gold:#BE902F; --gold-l:#D2A54A; --ivory:#F6F1E7; --paper:#FBF8F1; --ink:#1C1B18;
+  --i:#0B3442; --i2:#5F584D; --tile:#F1EADC; --rule:rgba(11,52,66,.12); --glass:rgba(251,248,241,.72);
+  --bg:var(--paper); --bg-2:var(--ivory); --fg:#0B3442; --fg-2:#5F584D; --wall:var(--ivory);
+  --display:"Markazi","Vazir",serif; --body:"Vazir",system-ui,sans-serif;
+}
+html[lang=en]{--display:"Sorts Mill Goudy",Georgia,serif; --body:"Jost",system-ui,sans-serif}
+html,body{background:var(--paper)}
+body{color:var(--ink)}
+html[lang=fa] h1,html[lang=fa] h2{font-weight:500!important}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] h3{font-weight:400!important;letter-spacing:-.01em!important}
+h1,h2{color:var(--teal-d)}
+::selection{background:var(--teal);color:#fff}
+/* the name: crown, then HOOMAA PRIVATE CLUB in Cinzel capitals, or هوما کلاب in Markazi */
+.brand{gap:10px;color:var(--teal-d)}
+.brand .mark{width:34px;height:15px;fill:var(--gold);stroke:none;flex:none}
+.brand .en{font-family:"Cinzel",serif;font-weight:400;text-transform:uppercase;letter-spacing:.16em;font-size:.82rem}
+.brand .fa{font-family:"Markazi",serif;font-weight:600;font-size:1.3rem}
+/* buttons and current page in brand teal; hover deep teal */
+.btn.primary,header.top .nav a.cta-m{background:var(--teal)!important;color:#fff!important}
+.btn.primary:hover{background:var(--teal-d)!important}
+.btn{background:var(--tile)}
+.btn:hover{background:#E8DFCC}
+/* gold hairlines on the header and footer */
+header.top{border-color:rgba(190,144,47,.28)}
+.foot{background:var(--teal-d);color:#C9D3D3;border-top:1px solid var(--gold)}
+.foot .brand,.fcols .brand{color:var(--ivory)}
+.foot .brand .mark{fill:var(--gold-l)}
+.fcols b{color:var(--gold-l);font-weight:500}
+.fcols a{color:#C9D3D3}
+.fcols a:hover{color:#fff}
+.fend{border-top-color:rgba(210,165,74,.35)}

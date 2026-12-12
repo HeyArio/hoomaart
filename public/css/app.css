@@ -3,7 +3,7 @@
 @font-face{font-family:"Vazir";src:url(/fonts/vazirmatn-arabic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Vazir";src:url(/fonts/vazirmatn-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2010-2027}
 
-/* Hooma Art. A dark viewing room: the work is the only colour on the page. */
+/* Hoomaa Private Club. A dark viewing room: the work is the only colour on the page. */
 :root{
   --bg:#fff; --bg-2:#f5f5f7; --fg:#111113; --fg-2:#6e6e73; --hair:rgba(0,0,0,.1);
   --wall:#f5f5f7; --wall-2:#ececee; --paper:#fff; --ink:#111113; --mist:#6e6e73; --line:rgba(0,0,0,.12);

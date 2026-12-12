@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>هوما آرت | Hooma Art</title>
+<title>هوما کلاب | Hoomaa Private Club</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/vazirmatn-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/app.css">
 <link rel="stylesheet" href="/css/light.css">
+<link rel="stylesheet" href="/css/brand.css">
 <style>
 /* One landing per audience. White wall, large works, one accent colour taken from a work. */
 body{--ac:#111}
@@ -112,7 +113,7 @@ html[lang=en] .link3{line-height:1.5}
 <div id="heroSlot"></div>
 <div class="livewrap"><div id="live"></div></div>
 <main id="page"></main>
-<div id="arcSlot" hidden><section class="arc-sec"><div class="wrap"><h2><span class="fa">مجموعهٔ نخست</span><span class="en">The first collection</span></h2><p class="sub2"><span class="fa">هفت عکس از عکاس هوما آرت. روی هر اثر بزنید تا صفحه‌اش باز شود.</span><span class="en">Seven photographs by Hooma Art's photographer. Tap any work to open its page.</span></p></div><div class="arc" id="arc"></div><div class="wrap" style="justify-content:center;margin-top:8px"><a class="btn primary" href="/gallery#collection"><span class="fa">همهٔ مجموعه</span><span class="en">The whole collection</span></a></div></section></div>
+<div id="arcSlot" hidden><section class="arc-sec"><div class="wrap"><h2><span class="fa">مجموعهٔ نخست</span><span class="en">The first collection</span></h2><p class="sub2"><span class="fa">هفت عکس از عکاس هوما کلاب. روی هر اثر بزنید تا صفحه‌اش باز شود.</span><span class="en">Seven photographs by Hoomaa Private Club's photographer. Tap any work to open its page.</span></p></div><div class="arc" id="arc"></div><div class="wrap" style="justify-content:center;margin-top:8px"><a class="btn primary" href="/gallery#collection"><span class="fa">همهٔ مجموعه</span><span class="en">The whole collection</span></a></div></section></div>
 <footer class="foot" id="foot"></footer>
 <script src="/js/site.js"></script>
 <script src="/js/lite.js"></script>
@@ -122,66 +123,66 @@ html[lang=en] .link3{line-height:1.5}
 'use strict';
 (() => {
   const WA = 'https://wa.me/989123800864';
-  // Every statement below comes from the Hooma Art business document. Nothing is estimated or invented.
+  // Every statement below comes from the Hoomaa Private Club business document. Nothing is estimated or invented.
   const P = {
     collectors: {
       img: ['/img/spaces/home-evening.jpg', '/img/works/parishan-lake.jpg'],
       fa: { who: 'برای مجموعه‌داران', h1: 'اثر را پیش از خرید، در فضای خودتان ببینید.', ld: 'همین پایین امتحان کنید: فضا و اثر را انتخاب کنید و اثر را روی دیوار جابه‌جا کنید.',
         cta: [['مجموعه را ببینید', '/gallery#collection'], ['درخواست بازدید خصوصی', '/join?role=collector']],
-        vh: 'آنچه هوما آرت به شما می‌دهد',
+        vh: 'آنچه هوما کلاب به شما می‌دهد',
         vals: [['دیدن، پیش از تصمیم', 'اثر را در خانه‌ای واقعی می‌بینید، همان‌جا که قرار است زندگی کند.', 'هر اثر با نور گالری، در خانه‌ای با طراحی یک معمار شناخته‌شده.'], ['خصوصی', 'دعوت به نام شما', 'بلیتی فروخته نمی‌شود و فهرست مهمانان به هیچ‌کس داده نمی‌شود.'], ['اندازهٔ واقعی', 'روی دیوار خودتان', 'با دوربین گوشی، اثر را در اندازهٔ واقعی روی دیوار خانه‌تان می‌بینید.'], ['بدون فشار', 'گفت‌وگو، نه سبد خرید', 'قیمت در گفت‌وگو اعلام می‌شود و خرید رو در رو انجام می‌شود.']],
         jh: 'مسیر شما، از دعوت‌نامه تا دیوار خانه',
         steps: [['دعوت به نام', 'شخصاً دعوت می‌شوید.'], ['یک شب در خانه‌ای معماری‌شده', 'حدود پنجاه مهمان.'], ['گوشی رو به اثر', 'داستان و مشخصات اثر باز می‌شود.', 'اسکنر را امتحان کنید', '/scan'], ['روی دیوار خودتان', 'در خانه، در اندازهٔ واقعی.', 'امتحان کنید', '/wall'], ['بازدید خصوصی', 'زمانش را با شما هماهنگ می‌کنیم.'], ['خرید، رو در رو', 'بدون پرداخت آنلاین.']],
-        xh: 'مجموعهٔ نخست', xl: 'هفت عکس از عکاس هوما آرت. قیمت هر اثر با درخواست شما اعلام می‌شود.',
+        xh: 'مجموعهٔ نخست', xl: 'هفت عکس از عکاس هوما کلاب. قیمت هر اثر با درخواست شما اعلام می‌شود.',
         ch: 'اثری چشمتان را گرفته است؟', cc: [['درخواست بازدید خصوصی', '/join?role=collector'], ['پرسش در واتس‌اپ', WA]] },
       en: { who: 'For collectors', h1: 'See the work in your own space before you buy it.', ld: 'Try it just below: choose a space and a work, and move the work on the wall.',
         cta: [['See the collection', '/gallery#collection'], ['Request a private viewing', '/join?role=collector']],
-        vh: 'What Hooma Art gives you',
+        vh: 'What Hoomaa Private Club gives you',
         vals: [['See before you decide', 'You see the work in a real home, the kind of place it will live in.', 'Every work under gallery lighting, in a home by a known architect.'], ['Private', 'Invited by name', 'No tickets are sold, and the guest list is shared with no one.'], ['True size', 'On your own wall', 'Through your phone camera you see the work at true size on your wall at home.'], ['No pressure', 'A conversation, not a cart', 'The price is shared in conversation and the purchase is made in person.']],
         jh: 'Your path, from the invitation to your wall',
         steps: [['Invited by name', 'You are invited personally.'], ['One evening in an architect\'s house', 'About fifty guests.'], ['Phone toward the work', 'Its story and details open.', 'Try the scanner', '/scan'], ['On your own wall', 'At home, at true size.', 'Try it', '/wall'], ['A private viewing', 'We arrange a time with you.'], ['The purchase, in person', 'No online payment.']],
-        xh: 'The first collection', xl: 'Seven photographs by Hooma Art\'s photographer. Prices are shared on request.',
+        xh: 'The first collection', xl: 'Seven photographs by Hoomaa Private Club\'s photographer. Prices are shared on request.',
         ch: 'Has a work caught your eye?', cc: [['Request a private viewing', '/join?role=collector'], ['Ask on WhatsApp', WA]] },
     },
     artists: {
       img: ['/img/works/beyond-the-visible.jpg', '/img/works/echo-of-the-soul.jpg'],
       fa: { who: 'برای هنرمندان', h1: 'اثر خودتان را در یک فضای واقعی ببینید.', ld: 'عکس اثرتان را همین پایین اضافه کنید. خریدار هم دقیقاً همین را می‌بیند، در خانهٔ خودش.',
         cta: [['اثرم را روی دیوار می‌بینم', '/wall'], ['درخواست همکاری', '/join?role=artist']],
-        vh: 'آنچه هوما آرت به شما می‌دهد',
+        vh: 'آنچه هوما کلاب به شما می‌دهد',
         vals: [['بدون ریسک', 'حضور برای شما هزینه‌ای ندارد. فقط وقتی سهم می‌بریم که اثر فروخته شود.', 'سهم ما درصدی است که برای هر اثر با شما توافق و در قرارداد امانت نوشته می‌شود.'], ['خریدار', 'مخاطب جدی', 'مجموعه‌دارها و خانواده‌هایی که برای خانه‌شان اثر می‌خرند.'], ['فضا', 'خانه‌ای واقعی', 'اثر شما در فضایی معماری‌شده دیده می‌شود، نه فقط روی دیوار سفید.'], ['ابزار', 'صفحه‌ای برای هر اثر', 'با نام و روایت شما، اسکن با دوربین و نمایش روی دیوار خریدار.']],
         jh: 'همکاری، در چهار قدم',
         steps: [['انتخاب اثر، با هم', 'آثاری که با فضا هم‌خوان باشد.'], ['توافق مکتوب', 'قیمت را شما تأیید می‌کنید.'], ['نمایش در فضا و روی سایت', 'با نام و روایت شما.'], ['فروش و تسویه', 'اگر فروخته نشود، هزینه‌ای ندارید.']],
-        xh: 'تعهد ما به هنرمند', list: ['قیمت را شما تأیید می‌کنید.', 'هیچ تصویری از اثر بدون موافقت شما منتشر نمی‌شود.', 'نام شما بدون اجازهٔ کتبی در تبلیغات حامی به کار نمی‌رود.', 'حمل، نصب و بیمهٔ اثر در مدت امانت با هوما آرت است.', 'هوما آرت راهی در کنار گالری است، نه به جای آن.', 'عکس شما روی گوشی خودتان می‌ماند، مگر خودتان بفرستید.'],
+        xh: 'تعهد ما به هنرمند', list: ['قیمت را شما تأیید می‌کنید.', 'هیچ تصویری از اثر بدون موافقت شما منتشر نمی‌شود.', 'نام شما بدون اجازهٔ کتبی در تبلیغات حامی به کار نمی‌رود.', 'حمل، نصب و بیمهٔ اثر در مدت امانت با هوما کلاب است.', 'هوما کلاب راهی در کنار گالری است، نه به جای آن.', 'عکس شما روی گوشی خودتان می‌ماند، مگر خودتان بفرستید.'],
         ch: 'در یک دقیقه، اثرتان را روی دیوار ببینید.', cc: [['اثرم را روی دیوار می‌بینم', '/wall'], ['درخواست همکاری', '/join?role=artist']] },
       en: { who: 'For artists', h1: 'See your own work in a real space.', ld: 'Add a photo of your work just below. A buyer sees exactly this, in their own home.',
         cta: [['See my work on a wall', '/wall'], ['Send a request to join', '/join?role=artist']],
-        vh: 'What Hooma Art gives you',
+        vh: 'What Hoomaa Private Club gives you',
         vals: [['No risk', 'Taking part costs you nothing. We earn only when the work sells.', 'Our share is a percentage agreed with you per work and written into the consignment agreement.'], ['Buyers', 'A serious audience', 'Collectors and families who buy art for their homes.'], ['Space', 'A real home', 'Your work is seen in a designed space, not only on a white wall.'], ['Tools', 'A page per work', 'With your name and story, camera scan, and a view on the buyer\'s wall.']],
         jh: 'Working together, in four steps',
         steps: [['We choose the works together', 'Works that suit the space.'], ['A written agreement', 'You approve the price.'], ['Shown in the space and online', 'With your name and story.'], ['Sale and payment', 'If it doesn\'t sell, you pay nothing.']],
-        xh: 'What we commit to', list: ['You approve the price.', 'No image of your work is published without your agreement.', 'Your name is not used in sponsor advertising without written permission.', 'Transport, installation and insurance during consignment are on Hooma Art.', 'Hooma Art is a channel alongside galleries, not instead of them.', 'Your photo stays on your phone unless you send it.'],
+        xh: 'What we commit to', list: ['You approve the price.', 'No image of your work is published without your agreement.', 'Your name is not used in sponsor advertising without written permission.', 'Transport, installation and insurance during consignment are on Hoomaa Private Club.', 'Hoomaa Private Club is a channel alongside galleries, not instead of them.', 'Your photo stays on your phone unless you send it.'],
         ch: 'See your work on a wall, in a minute.', cc: [['See my work on a wall', '/wall'], ['Send a request to join', '/join?role=artist']] },
     },
     investors: {
       img: ['/img/spaces/hall-hung.jpg', '/img/works/galaxy.jpg'],
       fa: { who: 'برای سرمایه‌گذاران', h1: 'فناوری ما: اثر، در فضای خریدار، پیش از خرید.', ld: 'این همان ابزاری است که خریدار و هنرمند استفاده می‌کنند. خودتان امتحان کنید.',
         cta: [['گفت‌وگو در واتس‌اپ', WA], ['مجموعه را ببینید', '/gallery']],
-        vh: 'چرا هوما آرت',
+        vh: 'چرا هوما کلاب',
         vals: [['مدل', 'هزینهٔ رویداد را حامی می‌پردازد. درآمد از سهم فروش آثار می‌آید.', 'هنرمند اثر را به امانت می‌دهد و صاحب فضا یک شب از فضایش را. هر دو بدون هزینه.'], ['محصول', 'ساخته شده و کار می‌کند', 'صفحهٔ هر اثر، اسکن با دوربین، نمایش روی دیوار، درخواست‌ها و پنل مدیریت.'], ['داده', 'علاقهٔ واقعی، قابل اندازه‌گیری', 'هر بازدید، اسکن و درخواست شمرده می‌شود، بدون ذخیرهٔ اطلاعات بازدیدکننده.'], ['بازار', 'تهران، از شبکهٔ بنیان‌گذاران', 'خریداران از شبکهٔ شخصی بنیان‌گذاران می‌آیند و با نام دعوت می‌شوند.']],
         jh: 'یک رویداد چطور کار می‌کند',
-        steps: [['حامی', 'هزینهٔ میزبانی یک شب را می‌پردازد.'], ['فضا', 'صاحب فضا یک شب میزبان است.'], ['آثار', 'هنرمندان اثر را به امانت می‌دهند.'], ['مهمانان', 'حدود پنجاه نفر، با نام.'], ['فروش', 'رو در رو. هوما آرت سهم می‌برد.']],
+        steps: [['حامی', 'هزینهٔ میزبانی یک شب را می‌پردازد.'], ['فضا', 'صاحب فضا یک شب میزبان است.'], ['آثار', 'هنرمندان اثر را به امانت می‌دهند.'], ['مهمانان', 'حدود پنجاه نفر، با نام.'], ['فروش', 'رو در رو. هوما کلاب سهم می‌برد.']],
         xh: 'حمایت از رویداد نخست', figs: [['۷۵۰', 'میلیون تومان، هزینهٔ کامل میزبانی که حامی اصلی می‌پردازد'], ['۵۰', 'مهمان، هر کدام با نام'], ['۱۵', 'میلیون تومان، حدود هزینهٔ هر مهمان']],
-        fine: 'حامی سرمایه‌گذار نیست و سهمی در سود نمی‌گیرد. سهم هوما آرت از هر فروش با هنرمند توافق می‌شود. درآمدهای بعدی (عضویت، جایگاه ویژه، ابزار برای گالری‌ها و صاحبان فضا) هنوز تصمیم‌گیری نشده‌اند.',
+        fine: 'حامی سرمایه‌گذار نیست و سهمی در سود نمی‌گیرد. سهم هوما کلاب از هر فروش با هنرمند توافق می‌شود. درآمدهای بعدی (عضویت، جایگاه ویژه، ابزار برای گالری‌ها و صاحبان فضا) هنوز تصمیم‌گیری نشده‌اند.',
         sh: 'امروز کجا هستیم', status: [[1, 'کار می‌کند', 'پلتفرم روی hoomaart.ir'], [1, 'روی سایت', 'مجموعهٔ نخست: هفت عکس'], [0, 'قدم بعدی', 'جذب نخستین هنرمندان'], [0, 'در حال آماده‌سازی', 'رویداد نخست، با حامی'], [0, 'رویداد نخست می‌سنجد', 'آیا شبکهٔ خریداران می‌آید و می‌خرد'], [0, 'پس از رویداد نخست', 'درآمد تکرارشونده']],
         ch: 'بقیه‌اش را حضوری بگوییم.', cc: [['گفت‌وگو در واتس‌اپ', WA], ['مجموعه را ببینید', '/gallery']] },
       en: { who: 'For investors', h1: 'Our technology: the work, in the buyer\'s space, before the sale.', ld: 'This is the same tool buyers and artists use. Try it yourself.',
         cta: [['Talk on WhatsApp', WA], ['See the collection', '/gallery']],
-        vh: 'Why Hooma Art',
+        vh: 'Why Hoomaa Private Club',
         vals: [['Model', 'A sponsor pays for the event. Income comes from a share of artwork sales.', 'The artist consigns the work and the space owner gives one evening. Neither pays.'], ['Product', 'Built and working', 'A page per work, camera scan, wall view, requests and an admin panel.'], ['Data', 'Real, measurable interest', 'Every view, scan and request is counted, with nothing stored about the visitor.'], ['Market', 'Tehran, from the founders\' network', 'Buyers come from the founders\' personal network and are invited by name.']],
         jh: 'How one event works',
-        steps: [['Sponsor', 'Pays the hosting cost of one evening.'], ['Space', 'The owner hosts for one evening.'], ['Works', 'Artists consign their works.'], ['Guests', 'About fifty, by name.'], ['Sale', 'In person. Hooma Art takes a share.']],
+        steps: [['Sponsor', 'Pays the hosting cost of one evening.'], ['Space', 'The owner hosts for one evening.'], ['Works', 'Artists consign their works.'], ['Guests', 'About fifty, by name.'], ['Sale', 'In person. Hoomaa Private Club takes a share.']],
         xh: 'Sponsorship of the first event', figs: [['750', 'million toman, the full hosting cost paid by the lead sponsor'], ['50', 'guests, each invited by name'], ['15', 'million toman, about the cost per guest']],
-        fine: 'The sponsor is not an investor and receives no profit share. Hooma Art\'s share of each sale is agreed with the artist. Later revenue (memberships, promoted placement, tools for galleries and space owners) is not yet decided.',
+        fine: 'The sponsor is not an investor and receives no profit share. Hoomaa Private Club\'s share of each sale is agreed with the artist. Later revenue (memberships, promoted placement, tools for galleries and space owners) is not yet decided.',
         sh: 'Where we are today', status: [[1, 'Working', 'The platform at hoomaart.ir'], [1, 'On the site', 'First collection: seven photographs'], [0, 'Next', 'Signing the first artists'], [0, 'In preparation', 'The first event, with a sponsor'], [0, 'The first event will test', 'Whether the buyer network turns up and buys'], [0, 'After the first event', 'Recurring revenue']],
         ch: 'Let\'s cover the rest in person.', cc: [['Talk on WhatsApp', WA], ['See the collection', '/gallery']] },
     },
@@ -217,7 +218,7 @@ html[lang=en] .link3{line-height:1.5}
 
   function render(l) {
     const d = P[who], t = d[l], o = OTHER[l];
-    document.title = (l === 'fa' ? 'هوما آرت | ' : 'Hooma Art | ') + t.who;
+    document.title = (l === 'fa' ? 'هوما کلاب | ' : 'Hoomaa Private Club | ') + t.who;
     const v = V[l];
     let x = '';
     if (who === 'artists') x = '<section><div class="wrap"><h2>' + esc(t.xh) + '</h2><ul class="list2">' + t.list.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul></div></section>';

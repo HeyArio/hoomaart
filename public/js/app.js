@@ -8,14 +8,14 @@ const Hooma = window.Hooma = {
   T: {
     fa: { edition: 'نسخه', frame: 'قاب', search: 'جست‌وجوی عنوان یا هنرمند', all: 'همه', allArtists: 'همهٔ هنرمندان', one: 'اثر', many: 'اثر', askArtist: (n) => `دربارهٔ آثار ${n} سؤال دارم.`,
       cat: { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ دستی', sculpture: 'مجسمه', calligraphy: 'خوشنویسی', other: 'دیگر' },
-      collection: 'مجموعهٔ هوما آرت', medium: 'تکنیک', year: 'سال', size: 'ابعاد', price: 'قیمت', status: 'وضعیت', avail: 'موجود', sold: 'فروخته‌شده', onreq: 'با درخواست', cm: 'سانتی‌متر',
+      collection: 'مجموعهٔ هوما کلاب', medium: 'تکنیک', year: 'سال', size: 'ابعاد', price: 'قیمت', status: 'وضعیت', avail: 'موجود', sold: 'فروخته‌شده', onreq: 'با درخواست', cm: 'سانتی‌متر',
       attached: 'عکس اثرتان پیوست شد. نام و شمارهٔ تماس را بنویسید و بفرستید.', sending: 'در حال ارسال…', sent: 'درخواست شما ثبت شد. به‌زودی با شما تماس می‌گیریم.', missing: 'نام و شمارهٔ تماس را وارد کنید.', failed: 'ارسال نشد. اتصال اینترنت را بررسی کنید و دوباره بفرستید.', rate: 'چند درخواست پشت سر هم فرستاده‌اید. کمی بعد دوباره امتحان کنید.', big: 'حجم عکس زیاد است. عکس کوچک‌تری انتخاب کنید.',
-      askWork: (t) => `درخواست بازدید خصوصی برای اثر «${t}»`, waWork: (t, u) => `سلام، دربارهٔ اثر «${t}» در هوما آرت سؤال دارم.\n${u}`, waHello: 'سلام، از سایت هوما آرت پیام می‌دهم.' },
+      askWork: (t) => `درخواست بازدید خصوصی برای اثر «${t}»`, waWork: (t, u) => `سلام، دربارهٔ اثر «${t}» در هوما کلاب سؤال دارم.\n${u}`, waHello: 'سلام، از سایت هوما کلاب پیام می‌دهم.' },
     en: { edition: 'Edition', frame: 'Framing', search: 'Search a title or an artist', all: 'All', allArtists: 'All artists', one: 'work', many: 'works', askArtist: (n) => `I have a question about works by ${n}.`,
       cat: { painting: 'Painting', photography: 'Photography', print: 'Printmaking', sculpture: 'Sculpture', calligraphy: 'Calligraphy', other: 'Other' },
-      collection: 'Hooma Art collection', medium: 'Medium', year: 'Year', size: 'Size', price: 'Price', status: 'Status', avail: 'Available', sold: 'Sold', onreq: 'On request', cm: 'cm',
+      collection: 'Hoomaa Private Club collection', medium: 'Medium', year: 'Year', size: 'Size', price: 'Price', status: 'Status', avail: 'Available', sold: 'Sold', onreq: 'On request', cm: 'cm',
       attached: 'Your photo is attached. Add your name and phone number and send it.', sending: 'Sending…', sent: 'Your request is saved. We will call you soon.', missing: 'Enter your name and phone number.', failed: "It didn't send. Check your connection and send it again.", rate: 'You sent several requests in a row. Try again a little later.', big: 'That photo is too large. Choose a smaller one.',
-      askWork: (t) => `Private viewing request for "${t}"`, waWork: (t, u) => `Hello, I have a question about "${t}" at Hooma Art.\n${u}`, waHello: 'Hello, I am writing from the Hooma Art website.' },
+      askWork: (t) => `Private viewing request for "${t}"`, waWork: (t, u) => `Hello, I have a question about "${t}" at Hoomaa Private Club.\n${u}`, waHello: 'Hello, I am writing from the Hoomaa Private Club website.' },
   },
   t(k, ...a) { const v = this.T[this.lang][k]; return typeof v === 'function' ? v(...a) : v; },
   L(o) { return (o && (o[this.lang] || o.fa || o.en)) || ''; },
@@ -31,7 +31,7 @@ const Hooma = window.Hooma = {
 function setLang(l, save) {
   Hooma.lang = l; const h = document.documentElement; h.lang = l; h.dir = l === 'fa' ? 'rtl' : 'ltr';
   if (save) try { localStorage.setItem('hooma-lang', l); } catch {}
-  document.title = l === 'fa' ? 'هوما آرت | Hooma Art' : 'Hooma Art | هوما آرت';
+  document.title = l === 'fa' ? 'هوما کلاب | Hoomaa Private Club' : 'Hoomaa Private Club | هوما کلاب';
   $$('#langBtn [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   render(); document.dispatchEvent(new CustomEvent('hooma:lang'));
 }

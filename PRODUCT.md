@@ -1,9 +1,9 @@
-# Hooma Art: product and design context
+# Hoomaa Private Club: product and design context
 
 register: brand
 
 ## What it is
-Hooma Art sells valuable artworks through private, invitation-only evenings in architect-designed homes, joined by a website where every work has its own page. Persian first (RTL), with English. Market: Tehran.
+Hoomaa Private Club sells valuable artworks through private, invitation-only evenings in architect-designed homes, joined by a website where every work has its own page. Persian first (RTL), with English. Market: Tehran.
 
 ## Who the site is for, in order
 1. Artists deciding whether to consign work. The site's current job is to convince them.
