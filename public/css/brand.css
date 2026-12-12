@@ -35,3 +35,6 @@ header.top{border-color:rgba(190,144,47,.28)}
 .fcols a{color:#C9D3D3}
 .fcols a:hover{color:#fff}
 .fend{border-top-color:rgba(210,165,74,.35)}
+/* the band behind the floating header takes the paper colour */
+body:before{background:var(--paper)}
+body:after{background:linear-gradient(var(--paper),rgba(251,248,241,0))}
