@@ -207,7 +207,8 @@ const server = http.createServer(async (req, res) => {
       const f = path.join(UP, path.basename(p)); return serveFile(res, f, 'public, max-age=31536000, immutable');
     }
     // the club site: one page with several views; old addresses land on the matching view
-    if (['/', '/evenings', '/collection', '/artists', '/club', '/introduction', '/gallery', '/wall', '/scan', '/join'].includes(p) || p.startsWith('/w/') || p.startsWith('/a/')) return serveFile(res, path.join(PUB, 'club.html'), 'no-cache');
+    if (p === '/' || p === '/index.html') return serveFile(res, path.join(PUB, 'home.html'), 'no-cache');
+    if (['/evenings', '/collection', '/artists', '/club', '/introduction', '/gallery', '/wall', '/scan', '/join'].includes(p) || p.startsWith('/w/') || p.startsWith('/a/')) return serveFile(res, path.join(PUB, 'club.html'), 'no-cache');
     if (p === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
     // the audience pages stay reachable by direct link, out of the public menu
     if (/^\/for\/(collectors|artists|investors)$/.test(p)) return serveFile(res, path.join(PUB, 'audience.html'), 'no-cache');

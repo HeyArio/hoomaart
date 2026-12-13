@@ -1,1 +1,4 @@
 Cinzel (Natanael Gama), Sorts Mill Goudy (Barry Schwartz) and Jost (indestructible type*) are used under the SIL Open Font License 1.1, https://openfontlicense.org. Files here are Latin subsets converted to WOFF2.
+
+Cormorant Garamond (cormorant-latin.woff2, cormorant-italic-latin.woff2): Copyright The Cormorant Project Authors, SIL Open Font License 1.1.
+Inter (inter-regular-latin.woff2, inter-medium-latin.woff2): Copyright The Inter Project Authors, SIL Open Font License 1.1.

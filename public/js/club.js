@@ -182,4 +182,5 @@ Hooma.ready = Promise.all([getJson('/api/works'), getJson('/api/artists')]).then
 document.addEventListener('DOMContentLoaded', async () => {
   let l = 'fa'; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('hooma-lang') || 'fa'; } catch {}
   await Hooma.ready; setLang(l); route();
+  try { const r = new URLSearchParams(location.search).get('role'); const f = $('#introForm'); if (r && f && ['collector', 'artist', 'space', 'sponsor'].includes(r)) f.elements.role.value = r; } catch {}
 });
