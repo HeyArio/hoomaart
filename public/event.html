@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoomaa Private Club × Hangowin · The First Evening</title>
+<meta name="claude:search" content="A mobile-first virtual walk through an art evening in Tehran. Visitors swipe and drag through twenty photographed stops of the room, read the artists list and the evening details in English and Persian. Deep teal ground with gold and ivory type, like a gallery invitation.">
+<meta name="description" content="A virtual walk through the first evening of Hoomaa Private Club and Hangowin. خوش آمدید">
+<meta name="theme-color" content="#02394B">
+<link rel="preload" href="event/fonts/SortsMillGoudy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="event/img/s01.jpg" as="image">
+<style>
+@font-face{font-family:Goudy;src:url(event/fonts/SortsMillGoudy.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cinzel;src:url(event/fonts/Cinzel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Jost;font-weight:300;src:url(event/fonts/jost-300.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Markazi;src:url(event/fonts/markazi-fa.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+:root{--teal:#02394B;--teal2:#04465c;--gold:#D2A54A;--gold2:#BE902F;--ivory:#F6F1E7;--ink:#1C1B18;--muted:#5F584D;--m:24px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--teal);color:var(--ivory);font:18px/1.5 Goudy,Markazi,Georgia,serif;-webkit-font-smoothing:antialiased}
+.fa{font-family:Markazi,Goudy,serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.caps{font-family:Jost,system-ui,sans-serif;font-weight:300;text-transform:uppercase;letter-spacing:.32em;font-size:12px}
+.crown{display:block;width:64px;height:32px;color:var(--gold);margin:0 auto}
+.rule{width:44px;height:1px;background:var(--gold);margin:0 auto}
+/* hero */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(48px + env(safe-area-inset-top)) var(--m) 48px;position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:14px;border:1px solid rgba(210,165,74,.45);pointer-events:none}
+.hero .bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,57,75,.55),rgba(2,57,75,.92) 60%,var(--teal)),url(event/img/s01.jpg) center/cover;}
+.hosts{margin-top:14px;color:var(--gold)}
+.hosts .h1{font-family:Cinzel,serif;letter-spacing:.22em;font-size:15px}
+.hosts .x{font-family:Jost;font-weight:300;font-size:12px;margin:4px 0;opacity:.9}
+.hosts .h2{font-family:Cinzel,serif;letter-spacing:.2em;font-size:13px}
+.welcome{font-size:clamp(56px,16vw,104px);line-height:1;margin-top:30px;letter-spacing:-.01em}
+.welcome-fa{font-size:clamp(40px,11vw,72px);line-height:1.2;margin-top:6px}
+.hero .rule{margin:26px auto 22px}
+.when{color:var(--gold);margin-bottom:10px}
+.date{font-size:21px;opacity:.9}
+.date-fa{font-size:22px;opacity:.85;margin-top:2px}
+.cta{margin-top:34px;display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 22px;border:1px solid var(--gold);color:var(--ivory);text-decoration:none}
+.btn.primary{background:var(--gold);color:var(--teal)}
+.btn .fa{font-size:20px}
+.scroll{position:absolute;bottom:26px;left:0;right:0;opacity:.6}
+/* sections */
+section{padding:72px var(--m);max-width:1080px;margin:0 auto}
+.sh{text-align:center;margin-bottom:34px}
+.sh .crown{width:44px;height:22px;margin-bottom:14px}
+.sh h2{font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.1}
+.sh .fa{font-size:28px;color:var(--gold);margin-top:4px}
+.sh p{opacity:.8;margin-top:12px;max-width:34ch;margin-left:auto;margin-right:auto}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(5,1fr)}}
+.tile{position:relative;aspect-ratio:1;overflow:hidden;background:var(--teal2)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.tile span{position:absolute;left:6px;bottom:4px;font-family:Jost;font-weight:300;font-size:11px;letter-spacing:.1em;color:var(--ivory);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tile:hover img{transform:scale(1.05)}
+.artists{list-style:none;border-top:1px solid rgba(210,165,74,.35)}
+.artists li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:16px 2px;border-bottom:1px solid rgba(210,165,74,.35)}
+.an{font-size:21px}
+.an-fa{font-size:22px;text-align:left}
+.aw{grid-column:1/-1;font-family:Jost;font-weight:300;font-size:14px;letter-spacing:.04em;opacity:.75}
+.aw .fa{font-size:17px;letter-spacing:0;margin-right:2px}
+.evening{text-align:center}
+.facts{display:grid;gap:22px;margin-top:6px}
+.facts .k{color:var(--gold);margin-bottom:6px}
+.facts .v{font-size:22px}
+.facts .v.fa{font-size:23px}
+footer{text-align:center;padding:56px var(--m) calc(56px + env(safe-area-inset-bottom));border-top:1px solid rgba(210,165,74,.3)}
+footer .caps{opacity:.6;margin-top:16px;font-size:11px}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:#011f29;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.viewer.on{display:block}
+.stage{position:absolute;inset:0;overflow:hidden}
+.stage img{position:absolute;top:0;left:0;height:100%;will-change:transform;transition:opacity .5s ease;max-width:none}
+.stage img.out{opacity:0}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,31,41,.55) 0,rgba(1,31,41,0) 18%,rgba(1,31,41,0) 52%,rgba(2,57,75,.9) 82%,var(--teal));pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;align-items:center;justify-content:space-between}
+.top .crown{width:42px;height:21px;margin:0}
+.ib{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(210,165,74,.6);border-radius:50%;color:var(--ivory)}
+.ib svg{width:18px;height:18px}
+.count{font-family:Jost;font-weight:300;letter-spacing:.2em;font-size:12px;color:var(--gold)}
+.cap{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));text-align:center;padding:0 var(--m);pointer-events:none}
+.cap .t{font-size:clamp(30px,7.6vw,44px);line-height:1.1}
+.cap .tf{font-size:clamp(24px,6vw,32px);color:var(--gold);line-height:1.3}
+.cap .l{opacity:.85;margin-top:8px;font-size:17px}
+.cap .lf{opacity:.75;font-size:19px}
+.nav{position:absolute;top:50%;transform:translateY(-50%)}
+.nav.prev{left:12px}.nav.next{right:12px}
+.strip{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(14px + env(safe-area-inset-bottom));display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 54px;height:54px;scroll-snap-align:center;opacity:.55;outline:1px solid transparent;outline-offset:2px}
+.strip button.cur{opacity:1;outline-color:var(--gold)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.hint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(2,57,75,.82);border:1px solid rgba(210,165,74,.6);padding:14px 18px;text-align:center;transition:opacity .6s;pointer-events:none}
+.hint.gone{opacity:0}
+.hint .fa{font-size:18px;margin-top:4px;text-transform:none;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){.stage img{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg>
+  <div class="hosts"><div class="h1">HOOMAA PRIVATE CLUB</div><div class="x">×</div><div class="h2">HANGOWIN</div></div>
+  <h1 class="welcome">Welcome</h1>
+  <div class="welcome-fa fa" dir="rtl" lang="fa">خوش آمدید</div>
+  <div class="rule"></div>
+  <div class="when caps">The First Evening</div>
+  <div class="date">Friday, 25 December 2026 · 19:00</div>
+  <div class="date-fa fa" dir="rtl" lang="fa">جمعه ۴ دی ۱۴۰۵، ساعت ۱۹</div>
+  <div class="cta">
+    <button class="btn primary" data-open="0">Begin the walk <span class="fa" dir="rtl">ورود به گالری</span></button>
+    <a class="btn" href="#artists">Artists of the evening <span class="fa" dir="rtl">هنرمندان</span></a>
+  </div>
+  <div class="scroll caps">Scroll</div>
+</header>
+<main>
+<section id="walk">
+  <div class="sh"><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><h2>The walk</h2><div class="fa" dir="rtl" lang="fa">قدم زدن در گالری</div><p>Twenty stops through tonight's room. Drag to look around, swipe at the edge to walk on.</p></div>
+  <div class="tiles"><button class="tile" data-i="0" aria-label="Open The courtyard"><img src="event/img/t01.jpg" alt="" loading="lazy" width="220" height="220"><span>01</span></button><button class="tile" data-i="1" aria-label="Open The glass case"><img src="event/img/t02.jpg" alt="" loading="lazy" width="220" height="220"><span>02</span></button><button class="tile" data-i="2" aria-label="Open The hall"><img src="event/img/t03.jpg" alt="" loading="lazy" width="220" height="220"><span>03</span></button><button class="tile" data-i="3" aria-label="Open The corner"><img src="event/img/t04.jpg" alt="" loading="lazy" width="220" height="220"><span>04</span></button><button class="tile" data-i="4" aria-label="Open The quiet wall"><img src="event/img/t05.jpg" alt="" loading="lazy" width="220" height="220"><span>05</span></button><button class="tile" data-i="5" aria-label="Open Gold in the dark"><img src="event/img/t06.jpg" alt="" loading="lazy" width="220" height="220"><span>06</span></button><button class="tile" data-i="6" aria-label="Open Paper and colour"><img src="event/img/t07.jpg" alt="" loading="lazy" width="220" height="220"><span>07</span></button><button class="tile" data-i="7" aria-label="Open A second sheet"><img src="event/img/t08.jpg" alt="" loading="lazy" width="220" height="220"><span>08</span></button><button class="tile" data-i="8" aria-label="Open The landscape"><img src="event/img/t09.jpg" alt="" loading="lazy" width="220" height="220"><span>09</span></button><button class="tile" data-i="9" aria-label="Open White on white"><img src="event/img/t10.jpg" alt="" loading="lazy" width="220" height="220"><span>10</span></button><button class="tile" data-i="10" aria-label="Open Blue rhythm"><img src="event/img/t11.jpg" alt="" loading="lazy" width="220" height="220"><span>11</span></button><button class="tile" data-i="11" aria-label="Open The gold field"><img src="event/img/t12.jpg" alt="" loading="lazy" width="220" height="220"><span>12</span></button><button class="tile" data-i="12" aria-label="Open Across the room"><img src="event/img/t13.jpg" alt="" loading="lazy" width="220" height="220"><span>13</span></button><button class="tile" data-i="13" aria-label="Open Wind on the hill"><img src="event/img/t14.jpg" alt="" loading="lazy" width="220" height="220"><span>14</span></button><button class="tile" data-i="14" aria-label="Open Red rhythm"><img src="event/img/t15.jpg" alt="" loading="lazy" width="220" height="220"><span>15</span></button><button class="tile" data-i="15" aria-label="Open Stone"><img src="event/img/t16.jpg" alt="" loading="lazy" width="220" height="220"><span>16</span></button><button class="tile" data-i="16" aria-label="Open The white frame"><img src="event/img/t17.jpg" alt="" loading="lazy" width="220" height="220"><span>17</span></button><button class="tile" data-i="17" aria-label="Open Mirror"><img src="event/img/t18.jpg" alt="" loading="lazy" width="220" height="220"><span>18</span></button><button class="tile" data-i="18" aria-label="Open The shore"><img src="event/img/t19.jpg" alt="" loading="lazy" width="220" height="220"><span>19</span></button><button class="tile" data-i="19" aria-label="Open The last look"><img src="event/img/t20.jpg" alt="" loading="lazy" width="220" height="220"><span>20</span></button></div>
+</section>
+<section id="artists">
+  <div class="sh"><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><h2>Artists of the evening</h2><div class="fa" dir="rtl" lang="fa">هنرمندان این شب</div></div>
+  <ul class="artists"><li><span class="an">Mahsa Arabzadeh</span><span class="fa an-fa" dir="rtl">مهسا عربزاده</span><span class="aw"><span class="fa" dir="rtl">سرخی من از تو</span></span></li><li><span class="an">Ehsan Garmsiri</span><span class="fa an-fa" dir="rtl">احسان گرمسیری</span><span class="aw"><span class="fa" dir="rtl">از مجموعه تبر</span> · From the Tabar series</span></li><li><span class="an">Parmis Khoshnevis</span><span class="fa an-fa" dir="rtl">پارمیس خوشنویس</span><span class="aw"><span class="fa" dir="rtl">دو اثر بدون عنوان</span> · Two untitled works</span></li><li><span class="an">Hicha</span><span class="fa an-fa" dir="rtl">هیچا</span><span class="aw"><span class="fa" dir="rtl">بدون عنوان</span> · Untitled</span></li><li><span class="an">Mahboobeh Khanbabaei</span><span class="fa an-fa" dir="rtl">محبوبه خان بابایی</span><span class="aw"><span class="fa" dir="rtl">بدون عنوان</span> · Untitled</span></li><li><span class="an">Shirin Mirjamali</span><span class="fa an-fa" dir="rtl">شیرین میر جمالی</span><span class="aw"><span class="fa" dir="rtl">سرخی من از تو</span></span></li><li><span class="an">Babak Soleimani</span><span class="fa an-fa" dir="rtl">بابک سلیمانی</span><span class="aw"><span class="fa" dir="rtl">منظومه شمسی</span> · Solar System</span></li><li><span class="an">Peyman Mehdizadeh</span><span class="fa an-fa" dir="rtl">پیمان مهدی زاده</span><span class="aw"><span class="fa" dir="rtl">بدون عنوان، اکریلیک روی بوم</span> · Untitled, acrylic on canvas</span></li><li><span class="an">Ghodratollah Agheli</span><span class="fa an-fa" dir="rtl">قدرت الله عاقلی</span><span class="aw"><span class="fa" dir="rtl">کالکشن شخصی</span> · Private collection</span></li><li><span class="an">Hamid Pazouki</span><span class="fa an-fa" dir="rtl">حمید پازوکی</span><span class="aw"><span class="fa" dir="rtl">کالکشن شخصی</span> · Private collection</span></li><li><span class="an">Mohammad Ehsaei</span><span class="fa an-fa" dir="rtl">محمد احصایی</span><span class="aw"><span class="fa" dir="rtl">بدون عنوان</span> · Untitled</span></li><li><span class="an">Soudeh Davoud</span><span class="fa an-fa" dir="rtl">سوده داود</span><span class="aw"><span class="fa" dir="rtl">کالکشن شخصی</span> · Private collection</span></li></ul>
+</section>
+<section id="evening" class="evening">
+  <div class="sh"><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><h2>The evening</h2><div class="fa" dir="rtl" lang="fa">درباره‌ی این شب</div></div>
+  <div class="facts">
+    <div><div class="k caps">When</div><div class="v">Friday, 25 December 2026 · 19:00 to 21:00</div><div class="v fa" dir="rtl">جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱</div></div>
+    <div><div class="k caps">Where</div><div class="v fa" dir="rtl">تهران، آجودانیه، ساختمان آگرا، طبقه B، آگرا هال</div></div>
+    <div><div class="k caps">Hosts</div><div class="v">Hoomaa Private Club × Hangowin</div></div>
+    <div><div class="k caps">Entry</div><div class="v">By invitation only</div><div class="v fa" dir="rtl">فقط با دعوت</div></div>
+  </div>
+</section>
+</main>
+<footer><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><div class="caps">Hoomaa Private Club · Tehran</div></footer>
+
+<div class="viewer" id="v" role="dialog" aria-modal="true" aria-label="Virtual walk">
+  <div class="stage" id="stage"></div>
+  <div class="shade"></div>
+  <div class="top">
+    <button class="ib" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg>
+    <span class="count" id="count">01 / 20</span>
+  </div>
+  <button class="ib nav prev" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="ib nav next" id="next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="cap" id="cap"></div>
+  <div class="strip" id="strip"></div>
+  <div class="hint caps" id="hint">Drag to look around<div class="fa" dir="rtl">برای دیدن اطراف بکشید</div></div>
+</div>
+<script>
+const S=[{"img": "s01.jpg", "th": "t01.jpg", "w": 1125, "h": 1500, "en": "The courtyard", "fa": "حیاط", "len": "The evening begins outside, under warm light.", "lfa": "شب از حیاط شروع می‌شود، زیر نوری گرم"}, {"img": "s02.jpg", "th": "t02.jpg", "w": 1500, "h": 1125, "en": "The glass case", "fa": "ویترین", "len": "A long work, laid out like a letter.", "lfa": "اثری بلند، گسترده مثل یک نامه"}, {"img": "s03.jpg", "th": "t03.jpg", "w": 1125, "h": 1500, "en": "The hall", "fa": "سالن", "len": "A room that asks you to slow down.", "lfa": "اینجا عجله‌ای نیست"}, {"img": "s04.jpg", "th": "t04.jpg", "w": 1125, "h": 1500, "en": "The corner", "fa": "گوشه", "len": "Some works keep watch.", "lfa": "بعضی آثار نگهبان فضا هستند"}, {"img": "s05.jpg", "th": "t05.jpg", "w": 1500, "h": 1125, "en": "The quiet wall", "fa": "دیوار آرام", "len": "Three frames. One silence.", "lfa": "سه قاب، یک سکوت"}, {"img": "s06.jpg", "th": "t06.jpg", "w": 1125, "h": 1500, "en": "Gold in the dark", "fa": "طلا در تاریکی", "len": "Look closer. The evening rewards it.", "lfa": "نزدیک‌تر بیایید"}, {"img": "s07.jpg", "th": "t07.jpg", "w": 1500, "h": 1125, "en": "Paper and colour", "fa": "کاغذ و رنگ", "len": "Light work, light hand.", "lfa": "دستی سبک، رنگی روشن"}, {"img": "s08.jpg", "th": "t08.jpg", "w": 1500, "h": 1125, "en": "A second sheet", "fa": "برگ دوم", "len": "The same hand, another morning.", "lfa": "همان دست، صبحی دیگر"}, {"img": "s09.jpg", "th": "t09.jpg", "w": 1500, "h": 1125, "en": "The landscape", "fa": "منظره", "len": "Thousands of lines make one ground.", "lfa": "هزاران خط، یک زمین"}, {"img": "s10.jpg", "th": "t10.jpg", "w": 1125, "h": 1500, "en": "White on white", "fa": "سفید روی سفید", "len": "Texture you can almost hear.", "lfa": "بافتی که تقریباً شنیده می‌شود"}, {"img": "s11.jpg", "th": "t11.jpg", "w": 1125, "h": 1500, "en": "Blue rhythm", "fa": "ریتم آبی", "len": "A pattern that refuses to sit still.", "lfa": "نقشی که آرام نمی‌گیرد"}, {"img": "s12.jpg", "th": "t12.jpg", "w": 1125, "h": 1500, "en": "The gold field", "fa": "زمین طلایی", "len": "Layers, kept like memories.", "lfa": "لایه‌ها، مثل خاطره"}, {"img": "s13.jpg", "th": "t13.jpg", "w": 1500, "h": 1125, "en": "Across the room", "fa": "آن سوی سالن", "len": "Space is part of the work.", "lfa": "فضا هم بخشی از اثر است"}, {"img": "s14.jpg", "th": "t14.jpg", "w": 1500, "h": 1125, "en": "Wind on the hill", "fa": "باد روی تپه", "len": "Lines that move like weather.", "lfa": "خط‌هایی که مثل هوا حرکت می‌کنند"}, {"img": "s15.jpg", "th": "t15.jpg", "w": 1125, "h": 1500, "en": "Red rhythm", "fa": "ریتم قرمز", "len": "The room warms up here.", "lfa": "اینجا سالن گرم‌تر می‌شود"}, {"img": "s16.jpg", "th": "t16.jpg", "w": 1500, "h": 1125, "en": "Stone", "fa": "سنگ", "len": "Close enough to touch. Please don't.", "lfa": "آن‌قدر نزدیک که بشود لمسش کرد"}, {"img": "s17.jpg", "th": "t17.jpg", "w": 1125, "h": 1500, "en": "The white frame", "fa": "قاب سفید", "len": "What is left out matters too.", "lfa": "آنچه نیست هم مهم است"}, {"img": "s18.jpg", "th": "t18.jpg", "w": 1500, "h": 1125, "en": "Mirror", "fa": "آینه", "len": "For a moment, you are in the work.", "lfa": "برای لحظه‌ای، شما هم در اثرید"}, {"img": "s19.jpg", "th": "t19.jpg", "w": 1500, "h": 1125, "en": "The shore", "fa": "ساحل", "len": "Five figures, one tide.", "lfa": "پنج پیکر، یک موج"}, {"img": "s20.jpg", "th": "t20.jpg", "w": 1500, "h": 1125, "en": "The last look", "fa": "نگاه آخر", "len": "Tonight, the room is yours.", "lfa": "امشب، این فضا مال شماست"}];
+const $=s=>document.querySelector(s), v=$('#v'), stage=$('#stage'), cap=$('#cap'), strip=$('#strip'), count=$('#count'), hint=$('#hint');
+let cur=0, img=null, x=0, minX=0, drag=null, last=0, drift=1, raf=0, idle=0;
+const pad=n=>String(n).padStart(2,'0');
+strip.innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-label="${s.en}"><img src="event/img/${s.th}" alt="" loading="lazy"></button>`).join('');
+function layout(){ if(!img) return; const H=stage.clientHeight, W=stage.clientWidth; let h=H, w=h*img.dataset.r; if(w<W){w=W;h=w/img.dataset.r} img.style.height=h+'px'; img.style.width=w+'px'; img.style.top=((H-h)/2)+'px'; minX=Math.min(0,W-w); x=Math.max(minX,Math.min(0,x)); img.style.transform=`translate3d(${x}px,0,0)`; }
+function show(i,dir){
+  cur=(i+S.length)%S.length; const s=S[cur];
+  const n=new Image(); n.decoding='async'; n.src='event/img/'+s.img; n.alt=s.en; n.dataset.r=s.w/s.h; n.className='out';
+  const old=img; img=n; stage.appendChild(n);
+  const W=stage.clientWidth, w=Math.max(W,stage.clientHeight*n.dataset.r); x=dir<0?Math.min(0,W-w):(W-w)/2; if(dir>0)x=0; layout();
+  const done=()=>{ requestAnimationFrame(()=>n.classList.remove('out')); if(old) setTimeout(()=>old.remove(),550); };
+  n.complete?done():n.onload=done;
+  cap.innerHTML=`<div class="t">${s.en}</div><div class="tf fa" dir="rtl">${s.fa}</div><div class="l">${s.len}</div><div class="lf fa" dir="rtl">${s.lfa}</div>`;
+  count.textContent=pad(cur+1)+' / '+pad(S.length);
+  [...strip.children].forEach((b,k)=>b.classList.toggle('cur',k===cur)); strip.children[cur].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+  [1,2].forEach(k=>{const p=new Image(); p.src='event/img/'+S[(cur+k)%S.length].img});
+  drift=1; idle=performance.now();
+  history.replaceState(null,'','#walk-'+(cur+1));
+}
+function tick(t){ if(!v.classList.contains('on')) return; if(img&&!drag&&t-idle>1200&&minX<0){ x-=drift*0.18; if(x<=minX){x=minX;drift=-1} if(x>=0){x=0;drift=1} img.style.transform=`translate3d(${x}px,0,0)`; } raf=requestAnimationFrame(tick); }
+function open(i){ v.classList.add('on'); document.body.style.overflow='hidden'; show(i,1); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick); setTimeout(()=>hint.classList.add('gone'),2600); }
+function close(){ v.classList.remove('on'); document.body.style.overflow=''; history.replaceState(null,'','#walk'); }
+stage.addEventListener('pointerdown',e=>{ drag={sx:e.clientX,sy:e.clientY,x0:x,over:0}; stage.setPointerCapture(e.pointerId); idle=performance.now(); hint.classList.add('gone'); });
+stage.addEventListener('pointermove',e=>{ if(!drag) return; let nx=drag.x0+(e.clientX-drag.sx); drag.over=nx>0?nx:nx<minX?nx-minX:0; x=Math.max(minX,Math.min(0,nx)); img.style.transform=`translate3d(${x}px,0,0)`; });
+function up(e){ if(!drag) return; const d=drag; drag=null; idle=performance.now(); const moved=Math.abs(e.clientX-d.sx);
+  if(d.over<-60) return show(cur+1,1); if(d.over>60) return show(cur-1,-1);
+  if(moved<8){ const W=stage.clientWidth; if(e.clientX>W*0.75) show(cur+1,1); else if(e.clientX<W*0.25) show(cur-1,-1); } }
+stage.addEventListener('pointerup',up); stage.addEventListener('pointercancel',()=>drag=null);
+$('#next').onclick=()=>show(cur+1,1); $('#prev').onclick=()=>show(cur-1,-1); $('#close').onclick=close;
+strip.onclick=e=>{const b=e.target.closest('button'); if(b) show(+b.dataset.i,1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open],.tile'); if(b) open(+(b.dataset.open??b.dataset.i))});
+addEventListener('keydown',e=>{ if(!v.classList.contains('on')) return; if(e.key==='ArrowRight')show(cur+1,1); if(e.key==='ArrowLeft')show(cur-1,-1); if(e.key==='Escape')close(); });
+addEventListener('resize',layout);
+const m=location.hash.match(/^#walk-(\d+)$/); if(m) open(Math.min(S.length,+m[1])-1);
+</script>
+</body>
+</html>
