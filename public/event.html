@@ -8,7 +8,7 @@
 <meta name="description" content="A virtual walk through the first evening of Hoomaa Private Club and Hangowin. خوش آمدید">
 <meta name="theme-color" content="#02394B">
 <link rel="preload" href="event/fonts/SortsMillGoudy.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="event/img/s01.jpg" as="image">
+<link rel="preload" href="event/video/walk.jpg" as="image">
 <style>
 @font-face{font-family:Goudy;src:url(event/fonts/SortsMillGoudy.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Cinzel;src:url(event/fonts/Cinzel.woff2) format("woff2");font-display:swap}
@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* hero */
 .hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(48px + env(safe-area-inset-top)) var(--m) 48px;position:relative;isolation:isolate}
 .hero:before{content:"";position:absolute;inset:14px;border:1px solid rgba(210,165,74,.45);pointer-events:none}
-.hero .bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,57,75,.55),rgba(2,57,75,.92) 60%,var(--teal)),url(event/img/s01.jpg) center/cover;}
+.hero .bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,57,75,.55),rgba(2,57,75,.92) 60%,var(--teal)),url(event/video/walk.jpg) center 40%/cover;}
 .hosts{margin-top:14px;color:var(--gold)}
 .hosts .h1{font-family:Cinzel,serif;letter-spacing:.22em;font-size:15px}
 .hosts .x{font-family:Jost;font-weight:300;font-size:12px;margin:4px 0;opacity:.9}
@@ -95,6 +95,31 @@ footer .caps{opacity:.6;margin-top:16px;font-size:11px}
 .hint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(2,57,75,.82);border:1px solid rgba(210,165,74,.6);padding:14px 18px;text-align:center;transition:opacity .6s;pointer-events:none}
 .hint.gone{opacity:0}
 .hint .fa{font-size:18px;margin-top:4px;text-transform:none;letter-spacing:0}
+
+.walkcta{margin:22px auto 0;max-width:340px}
+.walk{position:fixed;inset:0;z-index:60;background:#011f29;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.walk.on{display:block}
+.walk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#011f29}
+@media(min-aspect-ratio:3/4){.walk video{object-fit:contain}}
+.walk .shade{background:linear-gradient(180deg,rgba(1,31,41,.6) 0,rgba(1,31,41,0) 16%,rgba(1,31,41,0) 66%,rgba(2,57,75,.92) 100%)}
+.wbar{position:absolute;left:0;right:0;bottom:0;padding:0 20px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.wbar .t{font-size:clamp(28px,7vw,40px);line-height:1.1}
+.wbar .tf{font-size:clamp(22px,5.6vw,30px);color:var(--gold)}
+.wrow{display:flex;align-items:center;gap:14px;margin-top:16px}
+.wrow .ib{flex:none}
+.rail{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+.rail::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--gold) var(--p,0%),rgba(246,241,231,.3) var(--p,0%))}
+.rail::-moz-range-track{height:2px;background:rgba(246,241,231,.3)}
+.rail::-moz-range-progress{height:2px;background:var(--gold)}
+.rail::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--gold);margin-top:-7px;border:0}
+.rail::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--gold);border:0}
+.wtime{font-family:Jost;font-weight:300;font-size:12px;letter-spacing:.12em;color:var(--gold);min-width:38px}
+.wend{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:var(--m);background:rgba(2,57,75,.88);text-align:center}
+.wend.on{display:flex}
+.wend .btn{width:100%;max-width:320px}
+.wload{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:1px solid rgba(210,165,74,.3);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;display:none}
+.walk.wait .wload{display:block}
+@keyframes sp{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.stage img{transition:none}}
 </style>
 </head>
@@ -110,14 +135,15 @@ footer .caps{opacity:.6;margin-top:16px;font-size:11px}
   <div class="date">Friday, 25 December 2026 · 19:00</div>
   <div class="date-fa fa" dir="rtl" lang="fa">جمعه ۴ دی ۱۴۰۵، ساعت ۱۹</div>
   <div class="cta">
-    <button class="btn primary" data-open="0">Begin the walk <span class="fa" dir="rtl">ورود به گالری</span></button>
+    <button class="btn primary" data-walk>Begin the walk <span class="fa" dir="rtl">ورود به گالری</span></button>
+    <a class="btn" href="#closer">Look closer at the works <span class="fa" dir="rtl">نمای نزدیک</span></a>
     <a class="btn" href="#artists">Artists of the evening <span class="fa" dir="rtl">هنرمندان</span></a>
   </div>
   <div class="scroll caps">Scroll</div>
 </header>
 <main>
-<section id="walk">
-  <div class="sh"><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><h2>The walk</h2><div class="fa" dir="rtl" lang="fa">قدم زدن در گالری</div><p>Twenty stops through tonight's room. Drag to look around, swipe at the edge to walk on.</p></div>
+<section id="closer">
+  <div class="sh"><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><h2>Look closer</h2><div class="fa" dir="rtl" lang="fa">نمای نزدیک آثار</div><p>Twenty stops beside the works. Drag to look around, swipe at the edge to move on.</p><button class="btn walkcta" data-walk>Walk the room again <span class="fa" dir="rtl">قدم زدن در گالری</span></button></div>
   <div class="tiles"><button class="tile" data-i="0" aria-label="Open The courtyard"><img src="event/img/t01.jpg" alt="" loading="lazy" width="220" height="220"><span>01</span></button><button class="tile" data-i="1" aria-label="Open The glass case"><img src="event/img/t02.jpg" alt="" loading="lazy" width="220" height="220"><span>02</span></button><button class="tile" data-i="2" aria-label="Open The hall"><img src="event/img/t03.jpg" alt="" loading="lazy" width="220" height="220"><span>03</span></button><button class="tile" data-i="3" aria-label="Open The corner"><img src="event/img/t04.jpg" alt="" loading="lazy" width="220" height="220"><span>04</span></button><button class="tile" data-i="4" aria-label="Open The quiet wall"><img src="event/img/t05.jpg" alt="" loading="lazy" width="220" height="220"><span>05</span></button><button class="tile" data-i="5" aria-label="Open Gold in the dark"><img src="event/img/t06.jpg" alt="" loading="lazy" width="220" height="220"><span>06</span></button><button class="tile" data-i="6" aria-label="Open Paper and colour"><img src="event/img/t07.jpg" alt="" loading="lazy" width="220" height="220"><span>07</span></button><button class="tile" data-i="7" aria-label="Open A second sheet"><img src="event/img/t08.jpg" alt="" loading="lazy" width="220" height="220"><span>08</span></button><button class="tile" data-i="8" aria-label="Open The landscape"><img src="event/img/t09.jpg" alt="" loading="lazy" width="220" height="220"><span>09</span></button><button class="tile" data-i="9" aria-label="Open White on white"><img src="event/img/t10.jpg" alt="" loading="lazy" width="220" height="220"><span>10</span></button><button class="tile" data-i="10" aria-label="Open Blue rhythm"><img src="event/img/t11.jpg" alt="" loading="lazy" width="220" height="220"><span>11</span></button><button class="tile" data-i="11" aria-label="Open The gold field"><img src="event/img/t12.jpg" alt="" loading="lazy" width="220" height="220"><span>12</span></button><button class="tile" data-i="12" aria-label="Open Across the room"><img src="event/img/t13.jpg" alt="" loading="lazy" width="220" height="220"><span>13</span></button><button class="tile" data-i="13" aria-label="Open Wind on the hill"><img src="event/img/t14.jpg" alt="" loading="lazy" width="220" height="220"><span>14</span></button><button class="tile" data-i="14" aria-label="Open Red rhythm"><img src="event/img/t15.jpg" alt="" loading="lazy" width="220" height="220"><span>15</span></button><button class="tile" data-i="15" aria-label="Open Stone"><img src="event/img/t16.jpg" alt="" loading="lazy" width="220" height="220"><span>16</span></button><button class="tile" data-i="16" aria-label="Open The white frame"><img src="event/img/t17.jpg" alt="" loading="lazy" width="220" height="220"><span>17</span></button><button class="tile" data-i="17" aria-label="Open Mirror"><img src="event/img/t18.jpg" alt="" loading="lazy" width="220" height="220"><span>18</span></button><button class="tile" data-i="18" aria-label="Open The shore"><img src="event/img/t19.jpg" alt="" loading="lazy" width="220" height="220"><span>19</span></button><button class="tile" data-i="19" aria-label="Open The last look"><img src="event/img/t20.jpg" alt="" loading="lazy" width="220" height="220"><span>20</span></button></div>
 </section>
 <section id="artists">
@@ -136,6 +162,32 @@ footer .caps{opacity:.6;margin-top:16px;font-size:11px}
 </main>
 <footer><svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg><div class="caps">Hoomaa Private Club · Tehran</div></footer>
 
+<div class="walk" id="w" role="dialog" aria-modal="true" aria-label="Walk the room">
+  <video id="wv" src="event/video/walk.mp4" poster="event/video/walk.jpg" muted playsinline webkit-playsinline preload="metadata"></video>
+  <div class="shade"></div>
+  <div class="wload"></div>
+  <div class="top">
+    <button class="ib" id="wclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg>
+    <span class="count">THE WALK</span>
+  </div>
+  <div class="hint caps" id="whint">Drag left or right to walk<div class="fa" dir="rtl">برای راه رفتن به چپ و راست بکشید</div></div>
+  <div class="wbar">
+    <div class="t">Agra Hall, tonight</div><div class="tf fa" dir="rtl">آگرا هال، امشب</div>
+    <div class="wrow">
+      <button class="ib" id="wplay" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path id="wico" d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+      <input class="rail" id="wrail" type="range" min="0" max="1000" value="0" aria-label="Position in the walk">
+      <span class="wtime" id="wtime">0:00</span>
+    </div>
+  </div>
+  <div class="wend" id="wend">
+    <svg class="crown" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-80 -40 160 80"><g transform="translate(0 0) scale(0.584) translate(-299 -112)"><path d="M170.4 108.3 L171.7 109.6 L174.2 110.4 L178.8 113.3 L187.5 120.0 L196.7 130.0 L202.1 137.5 L207.5 146.2 L218.8 167.5 L220.0 167.5 L238.3 157.9 L252.5 152.5 L253.8 152.5 L264.2 149.2 L266.2 149.2 L277.5 146.7 L285.4 146.2 L285.8 145.8 L306.2 145.8 L306.7 146.2 L315.0 146.7 L317.5 147.5 L322.5 147.9 L330.8 150.0 L332.5 150.0 L344.2 153.8 L345.4 153.8 L346.7 154.6 L347.9 154.6 L352.5 156.7 L357.1 157.9 L366.7 162.5 L369.6 163.3 L373.8 165.8 L377.5 167.1 L378.8 165.8 L383.8 155.0 L390.8 142.5 L394.6 136.7 L401.7 127.5 L409.2 119.6 L415.4 114.6 L423.3 109.6 L424.2 109.6 L427.9 107.5 L425.8 106.7 L414.6 107.1 L407.5 109.2 L403.3 111.2 L399.2 114.2 L393.8 115.8 L387.9 115.0 L380.0 111.2 L376.2 110.0 L372.1 109.6 L371.7 110.8 L375.0 114.2 L377.9 119.2 L379.2 125.0 L378.8 128.3 L377.9 130.8 L372.9 136.7 L370.0 138.3 L366.2 139.6 L360.4 139.6 L360.0 139.2 L355.8 139.2 L355.4 138.8 L345.8 137.9 L333.3 135.4 L322.5 132.1 L317.5 129.6 L312.9 125.4 L312.9 124.6 L310.8 121.7 L309.2 115.0 L309.2 111.2 L309.6 110.8 L309.6 107.5 L310.4 103.8 L313.3 97.9 L318.3 93.3 L324.2 90.4 L336.7 87.1 L336.7 86.2 L334.6 84.6 L331.2 83.8 L328.8 83.8 L328.3 83.3 L316.2 83.3 L314.2 82.5 L311.2 79.6 L309.6 77.1 L306.2 70.0 L305.4 67.1 L304.6 66.2 L304.6 65.4 L303.8 64.6 L301.2 58.8 L300.0 57.5 L297.5 56.7 L295.8 57.5 L293.8 60.4 L288.8 71.2 L287.9 74.2 L286.2 77.5 L283.8 80.8 L280.4 82.9 L265.8 83.8 L260.8 85.0 L259.6 86.2 L259.6 87.1 L270.0 90.0 L277.1 93.3 L280.4 95.8 L283.3 99.2 L286.7 105.4 L287.5 108.8 L287.5 116.2 L286.7 118.3 L286.7 120.0 L284.2 124.6 L279.6 129.2 L272.5 132.9 L265.0 135.0 L255.8 136.2 L241.7 139.6 L238.8 139.6 L238.3 140.0 L230.0 139.6 L226.7 138.8 L223.3 136.7 L219.6 132.9 L217.5 127.9 L217.5 122.9 L218.3 119.2 L219.2 118.3 L220.4 115.0 L222.9 112.1 L223.8 109.6 L218.3 110.4 L212.5 113.8 L207.5 115.8 L202.9 115.8 L201.2 115.0 L200.0 115.0 L197.1 113.3 L195.8 113.3 L192.9 111.2 L190.0 110.4 L187.9 109.2 L183.8 107.9 L181.7 107.9 L179.6 107.1 L172.5 107.1 L170.4 107.9 Z" fill="currentColor" fill-rule="evenodd"/></g></svg>
+    <div class="t" style="font-size:34px;margin:6px 0 10px">You've walked the room</div>
+    <button class="btn primary" id="wcloser">Look closer at the works <span class="fa" dir="rtl">نمای نزدیک</span></button>
+    <button class="btn" id="wagain">Walk again <span class="fa" dir="rtl">دوباره</span></button>
+    <a class="btn" href="#artists" id="wart">Artists of the evening <span class="fa" dir="rtl">هنرمندان</span></a>
+  </div>
+</div>
 <div class="viewer" id="v" role="dialog" aria-modal="true" aria-label="Virtual walk">
   <div class="stage" id="stage"></div>
   <div class="shade"></div>
@@ -169,11 +221,11 @@ function show(i,dir){
   [...strip.children].forEach((b,k)=>b.classList.toggle('cur',k===cur)); strip.children[cur].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
   [1,2].forEach(k=>{const p=new Image(); p.src='event/img/'+S[(cur+k)%S.length].img});
   drift=1; idle=performance.now();
-  history.replaceState(null,'','#walk-'+(cur+1));
+  history.replaceState(null,'','#closer-'+(cur+1));
 }
 function tick(t){ if(!v.classList.contains('on')) return; if(img&&!drag&&t-idle>1200&&minX<0){ x-=drift*0.18; if(x<=minX){x=minX;drift=-1} if(x>=0){x=0;drift=1} img.style.transform=`translate3d(${x}px,0,0)`; } raf=requestAnimationFrame(tick); }
 function open(i){ v.classList.add('on'); document.body.style.overflow='hidden'; show(i,1); cancelAnimationFrame(raf); raf=requestAnimationFrame(tick); setTimeout(()=>hint.classList.add('gone'),2600); }
-function close(){ v.classList.remove('on'); document.body.style.overflow=''; history.replaceState(null,'','#walk'); }
+function close(){ v.classList.remove('on'); document.body.style.overflow=''; history.replaceState(null,'','#closer'); }
 stage.addEventListener('pointerdown',e=>{ drag={sx:e.clientX,sy:e.clientY,x0:x,over:0}; stage.setPointerCapture(e.pointerId); idle=performance.now(); hint.classList.add('gone'); });
 stage.addEventListener('pointermove',e=>{ if(!drag) return; let nx=drag.x0+(e.clientX-drag.sx); drag.over=nx>0?nx:nx<minX?nx-minX:0; x=Math.max(minX,Math.min(0,nx)); img.style.transform=`translate3d(${x}px,0,0)`; });
 function up(e){ if(!drag) return; const d=drag; drag=null; idle=performance.now(); const moved=Math.abs(e.clientX-d.sx);
@@ -185,7 +237,34 @@ strip.onclick=e=>{const b=e.target.closest('button'); if(b) show(+b.dataset.i,1)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open],.tile'); if(b) open(+(b.dataset.open??b.dataset.i))});
 addEventListener('keydown',e=>{ if(!v.classList.contains('on')) return; if(e.key==='ArrowRight')show(cur+1,1); if(e.key==='ArrowLeft')show(cur-1,-1); if(e.key==='Escape')close(); });
 addEventListener('resize',layout);
-const m=location.hash.match(/^#walk-(\d+)$/); if(m) open(Math.min(S.length,+m[1])-1);
+const m=location.hash.match(/^#closer-(\d+)$/); if(m) open(Math.min(S.length,+m[1])-1);
+
+{
+const w=document.getElementById('w'),wv=document.getElementById('wv'),rail=document.getElementById('wrail'),wt=document.getElementById('wtime'),ico=document.getElementById('wico'),wend=document.getElementById('wend'),wh=document.getElementById('whint');
+const PLAY='M8 5l11 7-11 7z',PAUSE='M7 5h3v14H7zM14 5h3v14h-3z';
+let d=null;
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const sync=()=>{const D=wv.duration||1,p=wv.currentTime/D;rail.value=Math.round(p*1000);rail.style.setProperty('--p',(p*100)+'%');wt.textContent=fmt(wv.currentTime);ico.setAttribute('d',wv.paused?PLAY:PAUSE)};
+const go=()=>{wend.classList.remove('on');const p=wv.play();if(p)p.catch(()=>sync())};
+function openWalk(){w.classList.add('on');document.body.style.overflow='hidden';wh.classList.remove('gone');setTimeout(()=>wh.classList.add('gone'),3200);if(wv.ended)wv.currentTime=0;go();history.replaceState(null,'','#walk')}
+function closeWalk(){wv.pause();w.classList.remove('on');document.body.style.overflow='';history.replaceState(null,'',' ')}
+wv.addEventListener('timeupdate',sync);wv.addEventListener('play',sync);wv.addEventListener('pause',sync);
+wv.addEventListener('waiting',()=>w.classList.add('wait'));wv.addEventListener('playing',()=>w.classList.remove('wait'));wv.addEventListener('canplay',()=>w.classList.remove('wait'));
+wv.addEventListener('ended',()=>{wend.classList.add('on');sync()});
+rail.addEventListener('input',()=>{wv.currentTime=(rail.value/1000)*(wv.duration||0);sync()});
+document.getElementById('wplay').onclick=()=>wv.paused?go():wv.pause();
+document.getElementById('wclose').onclick=closeWalk;
+document.getElementById('wagain').onclick=()=>{wv.currentTime=0;go()};
+document.getElementById('wcloser').onclick=()=>{closeWalk();open(0)};
+document.getElementById('wart').onclick=closeWalk;
+wv.addEventListener('pointerdown',e=>{d={x:e.clientX,t:wv.currentTime,was:!wv.paused,m:0};wv.pause();wv.setPointerCapture(e.pointerId);wh.classList.add('gone')});
+wv.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;d.m=Math.max(d.m,Math.abs(dx));if(d.m<6)return;const D=wv.duration||0;const t=Math.max(0,Math.min(D-.05,d.t-dx/w.clientWidth*18));if(wv.fastSeek)wv.fastSeek(t);else wv.currentTime=t;sync()});
+const up=()=>{if(!d)return;const m=d.m,was=d.was;d=null;if(m<6){was?wv.pause():go()}else if(was)go();sync()};
+wv.addEventListener('pointerup',up);wv.addEventListener('pointercancel',up);
+document.addEventListener('click',e=>{if(e.target.closest('[data-walk]')){e.stopPropagation();openWalk()}},true);
+addEventListener('keydown',e=>{if(!w.classList.contains('on'))return;if(e.key==='Escape')closeWalk();if(e.key===' '){e.preventDefault();wv.paused?go():wv.pause()}if(e.key==='ArrowRight')wv.currentTime+=3;if(e.key==='ArrowLeft')wv.currentTime-=3});
+if(location.hash==='#walk')openWalk();
+}
 </script>
 </body>
 </html>

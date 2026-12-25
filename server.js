@@ -25,7 +25,7 @@ const SECRET = fs.readFileSync(SECRET_FILE, 'utf8').trim();
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4' };
 
 const readWorks = () => JSON.parse(fs.readFileSync(WORKS, 'utf8'));
 const writeWorks = (w) => { fs.writeFileSync(WORKS + '.tmp', JSON.stringify(w, null, 2)); fs.renameSync(WORKS + '.tmp', WORKS); };
@@ -47,6 +47,20 @@ function serveFile(res, file, cache) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size,
       'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': 'camera=(self)' });
     fs.createReadStream(file).pipe(res);
+  });
+}
+function serveVideo(req, res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return send(res, 404, 'Not found');
+    const h = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (!m || (m[1] === '' && m[2] === '')) { res.writeHead(200, { ...h, 'Content-Length': st.size }); return req.method === 'HEAD' ? res.end() : fs.createReadStream(file).pipe(res); }
+    let a = m[1] === '' ? st.size - Number(m[2]) : Number(m[1]);
+    let b = m[1] === '' || m[2] === '' ? st.size - 1 : Math.min(Number(m[2]), st.size - 1);
+    if (a < 0) a = 0;
+    if (a > b || a >= st.size) { res.writeHead(416, { ...h, 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+    res.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
+    return req.method === 'HEAD' ? res.end() : fs.createReadStream(file, { start: a, end: b }).pipe(res);
   });
 }
 function body(req, limit) {
@@ -215,6 +229,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/overview' || p === '/present') { res.writeHead(302, { Location: '/for/investors' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
+    if (/^\/event\/video\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
     return serveFile(res, f, /\/(fonts|img|vendor)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code ? e.message : 'server' });
