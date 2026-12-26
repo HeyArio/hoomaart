@@ -3,6 +3,9 @@
 // A work uses the same fields as the admin form: title, artist, medium, category, year, w, h (cm), ratio, story, img.
 // After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.
 // Optional extras: cut (the work without its background), words (to pass beside a sculpture).
+// Optional, so one work is not repeated everywhere: show says which works (by id) suit each part of the site:
+//   home (the living room), visit (hung under the lamp first), hosts (up to four, for the hall).
+//   curtain is the picture behind the curtain in the archive. Without them: the first works on the wall, and photo.
 {
 const t=(fa,en)=>({fa,en});
 window.EVENINGS=[
@@ -10,6 +13,8 @@ window.EVENINGS=[
   sponsor:t('هنگوین','Hangowin'),
   facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('میزبان','Host'),t('Hoomaa Private Club','Hoomaa Private Club')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
   photo:{focus:.58,wide:'/site/i/court.jpg',tall:'/site/i/court-tall.jpg',alt:'The courtyard at night. Through the glass, one lit painting of women with brooms.'},
+  curtain:{wide:'/site/i/gold-wall.jpg',tall:'/site/i/gold-wall-tall.jpg'},
+  show:{home:'red-rhythm',visit:'white-on-white',hosts:['blue-rhythm','landscape','paper-and-colour','stone']},
   works:[
    {id:'shore',title:t('ساحل','The shore'),category:'painting',ratio:1.433},
    {id:'blue-rhythm',title:t('ریتم آبی','Blue rhythm'),category:'painting',ratio:1.006},
