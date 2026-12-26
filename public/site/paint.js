@@ -62,5 +62,5 @@ void main(){vec4 T0=texture(T,v);float k=R.x/R.y;vec2 p=(v-T0.xy*.035)*vec2(k,1.
  c*=mix(1.,.72,smoothstep(.62,.95,v.y));
  vec2 d=(r-.5)*.012+T0.xy*.03;float m=texture(W,v-d).r;float veil=smoothstep(.60,.72,f)*.32;
  vec3 pa=mix(vec3(.945,.98,.965),tur,ln*.22);c=mix(c,pa,m*(1.-veil));
- float g=texture(W,v-d).g;c=mix(c,tur,g*.96);o=vec4(c,1.);}`;
+ float g=texture(W,v-d).g;c=mix(c,vec3(.824,.647,.29),g*.96);o=vec4(c,1.);}`;
 }
