@@ -112,7 +112,7 @@ function draw(speed=0){const y=pos;
   lis.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--w',sm((vh*.98-r.top)/(vh*.36),0,1).toFixed(3))})}
  // the menu takes the colour it needs from whatever is behind it
  const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#01222b',mixd=0,floor,phs=null;
- if(at('foot'))k='#f1faf6';else if(pg==='visit')k='#142a8c';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='evenings')phs=all('.past .ph').map(n=>n.getBoundingClientRect());else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
+ if(at('foot'))k='#f1faf6';else if(pg==='visit')k='#f1faf6';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='evenings')phs=all('.past .ph').map(n=>n.getBoundingClientRect());else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
  else if(pg==='evening'){if(at('facts'))k='#f1faf6';else if(at('names'))k='#01222b';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45)mixd=1;else k='#f1faf6'}
  const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(phs){const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(phs.some(q=>x>q.left&&x<q.right&&y>q.top&&y<q.bottom))c='#f1faf6'}else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f1faf6'||c==='#fff'?'var(--gold)':c)})}
 const lis=all('.art li');let menuOn=false;
@@ -149,7 +149,7 @@ $('plan').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.datase
 const menu=on=>{menuOn=on;$('menu').classList.toggle('on',on);$('burger').setAttribute('aria-expanded',on);on?lenis?.stop():lenis?.start()};$('burger').onclick=()=>menu(!menuOn);
 // every page has its own address: #evenings, #evening-first, #artists, #visit. No address is the landing page.
 const where=()=>{const h=location.hash.slice(1),m=h.match(/^evening-(.+)$/),e=m&&EVENINGS.find(x=>x.id===m[1]);return e?{p:'evening',e,k:h}:['evenings','artists','hosts','visit'].includes(h)?{p:h,k:h}:{p:'home',k:'home'}};
-const greet=()=>{if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true})};
+const greet=()=>{if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true});if(pg==='visit'&&!still)lampUp()};
 const been={};let here=where().k,fwd=false,turning=false,then=null;try{history.scrollRestoration='manual'}catch{}
 function turn(){all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':pg;all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;return}turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();
@@ -191,7 +191,19 @@ addEventListener('resize',()=>{if(now>=0){fill(now);put(N.classList.contains('ho
 /* ---------- the request, spoken as a sentence ---------- */
 const picker=()=>{EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[src(w),w[2]]),...EX.map(w=>[w.thumb||img(w),w.title.en,shape(w)==='long'?'':'obj'])];$('pick').parentNode.hidden=!L.length;$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" aria-label="${esc(x[1])}"${i?'':' checked'}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
 const chosenFa=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,o=c<0?E.name:c<W.length?{fa:W[c][1],en:W[c][2]}:EX[c-W.length].title;return o.fa||o.en};
-const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:c<W.length?T(W[c]):EX[c-W.length].title[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'})};
+const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:c<W.length?T(W[c]):EX[c-W.length].title[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'});
+ const x=c>=W.length?EX[c-W.length]:0;c<0?invite?hangUp('next'):hangUp(E.id,E.photo?.wide):x?hangUp(E.id+x.id,img(x),!!x.cut):hangUp(E.id+src(W[c]),src(W[c]))};
+// the private viewing: the lamp goes down, the chosen work is hung, the lamp comes back up
+let hungNow,hangT=0;const lights=()=>['.viewing .glow','.viewing .lamp i'];
+async function hangUp(key,s,cut){if(key===hungNow)return;hungNow=key;const me=++hangT,quiet=still||pg!=='visit'||!$('hung').firstChild,h=$('hung'),m=s&&new Image();if(m)m.src=s;
+ const dark=quiet?0:gsap.timeline({defaults:{duration:.45,ease:'power2.in',overwrite:true}}).to(lights(),{opacity:.06},0).to(h,{filter:'brightness(.08)'},0);
+ let r=1.35;if(m)try{await m.decode();r=m.naturalWidth/m.naturalHeight}catch{s=null}
+ if(dark)await dark;if(me!==hangT)return;
+ h.className='hung'+(s&&cut?' cut':'');h.style.setProperty('--r',r.toFixed(3));
+ h.innerHTML=s?(cut?'':'<span class="frame">')+`<img src="${esc(s)}" alt="">`+(cut?'':'</span>'):`<span class="frame wait"><svg class="crown" viewBox="0 0 261 116"><path d="${CROWN}"/></svg></span>`;
+ if(!quiet)lampUp()}
+function lampUp(){gsap.fromTo(lights(),{opacity:.06},{opacity:1,duration:1.3,ease:'power2.out',delay:.12,overwrite:true});gsap.fromTo('#hung',{filter:'brightness(.08)'},{filter:'brightness(1)',duration:1.3,ease:'power2.out',delay:.12,overwrite:true,clearProps:'filter'});
+ gsap.timeline({defaults:{ease:'sine.inOut'}}).set('#lamp',{rotation:0}).to('#lamp',{rotation:1.5,duration:.7}).to('#lamp',{rotation:-1,duration:1.1}).to('#lamp',{rotation:.5,duration:1.1}).to('#lamp',{rotation:0,duration:1.2})}
 $('pick').addEventListener('change',()=>{invite=false;chosen()});
 const holders=()=>{const e=en();$('v-name').placeholder=e?'your name':'نام شما';$('v-tel').placeholder=e?'phone':'شمارهٔ تماس';$('a-name').placeholder=$('v-name').placeholder;$('a-tel').placeholder=$('v-tel').placeholder};
 // an artist hangs a photo of their own work on the living room wall; it is read here and goes nowhere

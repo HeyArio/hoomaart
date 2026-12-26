@@ -257,6 +257,26 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .sent input:focus{outline:0;background-size:100% 8px}
 .sent em{font-style:normal;position:relative;isolation:isolate;color:#fff;padding:0 .5em;white-space:nowrap}
 .sent em::before{content:"";position:absolute;z-index:-1;inset:.1em -.05em;background:var(--em);-webkit-mask:url(i/s2.webp) center/100% 100%;mask:url(i/s2.webp) center/100% 100%}
+/* the private viewing: a dark room, one lamp, the work you ask to see */
+#ask{background:#02222d url(i/plaster.png);background-blend-mode:multiply;color:var(--paper);isolation:isolate;overflow:clip;--fz:clamp(26px,2.85vw,58px);padding-top:clamp(110px,17svh,190px);padding-bottom:clamp(90px,14svh,150px)}
+#ask form{max-width:min(45vw,900px)}#ask .sent{font-size:var(--fz);line-height:1.85;max-width:none}:root[lang=en] #ask .sent{line-height:1.65}
+#ask .sent input{color:#fff;background-image:linear-gradient(var(--tur),var(--tur))}#ask .sent input::placeholder{color:#9ad2ce;opacity:1}
+#ask .paint{--a:var(--tur);--b:#fff;--t:var(--ink)}#ask .pick{gap:14px}#ask .pick img{height:clamp(46px,3.7vw,72px)}#ask .pick :checked+img{outline:3px solid var(--tur);box-shadow:0 14px 24px -6px #000c12}#ask .pick :focus-visible+img{outline:4px solid #fff}#ask fieldset{margin:clamp(24px,5svh,54px) 0}
+.viewing{position:absolute;z-index:-1;inset-block:0;inset-inline-end:0;width:51vw;pointer-events:none}
+.viewing .in{position:sticky;top:0;height:100svh;--h:100svh;--mw:39vw;--mh:min(55svh,calc(100svh - 270px));--mid:max(54%,calc(50% + 40px))}
+.viewing .in::after{content:"";position:absolute;z-index:-1;left:-60vw;right:-60vw;bottom:0;height:8.5%;background:linear-gradient(#011017,#022a34);box-shadow:0 -20px 40px rgba(0,10,16,.5)}
+.glow{position:absolute;z-index:-1;left:50%;top:var(--mid);width:78vw;height:calc(var(--h)*1.24);transform:translate(-50%,-50%);background:radial-gradient(ellipse 46% 47% at 50% 48%,rgba(120,232,222,.6),rgba(40,150,156,.33) 48%,transparent 100%)}
+.lamp{position:absolute;left:50%;top:0;height:max(14%,116px);width:0;transform-origin:0 -40%}
+.lamp::before{content:"";position:absolute;left:-1.5px;top:0;bottom:44px;width:3px;background:#0a0f12}
+.lamp::after{content:"";position:absolute;left:-18px;bottom:0;width:36px;height:50px;border-radius:5px 5px 9px 9px;background:linear-gradient(90deg,#05090b,#2b3a41 55%,#0a1013)}
+.lamp i{position:absolute;left:-22vw;width:44vw;top:calc(100% - 4px);height:calc(var(--h)*.44);background:linear-gradient(rgba(214,255,247,.5),rgba(214,255,247,.1) 62%,transparent 96%);clip-path:polygon(48.6% 0,51.4% 0,84% 100%,16% 100%);filter:blur(7px)}
+.hung{position:absolute;left:50%;top:var(--mid);transform:translate(-50%,-50%);width:min(var(--mw),calc(var(--mh)*var(--r,1.35)));--fh:var(--h)}
+.hung .frame{--fh:calc(var(--h)*.6);box-shadow:0 50px 60px -12px rgba(0,8,14,.85),0 8px 16px rgba(0,8,14,.5)}
+.hung .wait{aspect-ratio:1.35;display:grid;place-items:center;background:#f4f5f1}.wait .crown{width:34%;color:var(--gold)}
+.hung.cut{top:auto;bottom:4.5%;transform:translateX(-50%);width:auto;height:73%}.hung.cut img{display:block;height:100%;width:auto;filter:drop-shadow(0 26px 22px rgba(0,8,14,.7))}
+@media(max-width:859px){#ask{padding-bottom:clamp(80px,12svh,130px);--fz:clamp(25px,7.2vw,50px)}#ask form{max-width:none}#ask .sent{line-height:1.7}
+ .viewing{position:relative;inset:auto;width:auto;margin:26px calc(var(--gut)*-1) 0}.viewing .in{position:relative;height:calc(var(--h));--h:min(112vw,58svh);--mw:76vw;--mh:calc(var(--h)*.6);--mid:60%}.viewing .in::after{display:none}
+ .lamp{height:20%!important}.lamp::before{background:linear-gradient(transparent,#0a0f12)}.lamp::after{width:26px;left:-13px;height:36px}.glow{width:150vw}.lamp i{left:-40vw;width:80vw;height:calc(var(--h)*.36)}.hung.cut{bottom:0;height:73%}#ask fieldset{margin-top:20px}#ask .pick img{height:58px}}
 fieldset{border:0;margin:clamp(30px,6svh,60px) 0;padding:0}legend{padding:0;font-weight:700}
 .pick{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;align-items:flex-end}
 .pick label{position:relative;cursor:pointer}
