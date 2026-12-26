@@ -22,9 +22,9 @@ new IntersectionObserver(e=>seen=e[0].isIntersecting,{rootMargin:'120% 0px'}).ob
 function gaze(o){if(!seen||!o.vw||!o.vh)return;const sec=$('eye'),y=scrollY-top(sec),pin=sec.firstElementChild;
  if(calm()){show($('gaze'),true,true);if(eye&&eye._w!==o.vw+o.vh){eye._w=o.vw+o.vh;eye.draw({e:1,paint:1,into:0,gx:0,gy:0,blink:.15,hole:0})}return}
  // the first screen of this section lies under the living room while the room dissolves
- const p=y/o.vh-1,W=cl((p+.8)/1.8),e=sm(p,-.5,1),into=cl((p-1.9)/1.35);
+ const p=y/o.vh-1,W=cl((p+.8)/.9),e=sm(p,-.5,.15),into=cl((p-.7)/.7);
  const gone=into>=1;if(gone!==done){done=gone;pin.style.visibility=gone?'hidden':''}pin.style.setProperty('--veil',(1-sm(into,.1,.45)).toFixed(3));if(gone||p<-1.05)return;
- show($('mix'),p>-.15&&p<.7);show($('gaze'),p>1.05&&p<1.98);
+ show($('mix'),p>-.4&&p<.02);show($('gaze'),p>.08&&p<.76);
  // it looks at the cursor, or at the last place a finger touched; left alone, it glances about
  const c=eye.spot(),free=o.touch?o.time-o.tap>3:!o.moved,to=(v,m)=>1.35*v/(.6+Math.abs(v))*m,dx=(o.lead.x-o.vw*c[0])/(o.vw/2),dy=(o.vh*c[1]-o.lead.y)/(o.vh/2),
   tx=free?Math.sin(o.time*.27)*.16:to(dx,.33),ty=free?Math.sin(o.time*.19)*.04:to(dy,dy>0?.09:.12),on=sm(W,.62,.8)*(1-sm(into,0,.14)),ease=1-Math.pow(free?.975:.90,o.dt/16.7);gx+=(tx*on-gx)*ease;gy+=(ty*on-gy)*ease;if(!isFinite(gx+gy))gx=gy=0;

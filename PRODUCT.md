@@ -13,7 +13,7 @@ Hooma Art sells valuable artworks through private, invitation-only evenings in a
 ## Design direction
 The front page (`public/site/`) is a painted world in teal, green and blue, set in Sahel.
 
-- Landing page: a living room at dusk, then an eye that paints itself in colours mixed from the evening's works and looks at the cursor, then the latest evening. It impresses; the detail lives on the other pages.
+- Landing page: a living room where night falls by itself within a few seconds of arriving (never tied to scrolling), with what Hooma Art is, the headline and a button on the first screen; then an eye that paints itself in colours mixed from the evening's works and looks at the cursor, then the latest evening. It impresses; the detail lives on the other pages. Keep it short: about six screens, footer included.
 - Pages: evenings (the archive), one page per evening, for artists, host or sponsor, visit.
 - Host or sponsor (`public/site/hosts.js`): a hall drawn by hand is painted into the real room, and the latest evening’s works light up in it. An evening’s `sponsor` in `evenings.js` fills the sponsor box.
 - The works change every month. Everything about an evening is data in `public/site/evenings.js`: add a new evening at the top of that list and the landing page, colours, eye and archive follow it.

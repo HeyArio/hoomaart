@@ -106,17 +106,20 @@ function sheet(p){const z=Math.min(vw*(small.matches?.78:.36)/261,vh*.5/116),k=M
  let x=true,d=`M0 0H${vw}V${vh}H0Z`;for(const t of CP){if(t>='A'){d+=t;x=true}else{d+=(x?X+(t-ax)*k:Y+(t-ay)*k).toFixed(1)+' ';x=!x}}$('hole').setAttribute('d',d)}
 
 /* ---------- everything that follows the scroll ---------- */
-const say=gsap.timeline({paused:true}).set('#say',{visibility:'visible'}).from('#say .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'}).from('#say .paint',{clipPath:'inset(-10% 0 -10% 100%)',duration:.8,ease:'power3.inOut'},.35);
+const say=gsap.timeline({paused:true}).set('#say h1',{visibility:'visible'}).from('#say .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'});
+const aim=gsap.timeline({paused:true}).set('#aim',{visibility:'visible'}).from('#aim p',{opacity:0,y:16,duration:.7,ease:'power3.out'}).from('#aim .paint',{clipPath:'inset(-10% 0 -10% 100%)',duration:.8,ease:'power3.inOut'},.15);
 const eveT=gsap.timeline({paused:true}).set('#etxt',{visibility:'visible'}).from('#etxt .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'}).from('#etxt p',{opacity:0,y:24,duration:.8,stagger:.12},.4);
-let sayOn=0,eveOn=0,words=[],cur=0,V={a:0,b:0,x:0,i:still?1:0,z:1.07};
-const play=(t,on)=>on?t.timeScale(1).play():t.timeScale(2.4).reverse();
+// a and b: dusk and night. They fall by themselves (see evening), never with the scroll. d: a slow step towards the painting. h: the headline may show
+let sayOn=0,aimOn=0,eveOn=0,words=[],cur=0,V={a:0,b:0,x:0,i:still?1:0,z:1.07,d:0,h:0};
+const play=(t,on)=>still?t.progress(on?1:0):on?t.timeScale(1).play():t.timeScale(2.4).reverse();
 function split(){const h=$('state');h.innerHTML=h.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');words=[...h.children]}
 function draw(speed=0){const y=pos;
- if(pg==='home'){const flat=root.classList.contains('calm'),p=cl(y/(openH-vh*2));
-  V.a=cl((p-.02)/.42);V.b=cl((p-.46)/.34);V.x=flat?0:cl((y-(openH-vh*2))/(vh*.95));V.zz=V.z+sm(p,.3,1)*.06+V.x*.12;
+ if(pg==='home'){const flat=root.classList.contains('calm'),from=openH-vh*2;
+  V.x=flat?0:cl((y-from)/(vh*.95));V.zz=V.z+V.d+V.x*.12;
   $('pin').style.visibility=V.x<1?'visible':'hidden';$('pin').style.opacity=1-sm(V.x,0,1);if(!room){$('f1').style.opacity=V.a;$('f2').style.opacity=V.b}
-  $('hint').style.visibility=p>.02?'hidden':'visible';const so=p>.84&&V.x<.18;if(so!=sayOn){sayOn=so;play(say,so)}
-  const ep=(y-eveY)/(vh*1.9);if(ep>-.8&&ep<1.6){const q=cl(ep/.7);sheet(Math.pow(q,1.5));$('sheet').style.visibility=q>=1?'hidden':'visible';$('word').style.transform=`translate(${(dir*Math.pow(q,1.3)*vw*1.1).toFixed(1)}px,${small.matches?'20%':'-50%'})`;// on wide screens the picture first stands behind the crown, then slides home
+  $('pin').style.setProperty('--in',sm(V.i,.3,.9).toFixed(3));$('hint').style.visibility=y>vh*.06?'hidden':'visible';const near=V.x<.18,so=near&&V.h>0,ao=near&&V.i>.6;if(so!=sayOn){sayOn=so;play(say,so)}if(ao!=aimOn){aimOn=ao;play(aim,ao)}
+  const ep=(y-eveY)/(vh*.95);if(ep>-1&&ep<1.6){const q=cl((ep-.16)/.64);// the evening's name stands still for a moment before the crown opens
+  sheet(Math.pow(q,1.5));$('sheet').style.visibility=q>=1?'hidden':'visible';$('word').style.transform=`translate(${(dir*Math.pow(q,1.3)*vw*1.1).toFixed(1)}px,${small.matches?'20%':'-50%'})`;// on wide screens the picture first stands behind the crown, then slides home
   const sc=1.12-.12*sm(ep,0,1)+(small.matches?0:.62*(1-sm(q,.05,.85))),lim=(sc-1)/2,sh=small.matches?0:cl((dir>0?.27:.73)-.5-((LEAD.photo.focus??.5)-.5)*sc,-lim,lim)*(1-sm(q,.05,.85));$('pic').style.transform=`translateX(${(sh*vw).toFixed(1)}px) scale(${sc.toFixed(4)})`;const eo=ep>.6;if(eo!=eveOn){eveOn=eo;play(eveT,eo)}}}
  if(pg==='evening'){X=cl((y-wallY)/(vh*.95));const cv=$('cover').firstElementChild;cv.style.opacity=1-X;cv.style.visibility=X<1?'visible':'hidden';$('eve-p').style.transform=still?'':`scale(${(1+X*.05).toFixed(4)})`;
   if(y>wallY-vh&&y<wallY+$('works').offsetHeight){const walk=walkAt(y),L=left(walk);$('track').style.transform=$('walls').style.transform=`translate3d(${dir*walk}px,0,0)`;
@@ -154,17 +157,23 @@ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return touched(e);
  if(pg==='home'&&room&&V.x<1&&V.i>.4)room.brush(e.clientX/vw,1-e.clientY/vh);if(pg==='evenings')velvet?.brush(e.clientX/vw,1-e.clientY/vh,.8);if(marble&&vis){const r=$('foot').getBoundingClientRect(),v=1-(e.clientY-r.top)/r.height;if(v<1.1){marble.brush(e.clientX/vw,v);fMove=gsap.ticker.time}}},{passive:true});
 
 /* ---------- arriving ---------- */
-let introT=null;LEAD=EVENINGS.find(x=>x.id===NOW);
+let introT=null,nightIn=null,fell=false;
+// night falls once, by itself, the first time the living room is seen: dusk, then the light over the painting, then the headline
+const evening=()=>{if(fell)return;fell=true;if(still){V.a=V.b=V.h=1;return}
+ const t=gsap.timeline({paused:true}).to(V,{a:1,duration:2.3,ease:'sine.inOut'},0).to(V,{b:1,duration:2.4,ease:'sine.inOut'},1.7).set(V,{h:1},2.7).to(V,{d:.07,duration:12,ease:'sine.inOut'},1.7).to('#hint',{opacity:1,duration:.8},4.2);
+ Promise.race([nightIn,new Promise(r=>setTimeout(r,2000))]).then(()=>t.play())};
+LEAD=EVENINGS.find(x=>x.id===NOW);
 {const r=where(),lead=LEAD.works.find(w=>shape(w)==='wall'),atHome=r.p==='home';
-const dusk=()=>Promise.all([0,1,2].map(scene).concat(face(lead),face(statue()))).then(()=>{dress();if(still)draw()});
+const dusk=()=>nightIn=Promise.all([0,1,2].map(scene).concat(face(lead),face(statue()))).then(()=>{dress();if(still)draw()});
 Promise.all([document.fonts.load('900 40px Sahel','هوما'),document.fonts.load("900 40px 'Sahel Latin'",'Ho'),pictures(LEAD),...(atHome?[scene(0),face(lead)]:[]),r.e&&r.e!==LEAD?pictures(r.e):0]).then(()=>{E=LEAD;if(atHome)dress();stage.paint(LEAD);landing();archive();hang((r.e||LEAD).id);pg=r.p;turn();say2();split();ready=true;greet();size();lastY=scrollY;gsap.ticker.add(tick);
  const lp=getComputedStyle(document.querySelector('.wipe path')),o=parseFloat(lp.strokeDashoffset)||0,f0=parseFloat(lp.fillOpacity)||0,w=$('wipe'),soon=still||pg!=='home'||scrollY>40;root.classList.add('here');dusk().then(()=>all('#door-p img').forEach(i=>i.loading='eager'));
- if(soon){V.i=1;V.z=1;$('hint').style.opacity=1;if(!still)gsap.fromTo(w,{autoAlpha:1},{autoAlpha:0,duration:.7,ease:'sine.inOut'});return}
+ if(soon){V.i=1;V.z=1;if(pg==='home')evening();if(!still)gsap.fromTo(w,{autoAlpha:1},{autoAlpha:0,duration:.7,ease:'sine.inOut'});return}
  // the crown that was being drawn while the page loaded carries straight on into the opening
  const lg=document.querySelector('.top .logo'),nav=document.querySelector('.top nav'),t=1.05*o;lenis?.stop();intro=true;gsap.set([lg,nav],{opacity:0});gsap.set('#intro',{opacity:1});gsap.set('#intro path',{strokeDasharray:1,strokeDashoffset:o,fillOpacity:f0});if(!room)gsap.set('#pin .flat',{opacity:0});
- introT=gsap.timeline({onComplete(){intro=false;lenis?.start();if(wait!==null){goTo(wait);wait=null}}}).to('#intro path',{strokeDashoffset:0,duration:Math.max(.01,1.6*o),ease:'power2.out'}).to('#intro path',{fillOpacity:1,duration:.8,ease:'sine.inOut'},t).from('#intro .ln>span',{yPercent:115,duration:1,ease:'expo.out'},Math.max(0,t-.25))
+ const free=()=>{if(!intro)return;intro=false;lenis?.start();if(wait!==null){goTo(wait);wait=null}};
+ introT=gsap.timeline().to('#intro path',{strokeDashoffset:0,duration:Math.max(.01,1.6*o),ease:'power2.out'}).to('#intro path',{fillOpacity:1,duration:.8,ease:'sine.inOut'},t).from('#intro .ln>span',{yPercent:115,duration:1,ease:'expo.out'},Math.max(0,t-.25))
   .to(V,{i:1,duration:2.6,ease:'sine.out'},t+.95).to(V,{z:1,duration:3.4,ease:'power2.out'},t+.95).to('#pin .flat',{opacity:1,duration:1},t+.95)
-  .to('#intro',{opacity:0,duration:.7},t+1.15).to([lg,nav],{opacity:1,duration:.8},t+1.65).to('#hint',{opacity:1,duration:.9},t+2.1)})}
+  .to('#intro',{opacity:0,duration:.7},t+1.15).to([lg,nav],{opacity:1,duration:.8},t+1.65).call(free,null,t+1.65).call(evening,null,t+2.2)})}
 addEventListener('resize',()=>ready&&size());
 // anything that changes the page's length later must not leave the sections measured wrong
 let tall=0;new ResizeObserver(()=>{const h=document.body.offsetHeight;if(ready&&Math.abs(h-tall)>2&&!turning){tall=h;size();tall=document.body.offsetHeight}}).observe(document.body);small.addEventListener('change',()=>ready&&size());
@@ -179,7 +188,7 @@ const greet=()=>{if(pg==='hosts'){hostRoom.enter(hostO());say2()}if(pg==='evenin
 const been={};let here=where().k,fwd=false,turning=false,then=null;try{history.scrollRestoration='manual'}catch{}
 function turn(){root.dataset.pg=pg;all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':pg;all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;return}turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();
- try{await Promise.all([gsap.to(w,{autoAlpha:1,duration:t,ease:'sine.inOut'}),r.e&&r.e!==E?pictures(r.e):0]);if(r.e&&r.e!==E)hang(r.e.id);pg=r.p;here=r.k;turn();head=0;X=0;size();lenis?.resize();lenis?.start();goTo(y,1);scrollTo(0,y);pos=lastY=topY=y;gone=false;last=0;draw();tall=document.body.offsetHeight;greet();$('main').focus({preventScroll:true});if(then){then();then=null}}
+ try{await Promise.all([gsap.to(w,{autoAlpha:1,duration:t,ease:'sine.inOut'}),r.e&&r.e!==E?pictures(r.e):0]);if(r.e&&r.e!==E)hang(r.e.id);pg=r.p;here=r.k;turn();head=0;X=0;size();lenis?.resize();lenis?.start();goTo(y,1);scrollTo(0,y);pos=lastY=topY=y;gone=false;last=0;draw();tall=document.body.offsetHeight;greet();if(pg==='home')evening();$('main').focus({preventScroll:true});if(then){then();then=null}}
  finally{gsap.to(w,{autoAlpha:0,duration:still?0:.7,ease:'sine.inOut',delay:still?0:.08});turning=false}if(where().k!==here)route()}
 addEventListener('hashchange',route);const visit=f=>{then=f||null;fwd=true;if(here==='visit'){then?.();then=null;goTo(0)}else location.hash='visit'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;fwd=true;const k=a.hash.slice(1);if(k===here||(k==='home'&&here==='home')){e.preventDefault();fwd=false;if(menuOn)menu(false);goTo(0)}});
