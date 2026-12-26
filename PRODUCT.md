@@ -11,18 +11,19 @@ Hooma Art sells valuable artworks through private, invitation-only evenings in a
 3. Buyers, once there is a catalog.
 
 ## Design direction
-A dark viewing room. The artwork is the only colour on the page; the interface is black, white and hairlines.
+The front page (`public/site/`) is a painted world in teal, green and blue, set in Sahel.
 
-- The hero room takes its light from the work on show (a blurred copy of the image behind it).
-- Scale is shown as an architectural elevation drawing (wall, door, dimension lines), which ties the product to the architects' side of the business.
-- Type: Markazi Text for display, Vazirmatn for text. Persian numerals in Persian.
-- One signal colour, `--dot` red, used only for a sold work (the gallery red dot).
-- Motion: one hero load sequence, slow crossfades between works, quiet scroll entrances. All of it is switched off for reduced-motion users.
+- Landing page: a living room at dusk, then an eye that paints itself in colours mixed from the evening's works and looks at the cursor, then the latest evening. It impresses; the detail lives on the other pages.
+- Pages: evenings (the archive), one page per evening, for artists, host or sponsor, visit.
+- The works change every month. Everything about an evening is data in `public/site/evenings.js`: add a new evening at the top of that list and the landing page, colours, eye and archive follow it.
+- Motion is calm, and is switched off for reduced-motion users. Without WebGL a still painting of the eye is shown.
+- The first event page stays at `/event`. The gallery, wall and scan pages keep their earlier dark viewing-room style.
 
 ## Rules for copy
 - Never invent facts: no made-up statistics, names, prices, dimensions, sales or event history. Unknown details show "on request" or are left out.
 - Do not name or imitate other marketplaces. Do not disparage galleries.
 - Guest, venue and artist privacy come first.
+- Always the polite form (شما). Buttons invite, they never order or demand: «درخواست دعوت», not «مرا دعوت کنید».
 - Tone: calm, premium, concrete. Short sentences. Persian reads as written in Persian.
 - Be honest about the technology: camera recognition depends on light, the QR marker is the reliable path, uploaded photos stay on the phone unless the visitor sends them.
 

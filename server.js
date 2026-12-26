@@ -222,7 +222,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/gallery' || p.startsWith('/w/') || p.startsWith('/a/') || ['/wall', '/scan', '/join'].includes(p)) return serveFile(res, path.join(PUB, 'index.html'), 'no-cache');
     if (p === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
-    if (p === '/' || p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
+    if (p === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
+    if (p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
     if (p === '/gate') return serveFile(res, path.join(PUB, 'gate.html'), 'no-cache');
     if (/^\/for\/(collectors|artists|investors)$/.test(p)) return serveFile(res, path.join(PUB, 'audience.html'), 'no-cache');
     if (p === '/artists') { res.writeHead(302, { Location: '/for/artists' }); return res.end(); }
@@ -230,7 +231,7 @@ const server = http.createServer(async (req, res) => {
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
     if (/^\/event\/video\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
-    return serveFile(res, f, /\/(fonts|img|vendor)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
+    return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code ? e.message : 'server' });
     if (!e.code) console.error(e);
