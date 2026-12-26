@@ -50,6 +50,20 @@ function nameplate(){if(!marble)return;const f=$('foot'),w=f.clientWidth,h=f.cli
  const s=en()?'Hooma Art':'هوما آرت',narrow=w<860;g.direction=en()?'ltr':'rtl';g.font="900 100px Sahel,'Sahel Latin'";const m=g.measureText(s),fs=Math.min(100*w*.93/m.width,h*(narrow?.4:.56));g.font=`900 ${fs}px Sahel,'Sahel Latin'`;const mm=g.measureText(s);g.textAlign='center';g.fillStyle='#f00';const base=h-Math.max(narrow?82:46,h*.065)-mm.actualBoundingBoxDescent;g.fillText(s,w/2,base);
  const top=base-mm.actualBoundingBoxAscent,z=(narrow?Math.min(w*.56,h*.42):Math.min(w*.3,h*.6))/261;g.translate(w/2-z*130.5,narrow?top-z*116-26:Math.max(h*.05,top-z*116-h*.03));g.scale(z,z);g.fillStyle='#0f0';g.fill(new Path2D(CROWN));marble.image(1,'W',c)}
 
+/* ---------- the evenings: one curtain, and each evening waiting behind it ---------- */
+const STEP=1.5,Q={open:0,peek:0};let velvet=null,nights=[],scenes=[],pasts=[],seen=-1;
+function sew(){if(velvet||root.classList.contains('nogl'))return;try{velvet=new Paint($('gl4'),VELVET,.9)}catch(e){root.classList.add('nogl');return}
+ const c=document.createElement('canvas');c.width=1044;c.height=464;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1044,464);g.scale(4,4);g.fillStyle='#fff';g.fill(new Path2D(CROWN));velvet.image(1,'C',c)}
+const soft=x=>{x=cl(x);return x*x*(3-2*x)};
+function curtain(time,dt){const n=pasts.length,p=cl(scrollY/(vh*STEP)/Math.max(1,n-1))*(n-1),i=Math.round(p),d=Math.abs(p-i),end=i===n-1,flat=still||!velvet;
+ const o=end?0:Q.open*(flat?1:1-soft((d-.1)/.27));
+ if(seen!==i){seen=i;pasts.forEach((q,j)=>{q.classList.toggle('now',j===i);q.style.opacity=j===i?1:0});scenes.forEach((q,j)=>{q.classList.toggle('near',Math.abs(j-i)<2);q.classList.toggle('now',j===i)});$('play').classList.toggle('shut',end)}
+ pasts[i].style.opacity=flat?1:1-soft((d-.33)/.14);if(scenes[i]&&!flat)scenes[i].style.transform=`scale(${1.08-.08*o})`;
+ const over=!touch&&!end&&pasts[i].matches(':hover,:focus-visible');Q.peek+=((over?1:0)-Q.peek)*(still?1:1-Math.pow(.93,dt/16.7));
+ if(!velvet||$('hall').getBoundingClientRect().bottom<=0)return;
+ if(!still&&(touch||!moved)){const q=time*.35;velvet.brush(.5+.45*Math.sin(q),.45+.3*Math.sin(q*1.7),.35)}
+ const f=small.matches?1:0;if(still){const k=[o,f,vw,vh,dir,Q.y,Math.round(Q.peek)].join();if(k===Q.k)return;Q.k=k}velvet.draw({a:o,s:f?.5:.38,m:dir,P:f,w:vw,Y:Q.y,g:Q.peek,K:f?[.5,.56]:[.38,.27]},still?4:time)}
+
 /* ---------- measuring ---------- */
 let vw,vh,tw,span,dir=1,openH,wallY,eveY,pos=0,rx=[],wx=[],bx=[];
 function size(){vw=root.clientWidth;vh=$('probe').offsetHeight;dir=en()?-1:1;openH=wallY=eveY=1e9;const c=$('line'),d=Math.min(devicePixelRatio||1,1.5),flat=root.classList.contains('calm');
@@ -60,6 +74,7 @@ function size(){vw=root.clientWidth;vh=$('probe').offsetHeight;dir=en()?-1:1;ope
   rx=rooms.map(r=>[off(r),r.offsetWidth]);wx=works.map(w=>off(w)+w.offsetWidth/2);bx=bigs.map(b=>off(b)+b.offsetWidth/2);
   const pw=Math.min(vw-40,640);plans.forEach((b,i)=>b.style.setProperty('--n',rx[i][1]/tw*pw));wallY=$('works').offsetTop;span=$('works').offsetHeight-vh*2;
   c.width=vw*d;c.height=vh*.87*d;c.getContext('2d').setTransform(d,0,0,d,0,0);brushPath()}
+ if(pg==='evenings'){sew();$('hall').style.height=Math.round(vh*(1+(pasts.length-1)*STEP))+'px';const b=$('headl');Q.y=(b.offsetTop+b.offsetHeight)/vh+.012;$('play').style.setProperty('--y',Q.y);velvet?.size();seen=-1;Q.k=''}
  marble?.size();nameplate();draw()}
 const walkAt=y=>cl((y-wallY-vh)/span)*(tw-vw),left=walk=>dir>0?vw-tw+walk:-walk;
 
@@ -111,10 +126,10 @@ function draw(speed=0){const y=pos;
   const a=$('art'),q=cl((y-a.offsetTop)/Math.max(1,a.offsetHeight-vh));if(y<a.offsetTop+a.offsetHeight){if(!still)$('sky').style.transform=`translate3d(${(-q*8).toFixed(3)}%,${(-q*7).toFixed(3)}%,0)`;$('gold').style.opacity=(sm(q,.12,.95)*.6).toFixed(3)}
   lis.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--w',sm((vh*.98-r.top)/(vh*.36),0,1).toFixed(3))})}
  // the menu takes the colour it needs from whatever is behind it
- const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#01222b',mixd=0,floor,phs=null;
- if(at('foot'))k='#f1faf6';else if(pg==='visit')k='#f1faf6';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='evenings')phs=all('.past .ph').map(n=>n.getBoundingClientRect());else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
+ const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#01222b',mixd=0,floor;
+ if(at('foot'))k='#f1faf6';else if(pg==='visit'||pg==='evenings')k='#f1faf6';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
  else if(pg==='evening'){if(at('facts'))k='#f1faf6';else if(at('names'))k='#01222b';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45)mixd=1;else k='#f1faf6'}
- const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(phs){const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(phs.some(q=>x>q.left&&x<q.right&&y>q.top&&y<q.bottom))c='#f1faf6'}else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f1faf6'||c==='#fff'?'var(--gold)':c)})}
+ const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f1faf6'||c==='#fff'?'var(--gold)':c)})}
 const lis=all('.art li');let menuOn=false;
 
 /* ---------- clock ---------- */
@@ -123,13 +138,13 @@ let intro=false,wait=null;const goTo=(y,now)=>{if(intro&&!now){wait=y;return}if(
 let slow=0;const ease=(dt,p)=>{slow=dt>26&&dt<400?slow+1:Math.max(0,slow-.5);if(slow>45&&p.scale>.55){p.scale*=.75;p.size();slow=0}};
 let last=0,vis=false,idle=0,lastY=0;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('foot'));
 const lead={x:0,y:0};
-function tick(time,dt){const live=pg==='home'&&V.x<1&&scrollY<openH;window.stage?.({pg,vw,vh,dir,still,small:small.matches,time,dt,lead,moved,touch,tap});if(!still){if(room&&live)ease(dt,room);else if(marble&&vis)ease(dt,marble)}lenis?.raf(time*1000);const y=scrollY,speed=mix(last,y-lastY,.25);lastY=y;last=speed;pos=y;draw(speed);
+function tick(time,dt){const live=pg==='home'&&V.x<1&&scrollY<openH;window.stage?.({pg,vw,vh,dir,still,small:small.matches,time,dt,lead,moved,touch,tap});if(!still){if(room&&live)ease(dt,room);else if(velvet&&pg==='evenings'&&!vis)ease(dt,velvet);else if(marble&&vis)ease(dt,marble)}lenis?.raf(time*1000);const y=scrollY,speed=mix(last,y-lastY,.25);lastY=y;last=speed;pos=y;draw(speed);if(pg==='evenings'&&ready)curtain(time,dt);
  if(room&&live&&ready&&!still){if(!still&&(touch||!moved)&&V.i>.6){const q=time*.3;room.brush(.5+.42*Math.sin(q*1.3),.25+.13*Math.sin(q*2.1+1),.5)}room.draw({a:V.a,b:V.b,x:0,i:V.i,z:V.zz},time)}else if(room&&still&&ready&&live)room.draw({a:V.a,b:V.b,x:0,i:1,z:V.zz},0);
  if(marble&&vis){if(!still&&(touch||time-fMove>4)){const q=time*.5;marble.brush(.5+.4*Math.sin(q),.42+.28*Math.sin(q*1.7),.55)}marble.draw({},still?20:time+20)}}
 let moved=false,fMove=-9,ready=false;
 let tap=-9;const touched=e=>{if(e.pointerType!=='mouse'){lead.x=e.clientX;lead.y=e.clientY;tap=gsap.ticker.time}};addEventListener('pointerdown',touched,{passive:true});
 addEventListener('pointermove',e=>{if(e.pointerType==='touch')return touched(e);lead.x=e.clientX;lead.y=e.clientY;moved=true;
- if(pg==='home'&&room&&V.x<1&&V.i>.4)room.brush(e.clientX/vw,1-e.clientY/vh);if(marble&&vis){const r=$('foot').getBoundingClientRect(),v=1-(e.clientY-r.top)/r.height;if(v<1.1){marble.brush(e.clientX/vw,v);fMove=gsap.ticker.time}}},{passive:true});
+ if(pg==='home'&&room&&V.x<1&&V.i>.4)room.brush(e.clientX/vw,1-e.clientY/vh);if(pg==='evenings')velvet?.brush(e.clientX/vw,1-e.clientY/vh,.8);if(marble&&vis){const r=$('foot').getBoundingClientRect(),v=1-(e.clientY-r.top)/r.height;if(v<1.1){marble.brush(e.clientX/vw,v);fMove=gsap.ticker.time}}},{passive:true});
 
 /* ---------- arriving ---------- */
 let introT=null;LEAD=EVENINGS.find(x=>x.id===NOW);
@@ -149,7 +164,7 @@ $('plan').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.datase
 const menu=on=>{menuOn=on;$('menu').classList.toggle('on',on);$('burger').setAttribute('aria-expanded',on);on?lenis?.stop():lenis?.start()};$('burger').onclick=()=>menu(!menuOn);
 // every page has its own address: #evenings, #evening-first, #artists, #visit. No address is the landing page.
 const where=()=>{const h=location.hash.slice(1),m=h.match(/^evening-(.+)$/),e=m&&EVENINGS.find(x=>x.id===m[1]);return e?{p:'evening',e,k:h}:['evenings','artists','hosts','visit'].includes(h)?{p:h,k:h}:{p:'home',k:'home'}};
-const greet=()=>{if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true});if(pg==='visit'&&!still)lampUp()};
+const greet=()=>{if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true});if(pg==='visit'&&!still)lampUp();if(pg==='evenings')still?Q.open=1:gsap.fromTo(Q,{open:0},{open:1,duration:3,delay:.35,ease:'sine.inOut',overwrite:true})};
 const been={};let here=where().k,fwd=false,turning=false,then=null;try{history.scrollRestoration='manual'}catch{}
 function turn(){all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':pg;all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;return}turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();
@@ -233,7 +248,11 @@ const split2=o=>{const f=(o.fa||o.en).length>9?lines(o.fa||o.en):[o.fa||o.en],g=
 // the landing page only ever knows the latest evening
 function landing(){$('door-p').innerHTML=pic(LEAD.photo);$('word').innerHTML=split2(LEAD.name);const d=$('door-d');d.dataset.fa=d.innerHTML=LEAD.date.fa;d.dataset.en=LEAD.date.en;$('door-a').href='#evening-'+LEAD.id}
 // the archive, newest first: a photograph of the evening, its name and date, and its works hung small beneath
-function archive(){const was=E;$('shelf').innerHTML=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1).map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="ph"><picture>${pic({wide:v.photo.wide,alt:v.photo.alt},' loading="lazy"')}</picture></span><span class="tx"><b>${split2(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:''),en:kinds(1)+(n?`, ${n} artists`:'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span><span class="tiny" aria-hidden="true">${v.works.filter(w=>shape(w)==='wall').map(w=>`<img src="${img(w)}" alt="" loading="lazy" style="--ar:${w.ratio}">`).join('')}</span></a>`}).join('');E=was}
+function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1);
+ $('scenes').innerHTML=nights.map(v=>`<picture class="scene" style="--fx:${(v.photo.focus??.5)*100}%">${pic({wide:v.photo.wide,tall:v.photo.tall,alt:''},' loading="lazy"')}</picture>`).join('');
+ $('shelf').innerHTML=nights.map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="see"></span><span class="tx"><b>${two(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:''),en:kinds(1)+(n?`, ${n} artists`:'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span></a>`}).join('')
+ +`<div class="past"><span class="tx"><b>${two(NEXT.name)}</b>${two({fa:'مهمانان شخصاً دعوت می‌شوند.',en:'Guests are invited personally.'})}<button class="dab" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button></span></div>`;
+ E=was;scenes=all('.scene');pasts=all('.past');pasts.forEach((n,i)=>n.addEventListener('focusin',()=>{if(n.matches(':focus-within')&&Math.round(scrollY/(vh*STEP))!==i)goTo(i*vh*STEP,1)}))}
 function hang(id){E=EVENINGS.find(x=>x.id===id);rooms_();stage.build(E,{shape,img,two,label,KIND,esc});
  $('eve-p').innerHTML=pic(E.photo);$('eve-n').innerHTML=two(E.name);$('eve-d').innerHTML=two(E.date);$('facts-l').innerHTML=(E.facts||[]).map(([a,b])=>`<div>${two(a,'dt')}${two(b,'dd')}</div>`).join('');
  const a=E.artists||[];$('names').hidden=!a.length;if(a.length){const n=$('names-t');n.dataset.fa=`هنرمندان ${E.name.fa}`;n.dataset.en=`Artists of ${E.name.en}`;$('names-l').innerHTML=a.map(x=>`<li>${two(x)}${x.work?`<div>${two(x.work)}</div>`:''}</li>`).join('')}

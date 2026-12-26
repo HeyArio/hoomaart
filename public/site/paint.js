@@ -51,6 +51,42 @@ void main(){vec4 T0=texture(T,v);float k=R.x/R.y;float q=fbm(v*vec2(k,1.)*2.4+3.
  vec3 ink=vec3(.004,.133,.169);float f4=fr(i,clamp(ar,0.,1.),q);col=mix(ink,col,smoothstep(0.,.05,f4));col=mix(col,tur,rim(f4)*.8*step(.001,i)*(1.-smoothstep(.9,1.,i)));
  float f3=fr(x,clamp(ar,0.,1.),q),al=1.-smoothstep(0.,.03,f3);col=mix(col,mix(tur,lap,smoothstep(.3,.7,q)),smoothstep(-.2,-.01,f3)*step(.001,x));
  o=vec4(col*al,al);}`;
+// The evenings: one velvet curtain. It gathers as it opens, and stroking it with the cursor turns the pile.
+window.VELVET=`uniform sampler2D C;uniform float a,s,m,P,w,Y,g;uniform vec2 K;
+float ez(float x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);}
+float half_(float y){float q=clamp((y-Y)/.24,0.,1.);return .435*pow(sin(q*1.5708),.62)-.035*ez((y-.72)/.28);}
+float eL(float y){float d=y<.61?mix(.33,.165,pow(y/.61,1.8)):mix(.165,.235,pow((y-.61)/.39,.75));return mix(d,.5-half_(y),P);}
+float eR(float y){return mix(.495+.162*sin(min(y*1.02,1.)*1.5),.5+half_(y),P);}
+void main(){vec4 T0=vec4(0.);for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1)-.5;T0+=texture(T,v+q*vec2(.022,.03))*.25;}T0.xy=T0.xy/(1.+abs(T0.xy));float x=m>0.?v.x:1.-v.x,y=1.-v.y,H=w*R.y/R.x,tm=mix(.61,.59,P);
+ float lag=ez(a*1.28-.28*abs(y-tm)/tm),pk=g*.014*lag;
+ float sway=(sin(t*.55+y*3.)*.0022+sin(t*.31+y*5.+2.)*.0016)*(.3+y);
+ float L=mix(s+.004,eL(y)-pk,lag)+sway*(1.-P),Rr=mix(s-.004,eR(y)+pk,lag)-sway*(1.-P);
+ bool lf=x<L;if(lf&&x>Rr)lf=false;bool on=lf||x>Rr;
+ float cw=lf?s:1.-s,now=lf?L:1.-Rr,u=lf?x/L:(x-Rr)/(1.-Rr),edge=(lf?L-x:x-Rr)*w,cx=lf?u*s:s+u*(1.-s);
+ float N=cw*w/mix(64.,40.,P),tight=clamp(cw/max(now,.02),1.,4.);
+ float f=u*N+.30*sin(u*9.+(lf?2.:5.))+.13*sin(u*23.+4.)+.16*sin(y*2.6+u*7.)*(1.-.6*lag)+(.05+.10*y)*sin(t*.5+u*8.-y*2.)+T0.x*m*.20/tight;
+ float c=cos(f*6.2832),k=.5+.5*c,sl=sin(f*6.2832);
+ float deep=mix(.62,1.,clamp((tight-1.)/1.4+y*.15,0.,1.));
+ float br=pow(k,1.35)*.84+.10*(.5+.5*cos(f*18.85+1.))+.07-.10*sl*(1.-k);br=mix(.40,br,deep);
+ float pile=fbm(vec2(cx*w/70.,y*H/190.));br*=.80+.42*pile;br+=T0.z*.09*(.4+k)+T0.x*T0.z*.07;
+ vec3 col=vec3(.012,.115,.092)+br*vec3(.070,.440,.330)+pow(k,8.)*.17*deep*vec3(.5,1.,.82);
+ float cr=(cx-K.x)*w/(K.y*w)*m+.5,cy=(y-mix(.47,.52,P))*H*2.25/(K.y*w)+.5;
+ if(cr>0.&&cr<1.&&cy>0.&&cy<1.){float q=texture(C,vec2(cr,1.-cy)).r,q2=texture(C,vec2(cr-.006,1.-cy+.012)).r;float th=.86+.14*sin((cr*2.25+cy)*150.);
+  float al=1.-ez((a-.25)/.45);col=mix(col,col*.35,q2*al*.8);col=mix(col,(vec3(.30,.19,.05)+br*vec3(.74,.55,.24))*th+pow(k,8.)*.16,q*al);}
+ float lit=.40+.62*sin(clamp(y*1.04,0.,1.)*3.1)*(.9+.1*sin(x*5.));col*=lit;
+ col*=1.-.50*mix(ez((x-.67)/.09),max(ez((Y+.03-y)/.08),ez((y-.70)/.12)),P);
+ float gold=ez((edge-1.5)*1.2)*(1.-ez((edge-6.5)*1.2));col=mix(col,(vec3(.42,.27,.08)+vec3(.50,.40,.22)*(.5+.5*sin((y*H+edge*1.6)*.9)))*lit*(.7+.3*k),gold*mix(1.,.8*ez((y-Y+.03)/.06)*(1.-.8*ez((y-.68)/.05)),P));
+ col*=mix(.55,1.,ez(edge/9.+.35));
+ float al=on?1.:0.;if(!on){float d=min(x-L,Rr-x)*w;col=vec3(0.);al=.78*exp(-d/mix(30.,16.,P))+(1.-ez(d))*.2;al=max(al,.80*P*ez((y-.63)/.13));}
+ // the cord that holds it back, and its tassel
+ float xs=P>.5?min(x,1.-x):x,tie=ez((a-.62)/.38),W0=mix(eL(tm)-g*.014,.5-half_(tm),P)*w,px=xs*w,sz=mix(1.,.72*min(1.,H/820.),P);
+ float ry=y*H-tm*H-(px-W0)*.085-sin(clamp(px/W0,0.,1.)*3.14)*5.;float rr=10.5*sz;
+ if(tie>.02&&px<W0*tie+3.&&abs(ry)<rr+9.){float q=ry/rr;if(abs(q)<1.){float tw_=.5+.5*sin((px*.8+ry*1.3)*.42/sz);vec3 au=mix(vec3(.36,.22,.05),vec3(.98,.82,.50),pow(tw_,1.4)*sqrt(1.-q*q));col=au*(.55+.45*sqrt(1.-q*q));al=1.;}else if(ry>0.)col*=.55;}
+ float sw=sin(t*.9)*.05+T0.x*.12,ty=y*H-tm*H-8.*sz,tx=px-W0*tie+5.-ty*sw;ty/=sz;tx/=sz;
+ float drop=ez((tie-.72)/.28);if(drop>.02&&ty>0.&&ty<118.*drop){float hd=length(vec2(tx,ty-11.))-10.;float hw=mix(7.,16.,pow(clamp((ty-20.)/90.,0.,1.),.6));
+  if(hd<0.){float q=clamp(1.-length(vec2(tx+3.,ty-8.))/13.,0.,1.);col=mix(vec3(.42,.27,.08),vec3(1.,.88,.60),q);al=1.;}
+  else if(ty>19.&&abs(tx)<hw){float st=.5+.5*sin(tx/hw*26.+sin(ty*.05)*.6);col=mix(vec3(.38,.24,.06),vec3(.93,.76,.42),st*.8)*(1.-.35*abs(tx)/hw);if(ty<26.)col=mix(col,vec3(.98,.84,.52),.6);al=1.;}}
+ col+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(col*al,al);}`;
 // The footer: marbled paper, with the name floating in it.
 window.MARBLE=`uniform sampler2D W;
 void main(){vec4 T0=texture(T,v);float k=R.x/R.y;vec2 p=(v-T0.xy*.035)*vec2(k,1.)*1.7;float s=t*.035;
