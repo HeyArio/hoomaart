@@ -45,7 +45,7 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 /* paint-drop pointer */
 
 /* 1 the light */
-.open{height:430svh;position:relative;z-index:6;pointer-events:none}
+.open{height:215svh;position:relative;z-index:6;pointer-events:none}
 .pin{position:sticky;top:0;height:100svh;overflow:clip}
 .pin>canvas,.flat{position:absolute;inset:0;width:100%;height:100%}
 .flat{display:none;overflow:hidden;background:var(--ink)}
@@ -54,11 +54,12 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .intro{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;color:var(--paper);opacity:0}
 .intro .crown{width:min(54vw,300px);color:var(--gold);stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 .intro b{font-size:clamp(44px,6vw,84px);font-weight:900;line-height:1.3}
-.say{position:absolute;inset:auto var(--gut) clamp(24px,5svh,56px);display:flex;justify-content:flex-start;align-items:flex-end;gap:14px 40px;flex-wrap:wrap;visibility:hidden}
-.say h1{font-size:clamp(38px,6.1vw,104px)}
+.say{position:absolute;inset:auto var(--gut) clamp(24px,5svh,56px);display:flex;justify-content:space-between;align-items:flex-end;gap:14px 48px;flex-wrap:wrap;color:var(--paper)}.say h1,.aim{visibility:hidden}
+.say h1{font-size:clamp(38px,6.1vw,104px)}.what{font-weight:700;font-size:clamp(18px,1.55vw,25px);line-height:1.6;margin-bottom:8px}
+#pin::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,rgba(1,26,36,.82) 96%);opacity:var(--in,0);pointer-events:none}#pin .say{z-index:1}
 .say .paint{--a:var(--tur);--b:#fff;--t:var(--ink);pointer-events:auto}
 .ln{display:block;overflow:clip;overflow-clip-margin:.02em;padding-block:.06em}.ln>span{display:block}
-.hint{position:absolute;inset:auto 0 14px;text-align:center;color:var(--ink);font-weight:700;font-size:17px;opacity:0}
+.hint{position:absolute;z-index:1;left:50%;bottom:16px;width:34px;margin-left:-17px;overflow:visible;fill:none;stroke:var(--paper);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}.hint path{animation:nod 2.2s ease-in-out infinite}@keyframes nod{50%{transform:translateY(6px)}}
 
 /* 2 the wall */
 .wall{position:relative;height:900svh;margin-top:-200svh}
@@ -137,7 +138,7 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .play{position:sticky;top:0;height:100svh;overflow:hidden;background:#04120f}
 .play canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .scene{position:absolute;inset-block:0;inset-inline-end:11%;width:58%;display:none;overflow:hidden}.scene.near{display:block;visibility:hidden}.scene.now{visibility:visible}
-.scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--fx) 40%;filter:brightness(1.22)}
+.scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--fx) 40%;filter:brightness(1.22)}.scene::after{content:'';position:absolute;inset:0 0 auto;height:min(24%,150px);background:linear-gradient(rgba(0,22,20,.82),rgba(0,22,20,.5) 45%,transparent)}/* the menu stays readable over a lit wall */
 .headl,.past .tx{position:absolute;inset-inline-start:var(--gut);width:calc(30vw - var(--gut))}
 .headl{top:clamp(92px,13svh,150px)}.headl h1{font-size:min(10.4vw,26svh,200px);line-height:1.15}:root[lang=en] .headl h1{font-size:min(6vw,16svh,116px);line-height:1}
 .lead{font-size:clamp(16px,1.3vw,22px);line-height:1.8;padding-top:10px}
@@ -162,7 +163,7 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .onward{display:flex;flex-wrap:wrap;gap:20px 46px;align-items:center;margin-top:clamp(50px,9svh,100px)}.onward .paint{--a:var(--tur);--b:#fff;--t:var(--ink);margin-inline-start:-10px}.onward .dab{--d:#2a50d8}
 
 /* the invitation that closes the landing page */
-.next{position:relative;min-height:100svh;display:flex;align-items:flex-end;background:var(--ink);color:var(--paper);overflow:clip}
+.next{position:relative;min-height:80svh;display:flex;align-items:flex-end;background:var(--ink);color:var(--paper);overflow:clip}
 .next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
 .next::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(1,34,43,.35),rgba(1,34,43,.45) 40%,rgba(1,34,43,.95) 88%)}
 .next div{position:relative;z-index:1;padding:0 var(--gut) clamp(60px,14svh,150px)}
@@ -176,14 +177,14 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 
 /* 5 through the crown */
 /* the eye, over the evening it opens on to */
-.eye{position:relative;z-index:4;height:525svh;margin-top:-200svh;pointer-events:none}.eye .pin{pointer-events:none}.eye canvas{position:absolute;inset:0;width:100%;height:100%}
+.eye{position:relative;z-index:4;height:340svh;margin-top:-200svh;pointer-events:none}.eye .pin{pointer-events:none}.eye canvas{position:absolute;inset:0;width:100%;height:100%}
 .mix,.gaze{position:absolute;visibility:hidden;opacity:0;color:var(--paper)}
 .mix{inset-inline-start:var(--gut);bottom:clamp(26px,5.5svh,60px);font-size:clamp(19px,1.7vw,28px);font-weight:700}
 .gaze{inset:auto var(--gut) clamp(22px,4.4svh,48px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;text-shadow:0 2px 30px rgba(0,20,30,.6)}
 .gaze h2{font-size:clamp(28px,3.9vw,72px);line-height:1.35}.gaze h2 .ln{display:inline-block;margin-inline-end:.28em}.gaze .paint{--a:var(--tur);--b:#fff;--t:var(--ink);pointer-events:auto;text-shadow:none;flex:none}
 .eye .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(1,26,36,.55),transparent 17%,transparent 62%,rgba(1,26,36,.86));opacity:var(--veil,1)}.eye .pin>:is(p,div){z-index:1}
-.eve{position:relative;height:405svh;margin-top:-215svh}
-.calm .open{height:330svh}.calm .eye{height:100svh;margin-top:0}.calm .eve{height:290svh;margin-top:0}
+.eve{position:relative;height:310svh;margin-top:-215svh}
+.calm .open{height:100svh}.calm .eye{height:100svh;margin-top:0}.calm .eve{height:195svh;margin-top:0}
 .flat-eye .eye canvas{display:none}.flat-eye .eye .pin{background:#013f45 url(i/eye.webp) center 40%/cover no-repeat}
 .eve .pin{background:var(--ink)}
 .eve .pic{position:absolute;inset:0}
@@ -353,11 +354,10 @@ fieldset{border:0;margin:clamp(30px,6svh,60px) 0;padding:0}legend{padding:0;font
 html:not(.here){overflow:hidden}html:not(.here) .wipe{visibility:visible;opacity:1}
 .wipe path{stroke-dasharray:1;stroke-dashoffset:0;fill-opacity:1}html:not(.here) .wipe path{fill-opacity:0;animation:trace 1.7s var(--io) both,breathe 2.6s 1.7s ease-in-out infinite alternate}
 @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes breathe{from{fill-opacity:0}to{fill-opacity:.55}}
-.what{display:none}
 
 /* phones */
 @media(max-width:859px){
- .hint{inset-inline:0;bottom:max(12px,1.8svh);font-size:15px;line-height:1.6}.what{display:block;font-size:min(4.75vw,3svh,30px);font-weight:900;line-height:1.5;white-space:nowrap}:root[lang=en] .what{font-size:min(4.2vw,3svh,28px);letter-spacing:-.02em}
+ .say{bottom:46px;gap:8px}.what{font-size:min(4.5vw,26px)}:root[lang=en] .what{font-size:min(4.1vw,24px)}.hint{bottom:14px;width:28px;margin-left:-14px}
  .top{transition:opacity .4s,visibility .4s,transform .5s var(--out)}.top.gone:not(:has(:focus-visible)){transform:translateY(-135%)}
  .top::before,.top::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);opacity:0;transition:opacity .3s;pointer-events:none}.top::after{inset:calc(100% - 1px) 0 auto;height:24px;transform:scaleY(-1);-webkit-mask:url(i/edge-b.webp) center/100% 100%;mask:url(i/edge-b.webp) center/100% 100%}.top.strip::before,.top.strip::after{opacity:1}
  .top .logo{white-space:nowrap}@media(max-width:350px){:root[lang=en] .top .logo{font-size:19px}}
@@ -369,9 +369,13 @@ html:not(.here){overflow:hidden}html:not(.here) .wipe{visibility:visible;opacity
  html:not([data-pg=home]) .foot{height:clamp(500px,60svh,620px);min-height:0}html:not([data-pg=home]) .foot .side .dab{display:none}html:not([data-pg=home]) .foot .in{gap:14px;top:30px}
 }
 /* a phone on its side */
-@media(max-width:859px) and (max-height:480px) and (orientation:landscape){
+/* a phone held sideways, of any width: the words stay low and small, and the painting and the eye stay clear */
+@media(max-height:480px) and (orientation:landscape){.gaze{flex-direction:row;align-items:center;bottom:14px}.gaze h2,:root[lang=en] .gaze h2{font-size:28px;line-height:1.3}.gaze h2 .ln{display:inline-block}.gaze .paint{min-height:50px;padding:6px 40px;font-size:17px}.mix{bottom:18px;font-size:17px}
+ .say{flex-direction:row;align-items:flex-end;gap:8px 32px;bottom:14px}.say h1,:root[lang=en] .say h1{font-size:28px}.say .paint{min-height:50px;padding:6px 40px;font-size:17px}.what,:root[lang=en] .what{font-size:16px;margin-bottom:2px}.hint{display:none}
  .headl{top:56px}.headl h1,:root[lang=en] .headl h1{font-size:44px}.headl .lead{display:none}.past .tx{bottom:14px}.past .tx,.past .tx span{line-height:1.5}
- .hint{color:var(--paper);text-shadow:0 1px 14px #00141c,0 0 4px rgba(0,20,28,.7)}.what,:root[lang=en] .what{font-size:19px}
+}
+@media(max-width:859px) and (max-height:480px) and (orientation:landscape){
+ .scene img{width:46%;margin-inline:auto;object-position:50% 24%;-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
  .foot .in{flex-direction:row!important}
 }
 

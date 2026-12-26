@@ -35,7 +35,9 @@ function rooms_(){const wall=E.works.filter(w=>shape(w)==='wall'),tall=Math.max(
 
 // the opening: this evening's first work goes up in the living room, by day, dusk and night
 const base=[0,1,2].map(()=>new Image),scene=k=>base[k]._p??=(f=>first(fit(f),f).then(m=>{if(m)(base[k]=m)._p=1}))(`/site/i/${['r-day','r-dusk','r-night'][k]}.jpg`);
-function dress(){const E=LEAD,lead=E.works.find(w=>shape(w)==='wall'),st=statue(),cs=all('.flat canvas'),X=small.matches?1800:2600;
+// an evening can say which work suits which part of the site (show, in evenings.js); otherwise the first on the wall is used
+const suits=(E,k)=>{const l=E.works.filter(w=>shape(w)==='wall');return l.find(w=>w.id===E.show?.[k])||l[0]};
+function dress(){const E=LEAD,lead=suits(E,'home'),st=statue(),cs=all('.flat canvas'),X=small.matches?1800:2600;
  base.forEach((m,k)=>{const late=!m.naturalWidth;if(late)m=base[0];if(!m.naturalWidth)return;const c=cs[k],g=c.getContext('2d');c.width=X;c.height=Math.round(X*m.height/m.width);const H=c.height;g.drawImage(m,0,0,X,H);if(late&&k){g.save();g.globalCompositeOperation='multiply';g.fillStyle=k<2?'#2b7f93':'#0d2b36';g.fillRect(0,0,X,H);g.restore()}// until dusk and night have arrived
   if(lead?._m?.naturalWidth){const ar=lead.ratio,w=Math.min(X*.25,H*.262*ar),h=w/ar,p=X*.0068,l=Math.max(2,X*.0021),x=X*.492-w/2,y=H*.366-h/2;g.save();g.shadowColor=`rgba(0,14,20,${[.5,.55,.8][k]})`;g.shadowBlur=X*.016;g.shadowOffsetY=X*.008;g.fillStyle='#0b0e0f';g.fillRect(x-p-l,y-p-l,w+2*(p+l),h+2*(p+l));g.restore();g.fillStyle='#f4f5f1';g.fillRect(x-p,y-p,w+2*p,h+2*p);g.drawImage(lead._m,x,y,w,h);if(k===1){g.fillStyle='rgba(20,90,120,.16)';g.fillRect(x-p-l,y-p-l,w+2*(p+l),h+2*(p+l))}}
   if(st?._m?.naturalWidth){const h=H*.70,w=h*st._m.width/st._m.height,t=document.createElement('canvas');t.width=w;t.height=h;const q=t.getContext('2d');q.drawImage(st._m,0,0,w,h);q.globalCompositeOperation='source-atop';if(k===1){q.fillStyle='rgba(14,40,140,.5)';q.fillRect(0,0,w,h)}if(k===2){const s=q.createRadialGradient(w/2,h*.28,h*.08,w/2,h*.3,h*.55);s.addColorStop(0,'rgba(0,16,30,.12)');s.addColorStop(1,'rgba(0,14,28,.93)');q.fillStyle=s;q.fillRect(0,0,w,h)}g.save();g.filter=`blur(${X*.006}px)`;g.fillStyle='rgba(6,20,28,.4)';g.fillRect(X*.15-w*.52,H*.94,w*1.04,H*.02);g.restore();g.drawImage(t,X*.15-w/2,H*.955-h)}
@@ -106,17 +108,20 @@ function sheet(p){const z=Math.min(vw*(small.matches?.78:.36)/261,vh*.5/116),k=M
  let x=true,d=`M0 0H${vw}V${vh}H0Z`;for(const t of CP){if(t>='A'){d+=t;x=true}else{d+=(x?X+(t-ax)*k:Y+(t-ay)*k).toFixed(1)+' ';x=!x}}$('hole').setAttribute('d',d)}
 
 /* ---------- everything that follows the scroll ---------- */
-const say=gsap.timeline({paused:true}).set('#say',{visibility:'visible'}).from('#say .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'}).from('#say .paint',{clipPath:'inset(-10% 0 -10% 100%)',duration:.8,ease:'power3.inOut'},.35);
+const say=gsap.timeline({paused:true}).set('#say h1',{visibility:'visible'}).from('#say .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'});
+const aim=gsap.timeline({paused:true}).set('#aim',{visibility:'visible'}).from('#aim p',{opacity:0,y:16,duration:.7,ease:'power3.out'}).from('#aim .paint',{clipPath:'inset(-10% 0 -10% 100%)',duration:.8,ease:'power3.inOut'},.15);
 const eveT=gsap.timeline({paused:true}).set('#etxt',{visibility:'visible'}).from('#etxt .ln>span',{yPercent:115,duration:1.1,stagger:.12,ease:'expo.out'}).from('#etxt p',{opacity:0,y:24,duration:.8,stagger:.12},.4);
-let sayOn=0,eveOn=0,words=[],cur=0,V={a:0,b:0,x:0,i:still?1:0,z:1.07};
-const play=(t,on)=>on?t.timeScale(1).play():t.timeScale(2.4).reverse();
+// a and b: dusk and night. They fall by themselves (see evening), never with the scroll. d: a slow step towards the painting. h: the headline may show
+let sayOn=0,aimOn=0,eveOn=0,words=[],cur=0,V={a:0,b:0,x:0,i:still?1:0,z:1.07,d:0,h:0};
+const play=(t,on)=>still?t.progress(on?1:0):on?t.timeScale(1).play():t.timeScale(2.4).reverse();
 function split(){const h=$('state');h.innerHTML=h.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');words=[...h.children]}
 function draw(speed=0){const y=pos;
- if(pg==='home'){const flat=root.classList.contains('calm'),p=cl(y/(openH-vh*2));
-  V.a=cl((p-.02)/.42);V.b=cl((p-.46)/.34);V.x=flat?0:cl((y-(openH-vh*2))/(vh*.95));V.zz=V.z+sm(p,.3,1)*.06+V.x*.12;
+ if(pg==='home'){const flat=root.classList.contains('calm'),from=openH-vh*2;
+  V.x=flat?0:cl((y-from)/(vh*.95));V.zz=V.z+V.d+V.x*.12;
   $('pin').style.visibility=V.x<1?'visible':'hidden';$('pin').style.opacity=1-sm(V.x,0,1);if(!room){$('f1').style.opacity=V.a;$('f2').style.opacity=V.b}
-  $('hint').style.visibility=p>.02?'hidden':'visible';const so=p>.84&&V.x<.18;if(so!=sayOn){sayOn=so;play(say,so)}
-  const ep=(y-eveY)/(vh*1.9);if(ep>-.8&&ep<1.6){const q=cl(ep/.7);sheet(Math.pow(q,1.5));$('sheet').style.visibility=q>=1?'hidden':'visible';$('word').style.transform=`translate(${(dir*Math.pow(q,1.3)*vw*1.1).toFixed(1)}px,${small.matches?'20%':'-50%'})`;// on wide screens the picture first stands behind the crown, then slides home
+  $('pin').style.setProperty('--in',sm(V.i,.3,.9).toFixed(3));$('hint').style.visibility=y>vh*.06?'hidden':'visible';const near=V.x<.18,so=near&&V.h>0,ao=near&&V.i>.6;if(so!=sayOn){sayOn=so;play(say,so)}if(ao!=aimOn){aimOn=ao;play(aim,ao)}
+  const ep=(y-eveY)/(vh*.95);if(ep>-1&&ep<1.6){const q=cl((ep-.16)/.64);// the evening's name stands still for a moment before the crown opens
+  sheet(Math.pow(q,1.5));$('sheet').style.visibility=q>=1?'hidden':'visible';$('word').style.transform=`translate(${(dir*Math.pow(q,1.3)*vw*1.1).toFixed(1)}px,${small.matches?'20%':'-50%'})`;// on wide screens the picture first stands behind the crown, then slides home
   const sc=1.12-.12*sm(ep,0,1)+(small.matches?0:.62*(1-sm(q,.05,.85))),lim=(sc-1)/2,sh=small.matches?0:cl((dir>0?.27:.73)-.5-((LEAD.photo.focus??.5)-.5)*sc,-lim,lim)*(1-sm(q,.05,.85));$('pic').style.transform=`translateX(${(sh*vw).toFixed(1)}px) scale(${sc.toFixed(4)})`;const eo=ep>.6;if(eo!=eveOn){eveOn=eo;play(eveT,eo)}}}
  if(pg==='evening'){X=cl((y-wallY)/(vh*.95));const cv=$('cover').firstElementChild;cv.style.opacity=1-X;cv.style.visibility=X<1?'visible':'hidden';$('eve-p').style.transform=still?'':`scale(${(1+X*.05).toFixed(4)})`;
   if(y>wallY-vh&&y<wallY+$('works').offsetHeight){const walk=walkAt(y),L=left(walk);$('track').style.transform=$('walls').style.transform=`translate3d(${dir*walk}px,0,0)`;
@@ -150,17 +155,23 @@ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return touched(e);
  if(pg==='home'&&room&&V.x<1&&V.i>.4)room.brush(e.clientX/vw,1-e.clientY/vh);if(pg==='evenings')velvet?.brush(e.clientX/vw,1-e.clientY/vh,.8);if(marble&&vis){const r=$('foot').getBoundingClientRect(),v=1-(e.clientY-r.top)/r.height;if(v<1.1){marble.brush(e.clientX/vw,v);fMove=gsap.ticker.time}}},{passive:true});
 
 /* ---------- arriving ---------- */
-let introT=null;LEAD=EVENINGS.find(x=>x.id===NOW);
-{const r=where(),lead=LEAD.works.find(w=>shape(w)==='wall'),atHome=r.p==='home';
-const dusk=()=>Promise.all([0,1,2].map(scene).concat(face(lead),face(statue()))).then(()=>{dress();if(still)draw()});
+let introT=null,nightIn=null,fell=false;
+// night falls once, by itself, the first time the living room is seen: dusk, then the light over the painting, then the headline
+const evening=()=>{if(fell)return;fell=true;if(still){V.a=V.b=V.h=1;return}
+ const t=gsap.timeline({paused:true}).to(V,{a:1,duration:2.3,ease:'sine.inOut'},0).to(V,{b:1,duration:2.4,ease:'sine.inOut'},1.7).set(V,{h:1},2.7).to(V,{d:.07,duration:12,ease:'sine.inOut'},1.7).to('#hint',{opacity:1,duration:.8},4.2);
+ Promise.race([nightIn,new Promise(r=>setTimeout(r,2000))]).then(()=>t.play())};
+LEAD=EVENINGS.find(x=>x.id===NOW);
+{const r=where(),lead=suits(LEAD,'home'),atHome=r.p==='home';
+const dusk=()=>nightIn=Promise.all([0,1,2].map(scene).concat(face(lead),face(statue()))).then(()=>{dress();if(still)draw()});
 Promise.all([document.fonts.load('900 40px Sahel','هوما'),document.fonts.load("900 40px 'Sahel Latin'",'Ho'),pictures(LEAD),...(atHome?[scene(0),face(lead)]:[]),r.e&&r.e!==LEAD?pictures(r.e):0]).then(()=>{E=LEAD;if(atHome)dress();stage.paint(LEAD);landing();archive();hang((r.e||LEAD).id);pg=r.p;turn();say2();split();ready=true;greet();size();lastY=scrollY;gsap.ticker.add(tick);
  const lp=getComputedStyle(document.querySelector('.wipe path')),o=parseFloat(lp.strokeDashoffset)||0,f0=parseFloat(lp.fillOpacity)||0,w=$('wipe'),soon=still||pg!=='home'||scrollY>40;root.classList.add('here');dusk().then(()=>all('#door-p img').forEach(i=>i.loading='eager'));
- if(soon){V.i=1;V.z=1;$('hint').style.opacity=1;if(!still)gsap.fromTo(w,{autoAlpha:1},{autoAlpha:0,duration:.7,ease:'sine.inOut'});return}
+ if(soon){V.i=1;V.z=1;if(pg==='home')evening();if(!still)gsap.fromTo(w,{autoAlpha:1},{autoAlpha:0,duration:.7,ease:'sine.inOut'});return}
  // the crown that was being drawn while the page loaded carries straight on into the opening
  const lg=document.querySelector('.top .logo'),nav=document.querySelector('.top nav'),t=1.05*o;lenis?.stop();intro=true;gsap.set([lg,nav],{opacity:0});gsap.set('#intro',{opacity:1});gsap.set('#intro path',{strokeDasharray:1,strokeDashoffset:o,fillOpacity:f0});if(!room)gsap.set('#pin .flat',{opacity:0});
- introT=gsap.timeline({onComplete(){intro=false;lenis?.start();if(wait!==null){goTo(wait);wait=null}}}).to('#intro path',{strokeDashoffset:0,duration:Math.max(.01,1.6*o),ease:'power2.out'}).to('#intro path',{fillOpacity:1,duration:.8,ease:'sine.inOut'},t).from('#intro .ln>span',{yPercent:115,duration:1,ease:'expo.out'},Math.max(0,t-.25))
+ const free=()=>{if(!intro)return;intro=false;lenis?.start();if(wait!==null){goTo(wait);wait=null}};
+ introT=gsap.timeline().to('#intro path',{strokeDashoffset:0,duration:Math.max(.01,1.6*o),ease:'power2.out'}).to('#intro path',{fillOpacity:1,duration:.8,ease:'sine.inOut'},t).from('#intro .ln>span',{yPercent:115,duration:1,ease:'expo.out'},Math.max(0,t-.25))
   .to(V,{i:1,duration:2.6,ease:'sine.out'},t+.95).to(V,{z:1,duration:3.4,ease:'power2.out'},t+.95).to('#pin .flat',{opacity:1,duration:1},t+.95)
-  .to('#intro',{opacity:0,duration:.7},t+1.15).to([lg,nav],{opacity:1,duration:.8},t+1.65).to('#hint',{opacity:1,duration:.9},t+2.1)})}
+  .to('#intro',{opacity:0,duration:.7},t+1.15).to([lg,nav],{opacity:1,duration:.8},t+1.65).call(free,null,t+1.65).call(evening,null,t+2.2)})}
 addEventListener('resize',()=>ready&&size());
 // anything that changes the page's length later must not leave the sections measured wrong
 let tall=0;new ResizeObserver(()=>{const h=document.body.offsetHeight;if(ready&&Math.abs(h-tall)>2&&!turning){tall=h;size();tall=document.body.offsetHeight}}).observe(document.body);small.addEventListener('change',()=>ready&&size());
@@ -175,7 +186,7 @@ const greet=()=>{if(pg==='hosts'){hostRoom.enter(hostO());say2()}if(pg==='evenin
 const been={};let here=where().k,fwd=false,turning=false,then=null;try{history.scrollRestoration='manual'}catch{}
 function turn(){root.dataset.pg=pg;all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':pg;all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;return}turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();
- try{await Promise.all([gsap.to(w,{autoAlpha:1,duration:t,ease:'sine.inOut'}),r.e&&r.e!==E?pictures(r.e):0]);if(r.e&&r.e!==E)hang(r.e.id);pg=r.p;here=r.k;turn();head=0;X=0;size();lenis?.resize();lenis?.start();goTo(y,1);scrollTo(0,y);pos=lastY=topY=y;gone=false;last=0;draw();tall=document.body.offsetHeight;greet();$('main').focus({preventScroll:true});if(then){then();then=null}}
+ try{await Promise.all([gsap.to(w,{autoAlpha:1,duration:t,ease:'sine.inOut'}),r.e&&r.e!==E?pictures(r.e):0]);if(r.e&&r.e!==E)hang(r.e.id);pg=r.p;here=r.k;turn();head=0;X=0;size();lenis?.resize();lenis?.start();goTo(y,1);scrollTo(0,y);pos=lastY=topY=y;gone=false;last=0;draw();tall=document.body.offsetHeight;greet();if(pg==='home')evening();$('main').focus({preventScroll:true});if(then){then();then=null}}
  finally{gsap.to(w,{autoAlpha:0,duration:still?0:.7,ease:'sine.inOut',delay:still?0:.08});turning=false}if(where().k!==here)route()}
 addEventListener('hashchange',route);const visit=f=>{then=f||null;fwd=true;if(here==='visit'){then?.();then=null;goTo(0)}else location.hash='visit'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey)return;fwd=true;const k=a.hash.slice(1);if(k===here||(k==='home'&&here==='home')){e.preventDefault();fwd=false;if(menuOn)menu(false);goTo(0)}});
@@ -202,7 +213,7 @@ function step(d){const i=(now+d+W.length)%W.length;N.classList.remove('read');cl
 $('track').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b&&now<0&&!dragged)open(+b.dataset.w)});
 const house=()=>{const h=N.classList.toggle('house');put(h?houseAt():target())};
 $('n-home').onclick=house;$('n-back').onclick=()=>N.classList.contains('house')?house():shut();$('n-next').onclick=()=>step(1);$('n-prev').onclick=()=>step(-1);
-let invite=false;window.askFor=id=>{const i=EX.findIndex(w=>w.id===id);if(id==='next'){const c=document.querySelector('.pick :checked');if(c)c.checked=false;invite=true;chosen()}else{invite=false;$('w'+(i>=0?W.length+i:0))?.click();chosen()}visit()};
+let invite=false;window.askFor=id=>{const i=EX.findIndex(w=>w.id===id);if(id==='next'){const c=document.querySelector('.pick :checked');if(c)c.checked=false;invite=true;chosen()}else{invite=false;$('w'+(i>=0?W.length+i:shown()))?.click();chosen()}visit()};
 const close=()=>{clearTimeout(timer);works.forEach((_,i)=>fr(i).style.visibility='');N.className='near-by';root.style.overflow='';now=-1};
 $('n-ask').onclick=()=>{invite=false;$('w'+now).click();visit(()=>$('v-name').focus({preventScroll:true}))};
 addEventListener('keydown',e=>{if(menuOn&&e.key==='Escape')return menu(false);if(now<0){if(pg==='evening'&&/^Arrow(Left|Right)$/.test(e.key)&&!e.target.matches('input')&&pos>wallY+vh*.5&&pos<wallY+vh+span)goTo(cl(pos+(e.key==='ArrowLeft'?dir:-dir)*vw*.7*span/(tw-vw),wallY+vh,wallY+vh+span));return}
@@ -211,7 +222,8 @@ addEventListener('keydown',e=>{if(menuOn&&e.key==='Escape')return menu(false);if
 addEventListener('resize',()=>{if(now>=0){fill(now);put(N.classList.contains('house')?houseAt():target(),1)}});
 
 /* ---------- the request, spoken as a sentence ---------- */
-const picker=()=>{EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[tiny(w[8]),w[2]]),...EX.map(w=>[w.thumb||tiny(w),w.title.en,shape(w)==='long'?'':'obj'])];$('pick').parentNode.hidden=!L.length;$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" aria-label="${esc(x[1])}"${i?'':' checked'}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
+const shown=()=>Math.max(0,W.findIndex(w=>w[0]===E.show?.visit));// the work under the lamp until another is chosen
+const picker=()=>{const at=shown();EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[tiny(w[8]),w[2]]),...EX.map(w=>[w.thumb||tiny(w),w.title.en,shape(w)==='long'?'':'obj'])];$('pick').parentNode.hidden=!L.length;$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" aria-label="${esc(x[1])}"${i===at?' checked':''}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
 const chosenFa=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,o=c<0?E.name:c<W.length?{fa:W[c][1],en:W[c][2]}:EX[c-W.length].title;return o.fa||o.en};
 const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:c<W.length?T(W[c]):EX[c-W.length].title[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'});
  const x=c>=W.length?EX[c-W.length]:0;c<0?invite?hangUp('next'):hangUp(E.id,fit(E.photo?.wide),0,E.photo?.wide):x?hangUp(E.id+x.id,img(x),!!x.cut):hangUp(E.id+src(W[c]),src(W[c]))};
@@ -262,7 +274,7 @@ const split2=o=>{const f=(o.fa||o.en).length>9?lines(o.fa||o.en):[o.fa||o.en],g=
 function landing(){$('door-p').innerHTML=pic(LEAD.photo);$('word').innerHTML=split2(LEAD.name);const d=$('door-d');d.dataset.fa=d.innerHTML=LEAD.date.fa;d.dataset.en=LEAD.date.en;$('door-a').href='#evening-'+LEAD.id}
 // the archive, newest first: a photograph of the evening, its name and date, and its works hung small beneath
 function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1);
- $('scenes').innerHTML=nights.map(v=>`<picture class="scene" style="--fx:${(v.photo.focus??.5)*100}%">${pic({wide:v.photo.wide,tall:v.photo.tall,alt:''},' loading="lazy"')}</picture>`).join('');
+ $('scenes').innerHTML=nights.map(v=>{const p=v.curtain||v.photo;return`<picture class="scene" style="--fx:${(p.focus??.5)*100}%">${pic({wide:p.wide,tall:p.tall,alt:''},' loading="lazy"')}</picture>`}).join('');
  $('shelf').innerHTML=nights.map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="see"></span><span class="tx"><b>${two(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:''),en:kinds(1)+(n?`, ${n} artists`:'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span></a>`}).join('')
  +`<div class="past"><span class="tx"><b>${two(NEXT.name)}</b>${two({fa:'مهمانان شخصاً دعوت می‌شوند.',en:'Guests are invited personally.'})}<button class="dab" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button></span></div>`;
  E=was;scenes=all('.scene');pasts=all('.past');pasts.forEach((n,i)=>n.addEventListener('focusin',()=>{if(n.matches(':focus-within')&&Math.round(scrollY/(vh*STEP))!==i)goTo(i*vh*STEP,1)}))}

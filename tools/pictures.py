@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 D = sys.argv[1]
 SKIP = ('s1', 's2', 's3', 'edge', 'eye', 'plaster', 'p-')
-SCENE = {'r-day': 1800, 'r-dusk': 1800, 'r-night': 1800, 'day': 1500, 'court': 1650, 'hall-empty': 1650, 'court-tall': 1125}  # these fill a whole screen
+SCENE = {'r-day': 1800, 'r-dusk': 1800, 'r-night': 1800, 'day': 1500, 'court': 1650, 'hall-empty': 1650, 'court-tall': 1125, 'gold-wall': 1650, 'gold-wall-tall': 1125}  # these fill a whole screen
 def one(f):
     n = os.path.splitext(f)[0]; im = ImageOps.exif_transpose(Image.open(os.path.join(D, f)))
     im = im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')
