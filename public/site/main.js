@@ -67,6 +67,7 @@ function curtain(time,dt){const n=pasts.length,p=cl(scrollY/(vh*STEP)/Math.max(1
  const f=small.matches?1:0;if(still){const k=[o,f,vw,vh,dir,Q.y,Math.round(Q.peek)].join();if(k===Q.k)return;Q.k=k}velvet.draw({a:o,s:f?.5:.38,m:dir,P:f,w:vw,Y:Q.y,g:Q.peek,K:f?[.5,.56]:[.38,.27]},still?4:time)}
 
 /* ---------- measuring ---------- */
+const hostO=(time=gsap.ticker.time,dt=16)=>({vw,vh,still,time,dt,small:small.matches,lead:LEAD,nights,next:NEXT,first,fit,face,shape,two});
 let vw,vh,tw,span,dir=1,openH,wallY,eveY,pos=0,rx=[],wx=[],bx=[];
 function size(){vw=root.clientWidth;vh=$('probe').offsetHeight;dir=en()?-1:1;openH=wallY=eveY=1e9;const c=$('line'),d=Math.min(devicePixelRatio||1,1.5),flat=root.classList.contains('calm');
  if(pg==='home'){openH=$('light').offsetHeight;eveY=$('door').offsetTop+(flat?0:vh*1.15);room?.size();sheet(0)}
@@ -77,6 +78,7 @@ function size(){vw=root.clientWidth;vh=$('probe').offsetHeight;dir=en()?-1:1;ope
   const pw=Math.min(vw-40,640);plans.forEach((b,i)=>b.style.setProperty('--n',rx[i][1]/tw*pw));wallY=$('works').offsetTop;span=$('works').offsetHeight-vh*2;
   c.width=vw*d;c.height=vh*.87*d;c.getContext('2d').setTransform(d,0,0,d,0,0);brushPath()}
  if(pg==='evenings'){sew();$('hall').style.height=Math.round(vh*(1+(pasts.length-1)*STEP))+'px';const b=$('headl');Q.y=(b.offsetTop+b.offsetHeight)/vh+.012;$('play').style.setProperty('--y',Q.y);velvet?.size();seen=-1;Q.k=''}
+ if(pg==='hosts')hostRoom.size(hostO());
  marble?.size();nameplate();draw()}
 const walkAt=y=>cl((y-wallY-vh)/span)*(tw-vw),left=walk=>dir>0?vw-tw+walk:-walk;
 
@@ -129,7 +131,7 @@ function draw(speed=0){const y=pos;
   lis.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--w',sm((vh*.98-r.top)/(vh*.36),0,1).toFixed(3))})}
  // the menu takes the colour it needs from whatever is behind it
  const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};topBar(y);$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#01222b',mixd=0,floor;
- if(at('foot'))k='#f1faf6';else if(pg==='visit'||pg==='evenings')k='#f1faf6';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
+ if(at('foot'))k='#f1faf6';else if(pg==='visit'||pg==='evenings')k='#f1faf6';else if(pg==='hosts')k=$('hosts-t').getBoundingClientRect().top<=38+cl(vw*.08,60,130)*.72?'#01222b':'#f1faf6';else if(pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
  else if(pg==='evening'){if(at('facts'))k='#f1faf6';else if(at('names'))k='#01222b';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45)mixd=1;else k='#f1faf6'}
  if(strip){k='#f1faf6';mixd=0}
  const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f1faf6'||c==='#fff'?'var(--gold)':c)})}
@@ -143,7 +145,7 @@ let intro=false,wait=null;const goTo=(y,now)=>{if(intro&&!now){wait=y;return}if(
 let slow=0;const ease=(dt,p)=>{slow=dt>26&&dt<400?slow+1:Math.max(0,slow-.5);if(slow>45&&p.scale>.55){p.scale*=.75;p.size();slow=0}};
 let last=0,vis=false,idle=0,lastY=0;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe($('foot'));
 const lead={x:0,y:0};
-function tick(time,dt){const live=pg==='home'&&V.x<1&&scrollY<openH;window.stage?.({pg,vw,vh,dir,still,small:small.matches,time,dt,lead,moved,touch,tap});if(!still){if(room&&live)ease(dt,room);else if(velvet&&pg==='evenings'&&!vis)ease(dt,velvet);else if(marble&&vis)ease(dt,marble)}lenis?.raf(time*1000);const y=scrollY,speed=mix(last,y-lastY,.25);lastY=y;last=speed;pos=y;draw(speed);if(pg==='evenings'&&ready)curtain(time,dt);
+function tick(time,dt){const live=pg==='home'&&V.x<1&&scrollY<openH;if(pg==='hosts'&&ready)hostRoom.tick(hostO(time,dt));window.stage?.({pg,vw,vh,dir,still,small:small.matches,time,dt,lead,moved,touch,tap});if(!still){if(room&&live)ease(dt,room);else if(velvet&&pg==='evenings'&&!vis)ease(dt,velvet);else if(marble&&vis)ease(dt,marble)}lenis?.raf(time*1000);const y=scrollY,speed=mix(last,y-lastY,.25);lastY=y;last=speed;pos=y;draw(speed);if(pg==='evenings'&&ready)curtain(time,dt);
  if(room&&live&&ready&&!still){if(!still&&(touch||!moved)&&V.i>.6){const q=time*.3;room.brush(.5+.42*Math.sin(q*1.3),.25+.13*Math.sin(q*2.1+1),.5)}room.draw({a:V.a,b:V.b,x:0,i:V.i,z:V.zz},time)}else if(room&&still&&ready&&live)room.draw({a:V.a,b:V.b,x:0,i:1,z:V.zz},0);
  if(marble&&vis){if(!still&&(touch||time-fMove>4)){const q=time*.5;marble.brush(.5+.4*Math.sin(q),.42+.28*Math.sin(q*1.7),.55)}marble.draw({},still?20:time+20)}}
 let moved=false,fMove=-9,ready=false;
@@ -173,7 +175,7 @@ $('plan').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.datase
 const menu=on=>{menuOn=on;$('menu').classList.toggle('on',on);$('burger').setAttribute('aria-expanded',on);on?lenis?.stop():lenis?.start()};$('burger').onclick=()=>menu(!menuOn);
 // every page has its own address: #evenings, #evening-first, #artists, #visit. No address is the landing page.
 function where(){const h=location.hash.slice(1),m=h.match(/^evening-(.+)$/),e=m&&EVENINGS.find(x=>x.id===m[1]);return e?{p:'evening',e,k:h}:['evenings','artists','hosts','visit'].includes(h)?{p:h,k:h}:{p:'home',k:'home'}}
-const greet=()=>{if(pg==='evening')eager();if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true});if(pg==='visit'&&!still)lampUp();if(pg==='evenings')still?Q.open=1:gsap.fromTo(Q,{open:0},{open:1,duration:3,delay:.35,ease:'sine.inOut',overwrite:true})};
+const greet=()=>{if(pg==='hosts'){hostRoom.enter(hostO());say2()}if(pg==='evening')eager();if(pg==='artists'&&!still)gsap.fromTo(words,{opacity:.12},{opacity:1,duration:1.1,stagger:.07,ease:'sine.out',overwrite:true});if(pg==='visit'&&!still)lampUp();if(pg==='evenings')still?Q.open=1:gsap.fromTo(Q,{open:0},{open:1,duration:3,delay:.35,ease:'sine.inOut',overwrite:true})};
 const been={};let here=where().k,fwd=false,turning=false,then=null;try{history.scrollRestoration='manual'}catch{}
 function turn(){root.dataset.pg=pg;all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':pg;all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;return}turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();

@@ -74,13 +74,18 @@
 </div>
 
 <div class="page" data-p="hosts" hidden>
-<section class="hostp" id="hostp"><picture><source media="(max-width:859px)" srcset="/site/i/m/hall-empty.webp"><img src="/site/i/l/hall-empty.webp" data-full="/site/i/hall-empty.jpg" data-tall="/site/i/hall-empty.jpg" alt="" loading="lazy"></picture><h1 data-en="Your space becomes a gallery for one evening.">فضای شما، برای یک شب گالری می‌شود.</h1></section>
-<section class="hosts" id="hosts-t"><article><h2 data-en="Do you have a special home or space?">خانه یا فضای ویژه‌ای دارید؟</h2>
+<!-- a hall drawn by hand; a brush turns the drawing into the real room, and the evening's works light up in it -->
+<section class="hostp" id="hostp"><div class="pin"><canvas id="hall-c" data-room="/site/i/hall-empty.jpg" aria-hidden="true"></canvas>
+ <h1><span class="ln"><span data-en="Your space becomes">فضای شما، برای یک</span></span> <span class="ln"><span data-en="a gallery for one evening.">شب گالری می‌شود.</span></span></h1></div></section>
+<section class="hosts" id="hosts-t"><div class="shade" aria-hidden="true"><i></i></div>
+<article><div class="tx"><h2 data-en="Do you have a special home or space?">خانه یا فضای ویژه‌ای دارید؟</h2>
 <p data-en="A home by a known architect is the best wall for a work of art. We light it like a gallery and hang the works on its own walls.">خانه‌ای با طراحی معماری شناخته‌شده، بهترین دیوار برای یک اثر است. آن را مثل گالری نور می‌دهیم و آثار روی دیوارهای همان خانه می‌نشینند.</p>
-<p data-en="About fifty guests come, each invited by name. There are no tickets.">حدود پنجاه مهمان می‌آیند که هر کدام با نام دعوت شده‌اند. بلیتی در کار نیست.</p></article>
-<article><h2 data-en="Would you like to sponsor an evening?">دوست دارید حامی یک شب باشید؟</h2>
+<p data-en="About fifty guests come, each invited by name. There are no tickets.">حدود پنجاه مهمان می‌آیند که هر کدام با نام دعوت شده‌اند. بلیتی در کار نیست.</p></div>
+<svg id="plan-h" viewBox="20 20 1000 760" aria-hidden="true"></svg></article>
+<article class="flip"><div class="tx"><h2 data-en="Would you like to sponsor an evening?">دوست دارید حامی یک شب باشید؟</h2>
 <p data-en="Your name stands beside that evening, as Hangowin’s did beside The First Evening.">نام شما کنار همان شب می‌آید، مثل هنگوین کنار شب اول.</p>
-<p data-en="The guest list stays private, including from sponsors. An artist’s name appears in advertising only with their written permission.">نام مهمانان محرمانه می‌ماند و در اختیار حامیان هم قرار نمی‌گیرد. نام هنرمندان نیز تنها با اجازهٔ کتبی خودشان در تبلیغات می‌آید.</p></article>
+<p data-en="The guest list stays private, including from sponsors. An artist’s name appears in advertising only with their written permission.">نام مهمانان محرمانه می‌ماند و در اختیار حامیان هم قرار نمی‌گیرد. نام هنرمندان نیز تنها با اجازهٔ کتبی خودشان در تبلیغات می‌آید.</p></div>
+<div class="corner" id="corner"></div></article>
 <div class="onward"><a class="paint" href="https://wa.me/989123800864"><span data-en="Talk to us on WhatsApp">در واتس‌اپ گفت‌وگو کنیم</span></a><a class="dab" href="#evening-first" data-en="See The First Evening">شب اول را ببینید</a></div></section>
 </div>
 
@@ -113,6 +118,7 @@
 <script src="/site/paint.js"></script>
 <script src="/site/eye.js"></script>
 <script src="/site/stage.js"></script>
+<script src="/site/hosts.js"></script>
 <script src="/site/main.js"></script>
 </body>
 </html>

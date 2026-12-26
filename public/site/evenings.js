@@ -7,6 +7,7 @@
 const t=(fa,en)=>({fa,en});
 window.EVENINGS=[
  {id:'first',name:t('شب اول','The First Evening'),iso:'2026-12-25',date:t('جمعه ۴ دی ۱۴۰۵','Friday, 25 December 2026'),
+  sponsor:t('هنگوین','Hangowin'),
   facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('میزبان','Host'),t('Hoomaa Private Club','Hoomaa Private Club')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
   photo:{focus:.58,wide:'/site/i/court.jpg',tall:'/site/i/court-tall.jpg',alt:'The courtyard at night. Through the glass, one lit painting of women with brooms.'},
   works:[
