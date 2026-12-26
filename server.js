@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const PORT = +process.env.PORT || 3100;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -41,11 +42,26 @@ function send(res, code, body, headers = {}) {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...headers });
   res.end(buf);
 }
+// text files are sent compressed; the compressed copy is kept until the file changes
+const zipped = new Map();
 function serveFile(res, file, cache) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return send(res, 404, 'Not found');
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Content-Length': st.size,
-      'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': 'camera=(self)' });
+    const ext = path.extname(file).toLowerCase(), h = res.req.headers, text = ['.html', '.css', '.js', '.json', '.svg', '.webmanifest'].includes(ext);
+    const tag = `W/"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
+    const head = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': 'camera=(self)',
+      ...(cache === 'no-store' ? {} : { ETag: tag }), ...(text ? { Vary: 'Accept-Encoding' } : {}) };
+    if (cache !== 'no-store' && (h['if-none-match'] || '').split(/\s*,\s*/).includes(tag)) { res.writeHead(304, head); return res.end(); }
+    if (text && /\bgzip\b/.test(h['accept-encoding'] || '')) {
+      const out = (buf) => { res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': buf.length }); res.end(buf); };
+      const was = zipped.get(file);
+      if (was && was.tag === tag) return out(was.buf);
+      return fs.readFile(file, (e, raw) => e ? send(res, 404, 'Not found') : zlib.gzip(raw, { level: 9 }, (z, buf) => {
+        if (z) return send(res, 500, { error: 'server' });
+        zipped.set(file, { tag, buf }); out(buf);
+      }));
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size });
     fs.createReadStream(file).pipe(res);
   });
 }

@@ -8,11 +8,11 @@ function build(E,{shape,img,two,label,KIND,esc}){const ask=w=>`<button class="pa
  const st=E.works.filter(w=>shape(w)==='stand'),lo=E.works.filter(w=>shape(w)==='long');
  $('floor').innerHTML=st.map((w,i)=>{const g=GR[i%GR.length],ws=[{fa:KIND.sculpture[0],en:KIND.sculpture[1]},...(w.words||[w.artist].filter(a=>a&&(a.fa||a.en)))],L=Math.max(...ws.map(x=>(x.fa||x.en).length)),M=Math.max(...ws.map(x=>(x.en||x.fa).length));
   return`<section class="forms${i%2?' flip':''}" data-ink="${g[1]}" style="--g:${g[0]};--e:${g[0]};--f:${g[1]};--a:${g[2]};--b:${g[3]};--t:${g[4]};--len:${ws.length};--fit:${Math.min(1,10/L).toFixed(3)};--fit-en:${Math.min(1,10/M).toFixed(3)}"><div class="pin">${ws.map(x=>`<p class="fword"><span class="ln">${two(x)}</span></p>`).join('')}
-  <img class="stand${w.cut?'':' framed'}" src="${img(w)}" alt="${esc(w.alt||w.title.en)}"><div class="ftxt">${two(w.title,'h2')}${sub(w)}</div>${w.story&&(w.story.fa||w.story.en)?`<div class="ftxt">${two(w.story,'h2')}${sub(w)}</div>`:''}${ask(w)}</div></section>`}).join('')
+  <img class="stand${w.cut?'':' framed'}" src="${img(w)}" alt="${esc(w.alt||w.title.en)}" loading="lazy"><div class="ftxt">${two(w.title,'h2')}${sub(w)}</div>${w.story&&(w.story.fa||w.story.en)?`<div class="ftxt">${two(w.story,'h2')}${sub(w)}</div>`:''}${ask(w)}</div></section>`}).join('')
  +(lo.length?`<section class="thread" data-ink="#142a8c">${lo.map((w,i)=>`<div class="band"><img src="${img(w)}" width="1500" height="${Math.round(1500/w.ratio)}" alt="${esc(w.title.en)}" loading="lazy"></div>${i&&!w.story?'':two(w.story||w.title,'h2')}`).join('')}</section>`:'');
  stands=[...$('floor').querySelectorAll('.forms')].map(sec=>({sec,bust:sec.querySelector('.stand'),word:[...sec.querySelectorAll('.fword')],txt:[...sec.querySelectorAll('.ftxt')]}));bands=[...$('floor').querySelectorAll('.band')];
 }
-function paint(E){works=E.works.map(w=>w._m).filter(m=>m&&m.naturalWidth);$('mix').hidden=!works.length;if(eye){eye.mix(works);eye._w=0}}
+function paint(E){works=E.works.map(w=>w._t).filter(m=>m&&m.naturalWidth);$('mix').hidden=!works.length;if(eye){eye.mix(works);eye._w=0}}
 // the eye: wander, arrive at the spot, be looked at, go through the pupil
 let eye=null,works=[],seen=false,blink=0,next=0,gx=0,gy=0,slow=0,done=false;
 try{eye=new HoomaEye($('gl3'))}catch(e){eye=null}

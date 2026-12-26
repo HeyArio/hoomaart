@@ -1,6 +1,7 @@
 // Everything that changes from month to month lives here. Add an evening and it gets its own page (#evening-<id>)
 // and its place in the archive, newest first. Nothing below is known by the page itself.
 // A work uses the same fields as the admin form: title, artist, medium, category, year, w, h (cm), ratio, story, img.
+// After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.
 // Optional extras: cut (the work without its background), words (to pass beside a sculpture).
 {
 const t=(fa,en)=>({fa,en});
