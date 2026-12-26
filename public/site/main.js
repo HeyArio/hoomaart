@@ -107,10 +107,12 @@ function draw(speed=0){const y=pos;
    cur=Math.max(0,rx.findIndex(([l,w])=>L+l<=vw/2&&L+l+w>vw/2));
    const q=plans[cur],f=cl((vw/2-L-rx[cur][0])/rx[cur][1]);$('you').style.transform=`translateX(${q.offsetLeft+f*q.offsetWidth}px) rotate(${cl(speed*.2,-14,14)}deg)`;drawLine(walk)}}
  if(pg==='artists'){
+  // the sun moves a little and turns gold on the way down the page
+  const a=$('art'),q=cl((y-a.offsetTop)/Math.max(1,a.offsetHeight-vh));if(y<a.offsetTop+a.offsetHeight){if(!still)$('sky').style.transform=`translate3d(${(-q*8).toFixed(3)}%,${(-q*7).toFixed(3)}%,0)`;$('gold').style.opacity=(sm(q,.12,.95)*.6).toFixed(3)}
   lis.forEach(l=>{const r=l.getBoundingClientRect();l.style.setProperty('--w',sm((vh*.98-r.top)/(vh*.36),0,1).toFixed(3))})}
  // the menu takes the colour it needs from whatever is behind it
  const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#01222b',mixd=0,floor,phs=null;
- if(at('foot'))k='#f1faf6';else if(pg==='visit')k='#142a8c';else if(pg==='hosts')k='#f1faf6';else if(pg==='evenings')phs=all('.past .ph').map(n=>n.getBoundingClientRect());else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
+ if(at('foot'))k='#f1faf6';else if(pg==='visit')k='#142a8c';else if(pg==='hosts'||pg==='artists'&&lis.some(l=>{const r=l.getBoundingClientRect();return r.top<=30&&r.bottom>30}))k='#f1faf6';else if(pg==='evenings')phs=all('.past .ph').map(n=>n.getBoundingClientRect());else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#f1faf6'}
  else if(pg==='evening'){if(at('facts'))k='#f1faf6';else if(at('names'))k='#01222b';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45)mixd=1;else k='#f1faf6'}
  const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(phs){const r=n.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(phs.some(q=>x>q.left&&x<q.right&&y>q.top&&y<q.bottom))c='#f1faf6'}else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f1faf6'||c==='#fff'?'var(--gold)':c)})}
 const lis=all('.art li');let menuOn=false;
