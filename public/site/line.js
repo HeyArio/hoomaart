@@ -2,10 +2,10 @@
 // Visitors can draw the first stroke themselves; the rest of the page then carries on from where they stopped.
 {
 const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t;
-const INK='#142a8c',TH=900;
+const INK='#1f2f63',TH=900;
 let O=null,W=0,V=0,H=0,D=1,P=false,ltr=false,key='',tiles=[],X=[],Y=[],NX=[],NY=[],S=[],strokes=[],HE=0,HL=1,reach=[],F0=0,F1=0,tip=0,wait=0,t0=0,own=null,pen=null,works=[],pats=[],seed=1;
 const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},box=$('strokes'),page=$('linep'),begin=$('begin');
-const tint=d=>`rgb(${[20,42,140].map(v=>cl(v+d,0,255)|0).join()})`;
+const tint=d=>`rgb(${[31,47,99].map(v=>cl(v+d,0,255)|0).join()})`;
 
 /* ---------- the paper: canvases stacked down the page, made only when the line gets there ---------- */
 const clear=()=>{tiles.forEach(c=>{if(c){c.width=0;c.remove()}});tiles=[]};
@@ -20,9 +20,9 @@ function normals(a,b){for(let i=a;i<=b;i++){const u=Math.max(a,i-1),v=Math.min(b
 const mirror=p=>ltr?p.map(([x,y])=>[W-x,y]):p;
 
 /* ---------- the brush: many hairs, each changing from ink to picture in its own time ---------- */
-const hairs=(n,f)=>Array.from({length:n},(_,i)=>({o:n>1?2*(i+rnd()*.8)/n-1:0,lw:.5+rnd()*1.7,ph:rnd(),e:rnd(),c:tint((rnd()-.5)*70),...f?.()})).sort((a,b)=>a.ph-b.ph);
+const hairs=(n,f)=>Array.from({length:n},(_,i)=>({o:n>1?2*(i+rnd()*.8)/n-1:0,lw:.5+rnd()*1.7,ph:rnd(),e:rnd(),c:tint((rnd()-.5)*44),...f?.()})).sort((a,b)=>a.ph-b.ph);
 const stroke=(a,b,h,w,o={})=>({a,b,h,w,at:a,lag:P?12:16,...o});
-function first(L){const k=P?.8:1.5*cl(W/1440,.75,1.7),big=(P?92:210)*cl(P?Math.min(W/390,V/620):Math.min(W/1440,V/900),.55,1.7),thin=P?3:5;return stroke(0,1e9,hairs(P?150:230),i=>thin+big*Math.pow(cl(S[i]/L),1.5),{k,dry:1,lag:P?16:26,pat:h=>[[0,-1],[L*(.5+.24*h.ph),0]]})}
+function first(L){const k=P?.8:1.5*cl(W/1440,.75,1.7),big=(P?64:140)*cl(P?Math.min(W/390,V/620):Math.min(W/1440,V/900),.55,1.7),thin=P?2:3;return stroke(0,1e9,hairs(P?150:230),i=>thin+big*Math.pow(cl(S[i]/L),1.5),{k,dry:1,lag:P?16:26,pat:h=>[[0,-1],[L*(.5+.24*h.ph),0]]})}
 function down(a,b,t){// draws every stroke between two points of the path
  for(const s of strokes){const from=Math.max(s.at,s.a),to=Math.min(b,s.b);if(to<=from)continue;s.at=to;const end=to>=s.b;let y0=1e9,y1=-1e9,w=0;for(let i=Math.max(s.a,from-s.lag-4);i<=to;i++){y0=Math.min(y0,Y[i]);y1=Math.max(y1,Y[i]);w=Math.max(w,s.w(i))}
   for(let q=Math.max(0,Math.floor((y0-w)/TH));q<=Math.min(Math.ceil(H/TH)-1,Math.floor((y1+w)/TH));q++){const g=sheet(q);
@@ -54,13 +54,13 @@ function rest(){X.length=Y.length=NX.length=NY.length=S.length=HE+1;strokes.leng
  if(P||sg.l<rr){const e=Math.min(W-9,rr+20),out=Math.min(W-10,Math.max(rr,h.r)+(h.r>rr+40?30:18)),side=out>rr+40;p.push([e,mix(py,t,.6)],[e+2,ym-20],[rr+5,b-7]);mark.f=p.length;p.push(...loop,[rr+3,b-q],...(side?[[mix(rr,out,.3),b+12],[mix(rr,out,.8),h.t-6],[out-4,h.t+22]]:[[rr+10,b+34]]),[out,by-64],[out-16,by-15],[out-80,by],[mix(sg.l,out,.42),by-3],[sg.l,by+3])}
  else{const top=Math.min(h.t,t),gx=mix(rr,h.l,.5);p.push([mix(px,gx,.3),mix(py,top,.5)],[mix(px,gx,.86),mix(py,top,.86)],[mix(rr,gx,.55),t-q*2]);mark.f=p.length;p.push([rr+2,t+q*1.2],[rr-3,ym],[rr,b-q],[rr-q*.3,b-q*.3],...loop.slice(0,11),[rr-q*.2,t+3],[mix(rr,sg.l,.45),mix(t,by,.42)],[sg.l-6,by-3],[mix(sg.l,sg.r,.3),by+2],[mix(sg.l,sg.r,.66),by-3],[sg.r+6,by-6])}
  const at=run(mirror(p)),A=HE+1,Z=X.length-1;normals(A,Z);S[A]=S[HE];for(let i=A+1;i<=Z;i++)S[i]=S[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);
- const base=(P?8.5:18)*cl(P?W/390:W/1440,.8,1.7),w0=strokes[0].w(HE)*.42,sw=[];
+ const base=(P?4.5:8.5)*cl(P?W/390:W/1440,.8,1.7),w0=strokes[0].w(HE)*.42,sw=[];
  [[1,1],[3,2]].forEach(([n,k])=>{if(works.length>k)sw.push({a:at[mark['a'+n]],b:at[mark['b'+n]],k})});
  const calm=i=>{const s=S[i]-S[A],e=S[Z]-S[i],k=Math.max(0,1-s/(P?230:480));return(base*(1+.16*Math.sin(s*.0037)+.07*Math.sin(s*.013))+w0*k*k)*mix(.5,1,cl(e/(P?120:260)))};
  strokes.push(stroke(A,Z,hairs(P?17:28,()=>({})),calm,{k:base/(P?17:28)*1.9,pat:h=>{const L=[[0,strokes[0].h.length&&S[HE]>HL*.9&&w0>base?0:-1],[S[A]+(P?60:120)+h.ph*(P?150:330),-1]];for(const q of sw){const n=S[q.b]-S[q.a];L.push([S[q.a]+n*.25*h.e,q.k],[S[q.b]-n*.25*h.ph,-1])}return L}}));
  strokes[1].h.forEach(h=>h.i1=Math.round(Z-h.e*h.e*(P?14:26)));
  // twice on the way down it opens again, each time into another work
- for(const q of sw){const n=q.b-q.a,B=(P?62:150)*cl(P?W/390:W/1440,.7,1.6);strokes.push(stroke(q.a,q.b,hairs(P?70:130),i=>{const u=(i-q.a)/n;return base+B*Math.pow(Math.sin(Math.PI*cl(u)),1.1)},{k:P?.8:1.5,dry:1,pat:()=>[[0,q.k]]}));strokes.at(-1).h.forEach(h=>{h.i0=Math.round(q.a+n*(.03+.2*Math.abs(h.o)*h.e));h.i1=Math.round(q.b-n*(.03+.26*h.ph))})}
+ for(const q of sw){const n=q.b-q.a,B=(P?46:104)*cl(P?W/390:W/1440,.7,1.6);strokes.push(stroke(q.a,q.b,hairs(P?70:130),i=>{const u=(i-q.a)/n;return base+B*Math.pow(Math.sin(Math.PI*cl(u)),1.1)},{k:P?.8:1.5,dry:1,pat:()=>[[0,q.k]]}));strokes.at(-1).h.forEach(h=>{h.i0=Math.round(q.a+n*(.03+.2*Math.abs(h.o)*h.e));h.i1=Math.round(q.b-n*(.03+.26*h.ph))})}
  reach=[];let y=0;for(let i=A;i<=Z;i++){y=Math.max(y,Y[i]);reach.push(y)}F0=at[mark.f];F1=Z;patterns(sw)}
 // each work lies hidden under the paper, and the brush uncovers it
 function patterns(sw){pats=[];const put=(k,x,y,w,h)=>{const m=works[k];if(!m)return;const a=m.naturalWidth/m.naturalHeight,z=Math.max(w,h*a),c=document.createElement('canvas');c.width=Math.max(1,Math.round(z*D));c.height=Math.max(1,Math.round(z/a*D));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m,0,0,c.width,c.height);const q=pats[k]=sheet(0).createPattern(c,'repeat');q.setTransform(new DOMMatrix().translate(x+(w-z)/2,y+(h-z/a)/2).scale(1/D))};

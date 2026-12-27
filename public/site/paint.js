@@ -44,11 +44,11 @@ void main(){vec4 T0=texture(T,v);float k=R.x/R.y;float q=fbm(v*vec2(k,1.)*2.4+3.
  float sw=max(1.02*k,1.53),sh=sw*1333./2000.;vec2 c=vec2(.492,.366),s=vec2((v.x-.5)*k/sw+c.x,(1.-v.y)/sh);s=c+(s-c)/z;vec2 aw=abs(s-c)-vec2(.142,.142);float keep=smoothstep(0.,.07,max(aw.x,aw.y));s-=vec2(T0.x,-T0.y)*.014*keep;s.y=1.-s.y;
  vec3 day=texture(D,s).rgb,du=texture(E,s).rgb,ni=texture(N,s).rgb;
  float ar=length((vec2(s.x,1.-s.y)-c)*vec2(1.5,1.))/.95;
- vec3 tur=vec3(.11,.80,.74),lap=vec3(.07,.15,.62),em=vec3(0.,.48,.34);
- float f1=fr(a,1.-v.x,q)+T0.z*1.3,m1=smoothstep(0.,.035,f1);vec3 col=mix(day,du,m1);col=mix(col,mix(lap,tur,smoothstep(.2,.8,v.x+q-.5)),rim(f1)*.62*(1.-step(1.4,a*1.55)));
- float f2=fr(b,clamp(1.-ar,0.,1.),q)-T0.z*.9*step(.001,b),m2=smoothstep(0.,.05,f2);col=mix(col,ni,m2);col=mix(col,mix(em,lap,q),rim(f2)*.5*step(.001,b)*(1.-smoothstep(.85,1.,b)*.6));
+ vec3 tur=vec3(.36,.56,.53),lap=vec3(.10,.16,.36),em=vec3(.07,.27,.22);
+ float f1=fr(a,1.-v.x,q)+T0.z*1.3,m1=smoothstep(0.,.035,f1);vec3 col=mix(day,du,m1);col=mix(col,mix(lap,tur,smoothstep(.2,.8,v.x+q-.5)),rim(f1)*.34*(1.-step(1.4,a*1.55)));
+ float f2=fr(b,clamp(1.-ar,0.,1.),q)-T0.z*.9*step(.001,b),m2=smoothstep(0.,.05,f2);col=mix(col,ni,m2);col=mix(col,mix(em,lap,q),rim(f2)*.3*step(.001,b)*(1.-smoothstep(.85,1.,b)*.6));
  col+=du*T0.z*.28*m2;
- vec3 ink=vec3(.004,.133,.169);float f4=fr(i,clamp(ar,0.,1.),q);col=mix(ink,col,smoothstep(0.,.05,f4));col=mix(col,tur,rim(f4)*.8*step(.001,i)*(1.-smoothstep(.9,1.,i)));
+ vec3 ink=vec3(.027,.098,.122);float f4=fr(i,clamp(ar,0.,1.),q);col=mix(ink,col,smoothstep(0.,.05,f4));col=mix(col,tur,rim(f4)*.4*step(.001,i)*(1.-smoothstep(.9,1.,i)));
  float f3=fr(x,clamp(ar,0.,1.),q),al=1.-smoothstep(0.,.03,f3);col=mix(col,mix(tur,lap,smoothstep(.3,.7,q)),smoothstep(-.2,-.01,f3)*step(.001,x));
  o=vec4(col*al,al);}`;
 // The evenings: one velvet curtain. It gathers as it opens, and stroking it with the cursor turns the pile.
@@ -69,34 +69,30 @@ void main(){vec4 T0=vec4(0.);for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1)-.5;T0+=t
  float deep=mix(.62,1.,clamp((tight-1.)/1.4+y*.15,0.,1.));
  float br=pow(k,1.35)*.84+.10*(.5+.5*cos(f*18.85+1.))+.07-.10*sl*(1.-k);br=mix(.40,br,deep);
  float pile=fbm(vec2(cx*w/70.,y*H/190.));br*=.80+.42*pile;br+=T0.z*.09*(.4+k)+T0.x*T0.z*.07;
- vec3 col=vec3(.012,.115,.092)+br*vec3(.070,.440,.330)+pow(k,8.)*.17*deep*vec3(.5,1.,.82);
+ vec3 col=vec3(.012,.066,.060)+br*vec3(.055,.250,.205)+pow(k,8.)*.07*deep*vec3(.6,1.,.86);
  float cr=(cx-K.x)*w/(K.y*w)*m+.5,cy=(y-mix(.47,.52,P))*H*2.25/(K.y*w)+.5;
  if(cr>0.&&cr<1.&&cy>0.&&cy<1.){float q=texture(C,vec2(cr,1.-cy)).r,q2=texture(C,vec2(cr-.006,1.-cy+.012)).r;float th=.86+.14*sin((cr*2.25+cy)*150.);
-  float al=1.-ez((a-.25)/.45);col=mix(col,col*.35,q2*al*.8);col=mix(col,(vec3(.30,.19,.05)+br*vec3(.74,.55,.24))*th+pow(k,8.)*.16,q*al);}
+  float al=1.-ez((a-.25)/.45);col=mix(col,col*.35,q2*al*.8);col=mix(col,(vec3(.25,.18,.08)+br*vec3(.60,.47,.26))*th+pow(k,8.)*.08,q*al);}
  float lit=.40+.62*sin(clamp(y*1.04,0.,1.)*3.1)*(.9+.1*sin(x*5.));col*=lit;
  col*=1.-.50*mix(ez((x-.67)/.09),max(ez((Y+.03-y)/.08),ez((y-.70)/.12)),P);
- float gold=ez((edge-1.5)*1.2)*(1.-ez((edge-6.5)*1.2));col=mix(col,(vec3(.42,.27,.08)+vec3(.50,.40,.22)*(.5+.5*sin((y*H+edge*1.6)*.9)))*lit*(.7+.3*k),gold*mix(1.,.8*ez((y-Y+.03)/.06)*(1.-.8*ez((y-.68)/.05)),P));
+ float gold=ez((edge-1.5)*1.2)*(1.-ez((edge-6.5)*1.2));col=mix(col,(vec3(.30,.22,.10)+vec3(.30,.25,.15)*(.5+.5*sin((y*H+edge*1.6)*.9)))*lit*(.7+.3*k),gold*mix(1.,.8*ez((y-Y+.03)/.06)*(1.-.8*ez((y-.68)/.05)),P));
  col*=mix(.55,1.,ez(edge/9.+.35));
  float al=on?1.:0.;if(!on){float d=min(x-L,Rr-x)*w;col=vec3(0.);al=.78*exp(-d/mix(30.,16.,P))+(1.-ez(d))*.2;al=max(al,.80*P*ez((y-.63)/.13));}
- // the cord that holds it back, and its tassel
+ // the cord that holds it back
  float xs=P>.5?min(x,1.-x):x,tie=ez((a-.62)/.38),W0=mix(eL(tm)-g*.014,.5-half_(tm),P)*w,px=xs*w,sz=mix(1.,.72*min(1.,H/820.),P);
  float ry=y*H-tm*H-(px-W0)*.085-sin(clamp(px/W0,0.,1.)*3.14)*5.;float rr=10.5*sz;
- if(tie>.02&&px<W0*tie+3.&&abs(ry)<rr+9.){float q=ry/rr;if(abs(q)<1.){float tw_=.5+.5*sin((px*.8+ry*1.3)*.42/sz);vec3 au=mix(vec3(.36,.22,.05),vec3(.98,.82,.50),pow(tw_,1.4)*sqrt(1.-q*q));col=au*(.55+.45*sqrt(1.-q*q));al=1.;}else if(ry>0.)col*=.55;}
- float sw=sin(t*.9)*.05+T0.x*.12,ty=y*H-tm*H-8.*sz,tx=px-W0*tie+5.-ty*sw;ty/=sz;tx/=sz;
- float drop=ez((tie-.72)/.28);if(drop>.02&&ty>0.&&ty<118.*drop){float hd=length(vec2(tx,ty-11.))-10.;float hw=mix(7.,16.,pow(clamp((ty-20.)/90.,0.,1.),.6));
-  if(hd<0.){float q=clamp(1.-length(vec2(tx+3.,ty-8.))/13.,0.,1.);col=mix(vec3(.42,.27,.08),vec3(1.,.88,.60),q);al=1.;}
-  else if(ty>19.&&abs(tx)<hw){float st=.5+.5*sin(tx/hw*26.+sin(ty*.05)*.6);col=mix(vec3(.38,.24,.06),vec3(.93,.76,.42),st*.8)*(1.-.35*abs(tx)/hw);if(ty<26.)col=mix(col,vec3(.98,.84,.52),.6);al=1.;}}
+ if(tie>.02&&px<W0*tie+3.&&abs(ry)<rr+9.){float q=ry/rr;if(abs(q)<1.){float tw_=.5+.5*sin((px*.8+ry*1.3)*.42/sz);vec3 au=mix(vec3(.24,.17,.07),vec3(.66,.54,.33),pow(tw_,1.4)*sqrt(1.-q*q));col=au*(.55+.45*sqrt(1.-q*q));al=1.;}else if(ry>0.)col*=.55;}
  col+=(h(gl_FragCoord.xy)-.5)*.012;o=vec4(col*al,al);}`;
 // The footer: marbled paper, with the name floating in it.
 window.MARBLE=`uniform sampler2D W;
-void main(){vec4 T0=texture(T,v);float k=R.x/R.y;vec2 p=(v-T0.xy*.035)*vec2(k,1.)*1.7;float s=t*.035;
+void main(){vec4 T0=texture(T,v);float k=R.x/R.y;vec2 p=(v-T0.xy*.035)*vec2(k,1.)*1.7;float s=t*.02;
  vec2 q=vec2(fbm(p+s),fbm(p+vec2(5.2,1.3)-s)),r=vec2(fbm(p+3.4*q+vec2(1.7,9.2)+s*1.4),fbm(p+3.4*q+vec2(8.3,2.8)-s));float f=fbm(p+3.6*r);
- vec3 ink=vec3(.004,.10,.17),lap=vec3(.055,.13,.58),pea=vec3(0.,.36,.42),em=vec3(0.,.40,.28),tur=vec3(.11,.77,.72);
+ vec3 ink=vec3(.027,.086,.110),lap=vec3(.085,.135,.300),pea=vec3(.050,.210,.235),em=vec3(.055,.205,.170),tur=vec3(.42,.60,.56);
  vec3 c=mix(ink,lap,smoothstep(.32,.62,f));c=mix(c,pea,smoothstep(.45,.75,r.x));c=mix(c,em,smoothstep(.5,.78,q.y)*.85);
- float w=f*9.+r.y*5.;float ln=1.-smoothstep(0.,.10,abs(fract(w)-.5));c=mix(c,tur,ln*.55*smoothstep(.38,.6,r.y));c=mix(c,ink,(1.-smoothstep(0.,.06,abs(fract(w*.5+.2)-.5)))*.5);
- c=mix(c,tur,smoothstep(.15,.9,T0.z)*.55*(.5+.5*sin(f*30.)));
+ float w=f*9.+r.y*5.;float ln=1.-smoothstep(0.,.10,abs(fract(w)-.5));c=mix(c,tur,ln*.20*smoothstep(.38,.6,r.y));c=mix(c,ink,(1.-smoothstep(0.,.06,abs(fract(w*.5+.2)-.5)))*.5);
+ c=mix(c,tur,smoothstep(.15,.9,T0.z)*.22*(.5+.5*sin(f*30.)));
  c*=mix(1.,.72,smoothstep(.62,.95,v.y));
- vec2 d=(r-.5)*.012+T0.xy*.03;float m=texture(W,v-d).r;float veil=smoothstep(.60,.72,f)*.32;
+ vec2 d=(r-.5)*.004+T0.xy*.012;float m=texture(W,v-d).r;float veil=smoothstep(.60,.72,f)*.14;
  vec3 pa=mix(vec3(.945,.98,.965),tur,ln*.22);c=mix(c,pa,m*(1.-veil));
- float g=texture(W,v-d).g;c=mix(c,vec3(.824,.647,.29),g*.96);o=vec4(c,1.);}`;
+ float g=texture(W,v-d).g;c=mix(c,vec3(.722,.600,.373),g*.96);o=vec4(c,1.);}`;
 }

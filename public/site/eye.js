@@ -46,11 +46,13 @@ layout(location=0) in vec2 q;uniform mat4 M;uniform vec4 D;uniform vec2 R;out ve
 precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){float r=length(v)*1.1,a=atan(v.y,v.x);if(r>1.+.018*sin(a*9.)+.012*sin(a*23.+1.))discard;o=vec4(K.rgb*K.a,K.a);}`;
 const BV=`#version 300 es
 layout(location=0) in vec2 q;out vec2 v;void main(){v=q;gl_Position=vec4(q,.9999,1);}`,BF=`#version 300 es
-precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){vec2 p=(v-K.xy)*vec2(K.z,1);float r=length(p);vec3 c=mix(vec3(.012,.27,.29),vec3(.004,.17,.205),smoothstep(0.,1.05,r));c=mix(c,vec3(.004,.11,.145),smoothstep(.8,2.1,r));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012;o=vec4(c,1);}`;
+precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){vec2 p=(v-K.xy)*vec2(K.z,1);float r=length(p);vec3 c=mix(vec3(.060,.205,.220),vec3(.035,.130,.155),smoothstep(0.,1.05,r));c=mix(c,vec3(.022,.080,.100),smoothstep(.8,2.1,r));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012;o=vec4(c,1);}`;
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o},
  sub=(a,b)=>a.map((v,i)=>v-b[i]),nor=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const look=(c,t)=>{const z=nor(sub(c,t)),x=nor(crs([0,1,0],z)),y=crs(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,c),-dot(y,c),-dot(z,c),1])},
- persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])},hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
+ persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0])},hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),lum=c=>c[0]*.3+c[1]*.59+c[2]*.11,
+ // the paint is mixed a little greyer than it comes out of the tube; only the iris keeps most of its colour
+ calm=(c,k)=>{const l=lum(c);return c.map(v=>l+(v-l)*k)};
 const FOV=Math.PI/6,PV=.06,PR=.190,PD=8.6,OFF=.10;
 // every stroke: where, which way, how long and wide, in what colour, how near, and when it is laid
 function plan(){let a=7;const R=()=>(a=(a*16807)%2147483647)/2147483647,L=[],even=(i,s)=>[(i*.7548776662+s)%1,(i*.5698402910+s*.37)%1],pick=a=>a[Math.floor(R()*a.length)],cu=v=>Math.max(-.999,Math.min(.999,v)),st=(v,a,b)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)},
@@ -95,7 +97,7 @@ window.HoomaEye=class{
  // mix the paint: each stroke keeps its own light and dark, and takes its hue from the evening's works
  mix(works){const Z=40,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),pal=[];c.width=c.height=Z;works.forEach(m=>{g.drawImage(m,0,0,Z,Z);try{pal.push(g.getImageData(0,0,Z,Z).data)}catch{}});
   let a=11;const R=()=>(a=(a*16807)%2147483647)/2147483647,own=p=>{const lt=lum(p.c);let best=p.c,top=-1e9;for(let t=0;t<20;t++){const d=pal[Math.floor(R()*pal.length)],i=Math.floor(R()*Z*Z)*4,v=[d[i]/255,d[i+1]/255,d[i+2]/255],s=Math.max(...v)-Math.min(...v),q=-Math.abs(lum(v)-lt)*1.6+s*(p.g===1?1.5:p.g?.4:-.3)-R()*.35;if(q>top){top=q;best=v}}const k=Math.min(2.4,Math.max(.4,lt/Math.max(.05,lum(best))));return best.map(v=>Math.min(1,v*k))},mx=(x,y,t)=>x.map((v,i)=>v+(y[i]-v)*t);
-  this.L.forEach((p,i)=>{let c1=p.c,c2=p.c.map(v=>Math.min(1,v*(.80+R()*.44)));if(pal.length&&p.m){c1=mx(p.c,own(p),p.m);c2=mx(c2,own(p),p.m)}this.data.set([p.u,p.v,p.d,p.a,p.l,p.w,p.s,p.g,...c1,p.b,p.o,p.z,p.f,...c2],i*18)});
+  this.L.forEach((p,i)=>{let c1=p.c,c2=p.c.map(v=>Math.min(1,v*(.80+R()*.44)));if(pal.length&&p.m){c1=mx(p.c,own(p),p.m);c2=mx(c2,own(p),p.m)}const k=p.g===1?.62:.52;c1=calm(c1,k);c2=calm(c2,k);this.data.set([p.u,p.v,p.d,p.a,p.l,p.w,p.s,p.g,...c1,p.b,p.o,p.z,p.f,...c2],i*18)});
   const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.ib);gl.bufferData(gl.ARRAY_BUFFER,this.data,gl.STATIC_DRAW)}
  size(){const c=this.cv,d=Math.min(devicePixelRatio||1,1.75)*this.q,w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.a=w/h}
  fit(){const h=Math.tan(FOV/2),tall=this.a<.8;return{h,k:Math.min(h*this.a*(tall?1.0:.70),h*1.25),off:tall?-.18:OFF,z:tall?6.6:8.2}}
@@ -105,10 +107,10 @@ window.HoomaEye=class{
  draw({e,paint=1,into,gx,gy,blink,hole}){this.size();const gl=this.gl,{h,k,off,z}=this.fit(),f=(1-e)*.24;
   const pd=[gx*k,(PV+gy-off)*k,-1],dist=into>0?8.5*Math.pow(into,1.15):0;let c=[Math.sin(f)*z,(1-e)*.6,-8.2+Math.cos(f)*z+(8.2-z)*e],t=[0,(1-e)*.15,-8.2];
   if(into>0){const s=1-into;c=[c[0]*s+pd[0]*dist,c[1]*s+pd[1]*dist,-dist];t=[c[0]+t[0]*s+pd[0]*into*.6,c[1]+pd[1]*into*.6,c[2]-z]}
-  const M=mul(persp(FOV,this.a,.05,60),look(c,t));gl.viewport(0,0,this.cv.width,this.cv.height);gl.colorMask(true,true,true,true);gl.clearColor(.004,.17,.205,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  const M=mul(persp(FOV,this.a,.05,60),look(c,t));gl.viewport(0,0,this.cv.width,this.cv.height);gl.colorMask(true,true,true,true);gl.clearColor(.035,.13,.155,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
   let P=this.B;gl.useProgram(P.p);gl.depthMask(false);gl.uniform4f(P.u.K,0,(PV-off)*k/h*e,this.a,0);gl.bindVertexArray(this.vd);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
   // edges are smoothed by coverage; the canvas itself stays solid until the pupil opens
   const strokes=()=>{const P=this.P;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.M,false,M);gl.uniform3f(P.u.C,...c);gl.uniform4f(P.u.S,k,off,e,hole);gl.uniform4f(P.u.B,blink,paint*1.15,0,0);gl.uniform2f(P.u.G,gx,gy);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,hole>0);gl.bindVertexArray(this.va);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,14,this.L.length);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,true)};
-  strokes();const r=PR*k*PD*Math.min(1,Math.max(0,(paint-.52)/.12));P=this.D;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.M,false,M);gl.uniform4f(P.u.D,pd[0]*PD,pd[1]*PD,-PD,0);gl.uniform2f(P.u.R,r*(1-1.1*gx*gx),r*(1-1.4*gy*gy));gl.uniform4f(P.u.K,.008,.035,.11,1-hole);gl.bindVertexArray(this.vd);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  strokes();const r=PR*k*PD*Math.min(1,Math.max(0,(paint-.52)/.12));P=this.D;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.M,false,M);gl.uniform4f(P.u.D,pd[0]*PD,pd[1]*PD,-PD,0);gl.uniform2f(P.u.R,r*(1-1.1*gx*gx),r*(1-1.4*gy*gy));gl.uniform4f(P.u.K,.020,.040,.075,1-hole);gl.bindVertexArray(this.vd);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 };
 }
