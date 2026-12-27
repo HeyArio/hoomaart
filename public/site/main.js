@@ -301,7 +301,8 @@ const split2=o=>{const f=(o.fa||o.en).length>9?lines(o.fa||o.en):[o.fa||o.en],g=
 // once its day has ended in Tehran, an evening says of itself that it has been held
 const held=(v,o)=>Date.now()>Date.parse(v.iso+'T23:59:59+03:30')?{fa:`${o.fa} برگزار شد`,en:`Held on ${o.en}`}:o;
 // the landing page only ever knows the latest evening
-function landing(){$('door-p').innerHTML=pic(LEAD.photo);$('word').innerHTML=split2(LEAD.name);const d=$('door-d');const when=held(LEAD,LEAD.date);d.dataset.fa=d.innerHTML=when.fa;d.dataset.en=when.en;$('door-a').href='#evening-'+LEAD.id}
+function landing(){$('door-p').innerHTML=pic(LEAD.photo);$('word').innerHTML=split2(LEAD.name);const d=$('door-d');const when=held(LEAD,LEAD.date);d.dataset.fa=d.innerHTML=when.fa;d.dataset.en=when.en;$('door-a').href='#evening-'+LEAD.id;
+ const o=window.WHO||{},full=['name','role','words'].every(k=>o[k]?.fa&&o[k].en);$('who').hidden=!full;if(full)$('who').innerHTML=(o.photo?`<img src="${esc(o.photo)}" alt="" loading="lazy">`:'')+`<div>${two({fa:'چه کسی شما را دعوت می‌کند',en:'Who is inviting you'},'h2')}${two(o.words,'blockquote')}<p>${two(o.name,'b')}${two(o.role)}</p></div>`}
 // the archive, newest first: a photograph of the evening, its name and date, and its works hung small beneath
 function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1);
  $('scenes').innerHTML=nights.map(v=>{const p=v.curtain||v.photo;return`<picture class="scene" style="--fx:${(p.focus??.5)*100}%">${pic({wide:p.wide,tall:p.tall,alt:''},' loading="lazy"')}</picture>`}).join('');

@@ -37,6 +37,9 @@ window.EVENINGS=[
    {id:'cloth-2',title:t('پارچهٔ بلند دوم','The second long cloth'),category:'other',ratio:3.125,img:'/site/i/scroll-2.jpg'}],
   // what each artist showed, word for word from the evening's page; a Persian title is not translated
   artists:[['مهسا عربزاده','Mahsa Arabzadeh','سرخی من از تو'],['احسان گرمسیری','Ehsan Garmsiri','از مجموعه تبر','From the Tabar series'],['پارمیس خوشنویس','Parmis Khoshnevis','دو اثر بدون عنوان','Two untitled works'],['هیچا','Hicha','بدون عنوان','Untitled'],['محبوبه خان بابایی','Mahboobeh Khanbabaei','بدون عنوان','Untitled'],['شیرین میر جمالی','Shirin Mirjamali','سرخی من از تو'],['بابک سلیمانی','Babak Soleimani','منظومه شمسی','Solar System'],['پیمان مهدی زاده','Peyman Mehdizadeh','بدون عنوان، اکریلیک روی بوم','Untitled, acrylic on canvas'],['قدرت الله عاقلی','Ghodratollah Agheli','کالکشن شخصی','Private collection'],['حمید پازوکی','Hamid Pazouki','کالکشن شخصی','Private collection'],['محمد احصایی','Mohammad Ehsaei','بدون عنوان','Untitled'],['سوده داود','Soudeh Davoud','کالکشن شخصی','Private collection']].map(a=>({...t(a[0],a[1]),work:t(a[2],a[3]||a[2])}))}];
+// Who is behind Hooma Art, shown on the landing page just before the invitation. It stays hidden until name, role and words are
+// all filled in, in both languages. words is one or two sentences in the person's own voice. photo is optional: a portrait in i/.
+window.WHO={name:t('',''),role:t('',''),words:t('',''),photo:''};
 // the evening still to come: no date is shown until there is one
 window.NEXT={name:t('شب بعدی','The next evening'),photo:{wide:'/site/i/hall-empty.jpg'}};
 // the evening the landing page opens on to
