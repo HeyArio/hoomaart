@@ -11,15 +11,16 @@ Hooma Art sells valuable artworks through private, invitation-only evenings in a
 3. Buyers, once there is a catalog.
 
 ## Design direction
-The front page (`public/site/`) is a painted world in teal, green and blue, set in Sahel.
+The site (`public/site/`) is a quiet exhibition room for collectors, not a painted world. Grey-white walls, near-black evening scenes, deep petrol as the only accent; the works are the only strong colour. Headlines in Markazi Text, text in Vazirmatn.
 
-- Landing page: a living room where night falls by itself within a few seconds of arriving (never tied to scrolling), with what Hooma Art is, the headline and a button on the first screen; then an eye that paints itself in colours mixed from the evening's works and looks at the cursor, then the latest evening. It impresses; the detail lives on the other pages. Keep it short: about six screens, footer included.
-- Pages: evenings (the archive), one page per evening, for artists, host or sponsor, visit.
-- Host or sponsor (`public/site/hosts.js`): a hall drawn by hand is painted into the real room, and the latest evening’s works light up in it. An evening’s `sponsor` in `evenings.js` fills the sponsor box.
-- For artists (`public/site/line.js`): one brush line runs down the page, opens into the latest evening’s works, frames the artist’s own photo and becomes the line they sign on. Visitors can draw the first stroke themselves.
-- The works change every month. Everything about an evening is data in `public/site/evenings.js`: add a new evening at the top of that list and the landing page, colours, eye and archive follow it. Its `show` and `curtain` choose which work suits each part of the site, so one painting is not repeated everywhere. The photographs of an evening are real: never put another work into them.
+- No paint effects, torn edges, drawn lines, badges or decorative frames. A work is shown as photographed, with a soft shadow and a museum label beside it: artist, title, medium, year, size, collection.
+- One special moment only: night falls in the living room on the landing page within a few seconds of arriving (never tied to scrolling) and one work stays lit. The room is muted so the work keeps its own colours.
+- Actions are plain text links with a thin line. The filled petrol button is kept for sending a form or opening WhatsApp.
+- Pages: evenings (the archive), one page per evening, for artists, host or sponsor, and visit. `#invitation` is the visit page asking for an invitation, without the choice of a work. Each work has its own address, such as `#evening-first/shore`.
+- Keep the landing page short: about six screens, footer included.
+- The works change every month. Everything about an evening is data in `public/site/evenings.js`: add a new evening at the top of that list and the landing page and archive follow it. Its `show` chooses the work in the living room (`home`) and the three below it (`row`). The photographs of an evening are real: never put another work into them.
 - Credit comes first. Every work in `evenings.js` should have its `artist`, and `titled:true` when `title` is the artist’s own title (or `Untitled`). Until then the page shows the work’s number and says that its artist and title are being confirmed. Never credit a work by guessing.
-- Motion is calm, and is switched off for reduced-motion users. Without WebGL a still painting of the eye is shown.
+- Motion is calm, and is switched off for reduced-motion users.
 - The first event page stays at `/event`. The gallery, wall and scan pages keep their earlier dark viewing-room style.
 
 ## Rules for copy

@@ -5,30 +5,28 @@
 // artist left untitled, write title:t('بدون عنوان','Untitled') with titled:true. from says whose collection a work with no title given comes from. Without them the page never guesses: the work
 // goes by its number and says that its artist and title are being confirmed. The titles below without titled are working names.
 // After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.
-// Optional extras: cut (the work without its background), words (to pass beside a sculpture).
-// Optional, so one work is not repeated everywhere: show says which works (by id) suit each part of the site:
-//   home (the living room), visit (hung under the lamp first), hosts (up to four, for the hall).
-//   curtain is the picture behind the curtain in the archive. Without them: the first works on the wall, and photo.
+// Optional extras: cut (a sculpture without its background), words (what is written on it, listed under its story).
+// Optional: show says which works (by id) appear on the front page: home hangs in the living room, row is the three below it.
+//   Without it the first works on the wall are used.
 {
 const t=(fa,en)=>({fa,en});
 window.EVENINGS=[
  {id:'first',name:t('شب اول','The First Evening'),iso:'2026-12-25',date:t('جمعه ۴ دی ۱۴۰۵','Friday, 25 December 2026'),
   sponsor:t('هنگوین','Hangowin'),
   facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('میزبان','Host'),t('Hoomaa Private Club','Hoomaa Private Club')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
-  photo:{focus:.58,wide:'/site/i/court.jpg',tall:'/site/i/court-tall.jpg',alt:'The courtyard at night. Through the glass, one lit painting of women with brooms.'},
-  curtain:{wide:'/site/i/gold-wall.jpg',tall:'/site/i/gold-wall-tall.jpg'},
-  show:{home:'red-rhythm',visit:'white-on-white',hosts:['blue-rhythm','landscape','paper-and-colour','stone']},
+  photo:{focus:.58,wide:'/site/i/court.jpg',tall:'/site/i/court-tall.jpg',alt:t('حیاط در شب. از پشت شیشه، نقاشی روشنی از زنان جارو به دست دیده می‌شود.','The courtyard at night. Through the glass, one lit painting of women with brooms.')},
+  show:{home:'gold-field',row:['landscape','blue-rhythm','white-on-white']},
   works:[
    {id:'shore',title:t('ساحل','The shore'),category:'painting',ratio:1.433},
    {id:'blue-rhythm',title:t('ریتم آبی','Blue rhythm'),category:'painting',ratio:1.006},
    {id:'red-rhythm',title:t('ریتم قرمز','Red rhythm'),category:'painting',ratio:.99},
    {id:'landscape',title:t('منظره','The landscape'),category:'other',ratio:1.443},
    {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.371,story:t('امضای روی اثر: ELLY','signed ELLY')},
-   {id:'gold-field',title:t('زمین طلایی','The gold field'),artist:t('حمید پازوکی','Hamid Pazouki'),from:t('کالکشن شخصی','private collection'),category:'painting',ratio:1.26},
+   {id:'gold-field',title:t('زمین طلایی','The gold field'),artist:t('حمید پازوکی','Hamid Pazouki'),from:t('کالکشن شخصی','Private collection'),category:'painting',ratio:1.238},
    {id:'white-on-white',title:t('سفید روی سفید','White on white'),category:'other',ratio:1.384},
    {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013},
-   {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.45,img:'/site/i/bust.webp',thumb:'/site/i/p-bust.webp',cut:true,story:t('نام سلسله‌ها روی سینه حک شده.','The dynasties are engraved on the chest.'),
-    words:[t('هخامنشیان','Achaemenid'),t('اشکانیان','Parthian'),t('ساسانیان','Sasanian'),t('عباسیان','Abbasid'),t('سلجوقیان','Seljuk'),t('تیموریان','Timurid'),t('صفویان','Safavid'),t('افشاریان','Afsharid')],alt:'A gold-coloured metal bust without eyes. Lions fight on a plate on its head, and the names of dynasties are engraved on its chest.'},
+   {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.45,img:'/site/i/bust.webp',cut:true,story:t('نام سلسله‌ها روی سینه حک شده.','The dynasties are engraved on the chest.'),
+    words:[t('هخامنشیان','Achaemenid'),t('اشکانیان','Parthian'),t('ساسانیان','Sasanian'),t('عباسیان','Abbasid'),t('سلجوقیان','Seljuk'),t('تیموریان','Timurid'),t('صفویان','Safavid'),t('افشاریان','Afsharid')],alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. روی سرش شیرها در نبردند و نام سلسله‌ها بر سینه‌اش حک شده است.','A gold-coloured metal bust without eyes. Lions fight on a plate on its head, and the names of dynasties are engraved on its chest.')},
    {id:'arm',title:t('اثر آویخته','The hanging work'),category:'other',ratio:.818,story:t('آویخته در میان سالن. دستی از قاب بیرون زده است.','Hung in the middle of the room. An arm has left the frame.')},
    {id:'cloth-1',title:t('پارچهٔ بلند','The long cloth'),category:'other',ratio:3,img:'/site/i/scroll-1.jpg',story:t('اثری بلند، گسترده مثل یک نامه.','A long work, laid out like a letter.')},
    {id:'cloth-2',title:t('پارچهٔ بلند دوم','The second long cloth'),category:'other',ratio:3.125,img:'/site/i/scroll-2.jpg'}],
