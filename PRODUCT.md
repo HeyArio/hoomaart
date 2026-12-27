@@ -18,6 +18,7 @@ The front page (`public/site/`) is a painted world in teal, green and blue, set 
 - Host or sponsor (`public/site/hosts.js`): a hall drawn by hand is painted into the real room, and the latest evening’s works light up in it. An evening’s `sponsor` in `evenings.js` fills the sponsor box.
 - For artists (`public/site/line.js`): one brush line runs down the page, opens into the latest evening’s works, frames the artist’s own photo and becomes the line they sign on. Visitors can draw the first stroke themselves.
 - The works change every month. Everything about an evening is data in `public/site/evenings.js`: add a new evening at the top of that list and the landing page, colours, eye and archive follow it. Its `show` and `curtain` choose which work suits each part of the site, so one painting is not repeated everywhere. The photographs of an evening are real: never put another work into them.
+- Credit comes first. Every work in `evenings.js` should have its `artist`, and `titled:true` when `title` is the artist’s own title (or `Untitled`). Until then the page shows the work’s number and says that its artist and title are being confirmed. Never credit a work by guessing.
 - Motion is calm, and is switched off for reduced-motion users. Without WebGL a still painting of the eye is shown.
 - The first event page stays at `/event`. The gallery, wall and scan pages keep their earlier dark viewing-room style.
 

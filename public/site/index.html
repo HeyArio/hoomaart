@@ -51,7 +51,7 @@
 
 <!-- one evening -->
 <div class="page" data-p="evening" hidden>
-<section class="cover" id="cover"><div class="pin"><picture id="eve-p"></picture><div class="ctxt"><h1 id="eve-n"></h1><p id="eve-d"></p></div></div></section>
+<section class="cover" id="cover"><div class="pin"><picture id="eve-p"></picture><div class="ctxt"><h1 id="eve-n"></h1><p id="eve-d"></p><p id="eve-a"></p></div></div></section>
 <section class="wall" id="works"><div class="hold" id="hold"><div class="walls" id="walls"></div><canvas id="line"></canvas><div class="track" id="track"></div><div class="plan" id="plan"></div></div></section>
 
 <div id="floor"></div>
@@ -69,9 +69,18 @@
 <ul class="vows"><li><h3 data-en="The price is yours to approve">قیمت با تأیید شماست</h3><p data-en="Our share is a percentage agreed with you for each work and written into the consignment contract.">سهم ما درصدی است که برای هر اثر با شما توافق و در قرارداد امانت نوشته می‌شود.</p></li>
 <li><h3 data-en="If it does not sell, there is nothing to pay">اگر فروخته نشود، هزینه‌ای با شما نیست</h3><p data-en="Transport, hanging and insurance are ours while the work is with us.">حمل، نصب و بیمهٔ اثر در مدت امانت با هوما آرت است.</p></li>
 <li><h3 data-en="Shown only with your permission">نمایش اثر با اجازهٔ شماست</h3><p data-en="No image of the work is published without your agreement.">هیچ تصویری از اثر بدون موافقت شما منتشر نمی‌شود.</p></li></ul>
-<div class="arrive" id="mywall"><label class="mine" id="mine"><input type="file" id="a-file" accept="image/*" aria-label="عکس اثر"><span class="ask"><span data-en="Put your own work here">اثر خودتان را این‌جا بگذارید</span></span></label>
+<div class="lane peers" id="peers"><h2 id="peers-t"></h2><p id="peers-l"></p><a class="dab" id="peers-a"></a></div>
+<div class="lane how"><h2 data-en="From your studio to the wall">از کارگاه شما تا دیوار</h2><ol>
+<li data-en="You send a photo of a work, and we call you.">عکس یک اثر را می‌فرستید و ما با شما تماس می‌گیریم.</li>
+<li data-en="We choose the works together, to suit the space.">آثار را با هم و هماهنگ با فضا انتخاب می‌کنیم.</li>
+<li data-en="The price you approve and our share are written into the consignment contract.">قیمتی که تأیید کرده‌اید و سهم ما در قرارداد امانت نوشته می‌شود.</li>
+<li data-en="We collect, insure and hang the work.">اثر را تحویل می‌گیریم، بیمه می‌کنیم و نصب می‌کنیم.</li>
+<li data-en="About fifty invited guests see it. A sale is agreed in person, in conversation.">حدود پنجاه مهمان دعوت‌شده آن را می‌بینند. فروش حضوری و در گفت‌وگو انجام می‌شود.</li></ol>
+<p data-en="Do you work with a gallery? Hooma Art works alongside it, not in its place.">با گالری کار می‌کنید؟ هوما آرت در کنار گالری شماست، نه به جای آن.</p></div>
+<div class="arrive" id="mywall"><label class="mine" id="mine"><input type="file" id="a-file" accept="image/*" aria-label="عکس اثر"><span class="ask"><span id="a-ask" data-en="Put your own work here">اثر خودتان را این‌جا بگذارید</span></span></label>
 <div class="tx" id="send"><h2 data-en="And it arrived here.">و به این‌جا رسید.</h2>
 <form id="aform"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="sent"><span class="sign" id="sign"><span data-en="I am">من</span><input id="a-name" maxlength="120" autocomplete="name" required aria-label="نام شما"></span><span data-en="and this is my work.">هستم و این اثر کار من است.</span> <span data-en="My number is ">شمارهٔ تماس من </span><input id="a-tel" maxlength="40" type="tel" autocomplete="tel" required aria-label="شمارهٔ تماس"><span data-en=".">.</span></p>
+<p class="sent also"><label for="a-link" data-en="See more of my work here (optional):">کارهای بیشترم را این‌جا ببینید (اختیاری):</label> <input id="a-link" maxlength="300" dir="ltr" autocomplete="url" autocapitalize="off" spellcheck="false"></p>
 <div class="sendrow"><button class="paint"><span data-en="Send my work">ارسال اثر</span></button><p data-en="Until you send it, the photo stays only on your device. Once we have seen it we will call you, and we choose the works together.">تا وقتی عکس را نفرستید، فقط روی دستگاه خودتان است. پس از دیدن آن با شما تماس می‌گیریم و آثار را با هم انتخاب می‌کنیم.</p></div><p class="done" id="adone" role="status"></p></form></div></div></div></section>
 </div>
 

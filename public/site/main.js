@@ -10,11 +10,18 @@ const KIND={painting:['نقاشی','Painting'],photography:['عکاسی','Photog
 // every picture has light copies made by tools/pictures.py: i/m for phones, i/l for computers, i/t as a thumbnail; without them the original is used
 const lite=(f,k)=>f&&/(^|\/)i\/[^\/]+$/.test(f)?f.replace(/([^\/]+)\.\w+$/,`${k}/$1.webp`):f,fit=f=>lite(f,small.matches?'m':'l');
 const raw=w=>w.img||`/site/i/${w.id}.jpg`,img=w=>w._raw?raw(w):fit(raw(w)),tiny=w=>w._raw?raw(w):lite(raw(w),'t'),shape=w=>w.category==='sculpture'?'stand':w.ratio>2.6?'long':'wall';
-const label=w=>{const f=k=>[w.artist?.[k],w.medium?.[k]||KIND[w.category]?.[k==='fa'?0:1]].filter(Boolean).join(k==='fa'?'، ':', ');return[f('fa'),f('en')]};
+// who made it comes first. A title is shown only when it is the artist's own (titled, in evenings.js); until then the work goes by its number in the evening
+const known=w=>!!(w.artist&&(w.artist.fa||w.artist.en)),nth=w=>{const n=['wall','stand','long'].flatMap(k=>E.works.filter(x=>shape(x)===k)).indexOf(w)+1;return{fa:'اثر '+String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),en:'Work '+n}},title=w=>w.titled?{fa:w.title.fa||w.title.en,en:w.title.en||w.title.fa}:nth(w),by=w=>({fa:w.artist.fa||w.artist.en,en:w.artist.en||w.artist.fa}),heading=w=>known(w)?by(w):title(w);
+// the work as it is named inside a sentence
+const spoken=w=>{const t=title(w);if(!known(w))return t;const a=by(w);return w.titled?{fa:`${t.fa}، اثر ${a.fa}`,en:`${t.en} by ${a.en}`}:{fa:`اثر ${a.fa}`,en:`the work by ${a.en}`}};
+const whole=s=>s.replace(/ /g,'\u00a0'),roll=a=>({fa:a.map(x=>whole(x.fa||x.en)).join('، '),en:a.map(x=>whole(x.en||x.fa)).join(', ')}); // a name never breaks across two lines
+// a description for people who cannot see the picture, in the language of the page (say2 changes it)
+const told=(o,at='alt')=>`${at}="${esc(en()?o.en:o.fa)}" data-at="${at}" data-at-fa="${esc(o.fa)}" data-at-en="${esc(o.en)}"`;
+const label=w=>{const f=k=>{const fa=k==='fa',t=known(w)?(w.titled?title(w)[k]:fa?'عنوان در دست تأیید':'title being confirmed'):w.titled?(fa?'نام هنرمند در دست تأیید':'artist being confirmed'):fa?'نام هنرمند و عنوان در دست تأیید':'artist and title being confirmed',s=[w.medium?.[k]||KIND[w.category]?.[fa?0:1],t];if(known(w)&&w.titled)s.reverse();const l=s.filter(Boolean).join(fa?'، ':', ');return l[0].toUpperCase()+l.slice(1)};return[f('fa'),f('en')]};
 const kinds=k=>{const l=[...new Set(E.works.map(w=>KIND[w.category]?.[k]).filter(Boolean))];if(!l.length)return'';const s=l.length>1?l.slice(0,-1).join(k?', ':'، ')+(k?' and ':' و ')+l.at(-1):l[0];return k?s[0]+s.slice(1).toLowerCase():s};
 const lines=s=>{const a=s.trim().split(/\s+/);if(a.length<2)return[s];let best=1,min=1e9;for(let i=1;i<a.length;i++){const d=Math.max(a.slice(0,i).join(' ').length,a.slice(i).join(' ').length);if(d<min){min=d;best=i}}return[a.slice(0,best).join(' '),a.slice(best).join(' ')]};
 const big=(o,x='')=>{const f=lines(o.fa||o.en),g=lines(o.en||o.fa),n=Math.max(f.length,g.length),L=Math.max(...f.map(s=>s.length)),G=Math.max(...g.map(s=>s.length));return`<div class="big" style="--fit:${Math.min(1,9/L).toFixed(3)};--fit-en:${Math.min(1,8.6/G).toFixed(3)}"><h2>${Array.from({length:n},(_,i)=>`<span class="ln"><span data-en="${esc(g[i]||'')}">${esc(f[i]||'')}</span></span>`).join('')}</h2>${x}</div>`};
-const work=i=>{const w=W[i];return`<div class="work" style="--ar:${w[3]};--h0:${w[4]}"><button data-w="${i}" aria-label="${esc(w[2])}"><span class="frame"><img src="${src(w)}" alt="${esc(w[2])}" draggable="false" loading="lazy" style="background-image:url(${tiny(w[8])})"></span></button><p class="cap">${two({fa:w[1],en:w[2]},'b')}${two({fa:w[6][0],en:w[6][1]})}</p></div>`};
+const work=i=>{const w=W[i];return`<div class="work" style="--ar:${w[3]};--h0:${w[4]}"><button data-w="${i}" ${told(w[9],'aria-label')}><span class="frame"><img src="${src(w)}" alt="" draggable="false" loading="lazy" style="background-image:url(${tiny(w[8])})"></span></button><p class="cap">${two({fa:w[1],en:w[2]},'b')}${two({fa:w[6][0],en:w[6][1]})}</p></div>`};
 const bare=(ar,h)=>`<div class="work bare" style="--ar:${ar};--h0:${h}"><span class="frame"></span></div>`;
 
 // what a picture's own colours are, so a room can be painted to suit it
@@ -26,12 +33,12 @@ function rooms_(){const wall=E.works.filter(w=>shape(w)==='wall'),tall=Math.max(
  // hang by real height when it is known, otherwise by a rhythm of large and small
  const plan=[];for(let i=0,k=0;i<wall.length;k++){const n=k&&k%2&&i+1<wall.length?2:1;plan.push(wall.slice(i,i+n));i+=n}
  const paints=plaster(plan.length?plan.map(g=>hue(g[0])):[[250,250,250],[10,20,90]]);R=paints.map(i=>PAL[i]);
- plan.forEach((g,r)=>g.forEach((w,j)=>W.push([w.id,w.title.fa||w.title.en,w.title.en||w.title.fa,w.ratio,w.h&&tall?Math.max(24,64*w.h/tall):j?36:w.ratio<1.15?58:62,r,label(w),img(w),w])));
- let n=0;plan.forEach((g,r)=>{const a=g.map(()=>work(n++)).join('');S.push(g.length>1?a:big(g[0].title)+a)});
+ plan.forEach((g,r)=>g.forEach((w,j)=>W.push([w.id,heading(w).fa,heading(w).en,w.ratio,w.h&&tall?Math.max(24,64*w.h/tall):j?36:w.ratio<1.15?58:62,r,label(w),img(w),w,spoken(w)])));
+ let n=0;plan.forEach((g,r)=>{const a=g.map(()=>work(n++)).join('');S.push(g.length>1?a:big(heading(g[0]))+a)});
  if(!plan.length)S.push(big({fa:'دیوارها خالی‌اند',en:'The walls are empty'})+bare(1.5,56),bare(.8,60)+bare(1.4,32)+big({fa:'شب بعدی در راه است',en:'The next evening is coming'},`<button class="paint wait" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button>`));
  $('track').innerHTML=S.map((h,r)=>`<div class="room" style="--fg:${R[r][1]};--gl:${R[r][3]};--a:${R[r][4]};--b:${R[r][5]};--t:${R[r][6]}">${h}</div>`).join('');
  $('walls').innerHTML=R.map((r,i)=>`<div style="--bg:${r[0]}"><i class="tex"></i><i class="floor"></i>${R[i+1]?`<i class="jamb" style="--nb:${R[i+1][0]}"></i>`:''}</div>`).join('');
- $('plan').innerHTML=R.map((r,i)=>`<button data-r="${i}" aria-label="Room ${i+1}"><i style="background:${r[0]}"></i></button>`).join('')+`<svg class="crown" id="you" viewBox="0 0 261 116" aria-hidden="true"><path d="${CROWN}"/></svg>`}
+ $('plan').innerHTML=R.map((r,i)=>`<button data-r="${i}" ${told({fa:'اتاق '+(i+1),en:'Room '+(i+1)},'aria-label')}><i style="background:${r[0]}"></i></button>`).join('')+`<svg class="crown" id="you" viewBox="0 0 261 116" aria-hidden="true"><path d="${CROWN}"/></svg>`}
 
 // the opening: this evening's first work goes up in the living room, by day, dusk and night
 const base=[0,1,2].map(()=>new Image),scene=k=>base[k]._p??=(f=>first(fit(f),f).then(m=>{if(m)(base[k]=m)._p=1}))(`/site/i/${['r-day','r-dusk','r-night'][k]}.jpg`);
@@ -161,6 +168,8 @@ const evening=()=>{if(fell)return;fell=true;if(still){V.a=V.b=V.h=1;return}
  const t=gsap.timeline({paused:true}).to(V,{a:1,duration:2.3,ease:'sine.inOut'},0).to(V,{b:1,duration:2.4,ease:'sine.inOut'},1.7).set(V,{h:1},2.7).to(V,{d:.07,duration:12,ease:'sine.inOut'},1.7).to('#hint',{opacity:1,duration:.8},4.2);
  Promise.race([nightIn,new Promise(r=>setTimeout(r,2000))]).then(()=>t.play())};
 LEAD=EVENINGS.find(x=>x.id===NOW);
+// the artists page names whose works hung in the latest evening
+{const a=LEAD.artists||[];$('peers').hidden=!a.length;const l=roll(a),put=(n,fa,e)=>{n.dataset.fa=fa;n.dataset.en=e;n.textContent=fa};put($('peers-t'),`آثار این هنرمندان در ${LEAD.name.fa} دیده شد`,`Works by these artists were shown at ${LEAD.name.en}`);put($('peers-l'),l.fa,l.en);put($('peers-a'),`${LEAD.name.fa} را ببینید`,`See ${LEAD.name.en}`);$('peers-a').href='#evening-'+LEAD.id}
 {const r=where(),lead=suits(LEAD,'home'),atHome=r.p==='home';
 const dusk=()=>nightIn=Promise.all([0,1,2].map(scene).concat(face(lead),face(statue()))).then(()=>{dress();if(still)draw()});
 Promise.all([document.fonts.load('900 40px Sahel','هوما'),document.fonts.load("900 40px 'Sahel Latin'",'Ho'),pictures(LEAD),...(atHome?[scene(0),face(lead)]:[]),r.e&&r.e!==LEAD?pictures(r.e):0]).then(()=>{E=LEAD;if(atHome)dress();stage.paint(LEAD);landing();archive();hang((r.e||LEAD).id);pg=r.p;turn();say2();split();ready=true;greet();size();lastY=scrollY;gsap.ticker.add(tick);
@@ -204,7 +213,7 @@ function target(){const ar=Pc.offsetWidth/Pc.offsetHeight;let bw,bh,cx,cy;if(sma
 function houseAt(){const s=$('house').getBoundingClientRect(),ar=Pc.offsetWidth/Pc.offsetHeight,w=Math.min(s.width*.27,s.width*.17*ar);return{x:s.left+s.width*.492-w/2,y:s.top+s.height*.366-w/ar/2,w}}
 const num=n=>en()?String(n):String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const facts=w=>{const k=en()?'en':'fa',l=[w.year&&num(w.year),w.w&&w.h&&(en()?`${w.w} × ${w.h} cm`:`${num(w.w)} × ${num(w.h)} سانتی‌متر`),w.edition?.[k],w.frame?.[k],w.story?.[k]].filter(Boolean);return l.length?l.join(en()?', ':'، '):en()?'Details on request.':'جزئیات اثر را با کمال میل برایتان می‌گوییم.'};
-function fill(i){now=i;const w=W[i],r=R[w[5]];for(const[k,v]of Object.entries({bg:r[0],fg:r[1],ln:r[2],gl:r[3],ba:r[4],bb:r[5],bt:r[6],gx:dir>0?'36%':'64%'}))N.style.setProperty('--'+k,v);$('n-img').style.cssText=`aspect-ratio:auto ${w[3]};background-image:url(${tiny(w[8])})`;$('n-img').src=src(w);$('n-img').alt=w[2];$('n-t').textContent=T(w);$('n-k').textContent=w[6][en()?1:0];$('n-d').textContent=facts(w[8]);const b=small.matches?vw-48:vw*.56;Pc.style.width=b+'px';Pc.style.setProperty('--fh',b/w[3]+'px')}
+function fill(i){now=i;const w=W[i],r=R[w[5]];for(const[k,v]of Object.entries({bg:r[0],fg:r[1],ln:r[2],gl:r[3],ba:r[4],bb:r[5],bt:r[6],gx:dir>0?'36%':'64%'}))N.style.setProperty('--'+k,v);$('n-img').style.cssText=`aspect-ratio:auto ${w[3]};background-image:url(${tiny(w[8])})`;$('n-img').src=src(w);$('n-img').alt=w[9][en()?'en':'fa'];$('n-t').textContent=T(w);$('n-k').textContent=w[6][en()?1:0];$('n-d').textContent=facts(w[8]);const b=small.matches?vw-48:vw*.56;Pc.style.width=b+'px';Pc.style.setProperty('--fh',b/w[3]+'px')}
 const fr=i=>works[i].querySelector('.frame'),origin=r=>{N.style.setProperty('--ox',r.left+r.width/2+'px');N.style.setProperty('--oy',r.top+r.height/2+'px')};
 const read=()=>{N.classList.add('read');gsap.fromTo('#n-t',{yPercent:115},{yPercent:0,duration:1,ease:'expo.out'});gsap.fromTo('.label p',{opacity:0,y:18},{opacity:1,y:0,duration:.7,stagger:.08,delay:.15});gsap.fromTo('.label .go>*',{clipPath:'inset(-20% 0 -20% 100%)'},{clipPath:'inset(-20% -5% -20% -5%)',duration:.8,stagger:.12,delay:.25,ease:'power3.inOut'})};
 function open(i){clearTimeout(timer);from=works[i].querySelector('button');fill(i);const r=fr(i).getBoundingClientRect();origin(r);N.className='near-by on';put({x:r.left,y:r.top,w:r.width},1);fr(i).style.visibility='hidden';lenis?.stop();root.style.overflow='hidden';N.offsetWidth;N.classList.add('in');put(target());timer=setTimeout(()=>{read();$('n-back').focus({preventScroll:true})},still?0:800)}
@@ -223,9 +232,9 @@ addEventListener('resize',()=>{if(now>=0){fill(now);put(N.classList.contains('ho
 
 /* ---------- the request, spoken as a sentence ---------- */
 const shown=()=>Math.max(0,W.findIndex(w=>w[0]===E.show?.visit));// the work under the lamp until another is chosen
-const picker=()=>{const at=shown();EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[tiny(w[8]),w[2]]),...EX.map(w=>[w.thumb||tiny(w),w.title.en,shape(w)==='long'?'':'obj'])];$('pick').parentNode.hidden=!L.length;$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" aria-label="${esc(x[1])}"${i===at?' checked':''}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
-const chosenFa=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,o=c<0?E.name:c<W.length?{fa:W[c][1],en:W[c][2]}:EX[c-W.length].title;return o.fa||o.en};
-const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:c<W.length?T(W[c]):EX[c-W.length].title[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'});
+const picker=()=>{const at=shown();EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[tiny(w[8]),w[9]]),...EX.map(w=>[w.thumb||tiny(w),spoken(w),shape(w)==='long'?'':'obj'])];$('pick').parentNode.hidden=!L.length;$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" ${told(x[1],'aria-label')}${i===at?' checked':''}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
+const chosenFa=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,w=c<0?null:c<W.length?W[c][8]:EX[c-W.length];return w?`${spoken(w).fa} (${w.id})`:E.name.fa||E.name.en};
+const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:spoken(c<W.length?W[c][8]:EX[c-W.length])[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'});
  const x=c>=W.length?EX[c-W.length]:0;c<0?invite?hangUp('next'):hangUp(E.id,fit(E.photo?.wide),0,E.photo?.wide):x?hangUp(E.id+x.id,img(x),!!x.cut):hangUp(E.id+src(W[c]),src(W[c]))};
 // the private viewing: the lamp goes down, the chosen work is hung, the lamp comes back up
 let hungNow,hangT=0;const lights=()=>['.viewing .glow','.viewing .lamp i'];
@@ -239,10 +248,10 @@ async function hangUp(key,s,cut,full){if(key===hungNow)return;hungNow=key;const 
 function lampUp(){gsap.fromTo(lights(),{opacity:.06},{opacity:1,duration:1.3,ease:'power2.out',delay:.12,overwrite:true});gsap.fromTo('#hung',{filter:'brightness(.08)'},{filter:'brightness(1)',duration:1.3,ease:'power2.out',delay:.12,overwrite:true,clearProps:'filter'});
  gsap.timeline({defaults:{ease:'sine.inOut'}}).set('#lamp',{rotation:0}).to('#lamp',{rotation:1.5,duration:.7}).to('#lamp',{rotation:-1,duration:1.1}).to('#lamp',{rotation:.5,duration:1.1}).to('#lamp',{rotation:0,duration:1.2})}
 $('pick').addEventListener('change',()=>{invite=false;chosen()});
-const holders=()=>{const e=en();$('v-name').placeholder=e?'your name':'نام شما';$('v-tel').placeholder=e?'phone':'شمارهٔ تماس';$('a-name').placeholder=$('v-name').placeholder;$('a-tel').placeholder=$('v-tel').placeholder};
+const holders=()=>{const e=en();$('v-name').placeholder=e?'your name':'نام شما';$('v-tel').placeholder=e?'phone':'شمارهٔ تماس';$('a-name').placeholder=$('v-name').placeholder;$('a-tel').placeholder=$('v-tel').placeholder;$('a-link').placeholder=e?'Instagram or website':'اینستاگرام یا وب‌سایت'};
 // an artist puts a photo of their own work in the frame; it is read here and goes nowhere
 let mine=null;const tell=(fa,e)=>$('adone').textContent=en()?e:fa;
-$('a-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader,m=new Image,bad=()=>{tell('این عکس باز نشد. لطفاً عکس دیگری را امتحان کنید.','That photo would not open. Please try another.');$('send').scrollIntoView({behavior:still?'auto':'smooth',block:'end'})};r.onerror=m.onerror=bad;r.onload=()=>m.src=r.result;m.onload=()=>{const a=m.naturalWidth/m.naturalHeight,b=$('mine');mine?.remove();$('lent')?.remove();mine=m;m.alt='';b.classList.add('has');b.style.setProperty('--ar',a);b.append(m);artLine.frame(hostO());$('adone').textContent='';if(!still)gsap.fromTo(m,{opacity:0,scale:1.08},{opacity:1,scale:1,duration:1.4,ease:'power2.out'})};r.readAsDataURL(f)};
+$('a-file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader,m=new Image,bad=()=>{tell('این عکس باز نشد. لطفاً عکس دیگری را امتحان کنید.','That photo would not open. Please try another.');$('send').scrollIntoView({behavior:still?'auto':'smooth',block:'end'})};r.onerror=m.onerror=bad;r.onload=()=>m.src=r.result;m.onload=()=>{const a=m.naturalWidth/m.naturalHeight,b=$('mine');mine?.remove();mine=m;m.alt='';b.classList.add('has');b.style.setProperty('--ar',a);b.append(m);artLine.frame(hostO());$('adone').textContent='';if(!still)gsap.fromTo(m,{opacity:0,scale:1.08},{opacity:1,scale:1,duration:1.4,ease:'power2.out'})};r.readAsDataURL(f)};
 // both forms go to the site's inbox (/api/submit), where the admin page lists them
 async function post(form,out,data,after){if(form._busy)return;form._busy=true;const b=form.querySelector('button.paint'),say=(fa,e)=>$(out).textContent=en()?e:fa;b.disabled=true;say('در حال ارسال…','Sending…');
  try{const d=await data(),r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,website:form.website.value,lang:en()?'en':'fa'})});
@@ -254,11 +263,14 @@ async function post(form,out,data,after){if(form._busy)return;form._busy=true;co
 const digits=s=>s.replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 // a phone photo is far larger than anyone needs to judge a work, so a smaller copy is sent
 const copy=(m,max=1800)=>{const k=Math.min(1,max/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(m,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)};
-$('aform').onsubmit=e=>{e.preventDefault();if(!mine){tell('لطفاً ابتدا عکس اثرتان را انتخاب کنید.','Please choose a photo of your work first.');goTo($('mywall').getBoundingClientRect().top+scrollY-(small.matches?20:110));return}
- post(e.target,'adone',()=>({role:'artist',name:$('a-name').value,phone:digits($('a-tel').value),message:'ارسال اثر از صفحهٔ هنرمندان',image:copy(mine)}),()=>e.target.reset())};
-$('form').onsubmit=e=>{e.preventDefault();const what=invite&&!document.querySelector('.pick :checked')?'درخواست دعوت: '+NEXT.name.fa:'درخواست بازدید: '+chosenFa();
+// a number we cannot call is caught here, beside the field, before anyone is thanked
+const callable=i=>{const ok=digits(i.value).replace(/\D/g,'').length>=8;i.setCustomValidity(ok?'':en()?'Please write the full phone number.':'لطفاً شمارهٔ تماس را کامل بنویسید.');if(!ok)i.reportValidity();return ok};
+for(const k of['a-tel','v-tel'])$(k).addEventListener('input',e=>e.target.setCustomValidity(''));
+$('aform').onsubmit=e=>{e.preventDefault();if(!callable($('a-tel')))return;if(!mine){const s=$('a-ask');s.dataset.fa='لطفاً ابتدا عکس اثرتان را انتخاب کنید';s.dataset.en='Please choose a photo of your work first';s.textContent=en()?s.dataset.en:s.dataset.fa;$('mine').classList.add('need');goTo($('mywall').getBoundingClientRect().top+scrollY-(small.matches?20:110));return}
+ post(e.target,'adone',()=>({role:'artist',name:$('a-name').value,phone:digits($('a-tel').value),link:$('a-link').value,message:'ارسال اثر از صفحهٔ هنرمندان',image:copy(mine)}),()=>e.target.reset())};
+$('form').onsubmit=e=>{e.preventDefault();if(!callable($('v-tel')))return;const what=invite&&!document.querySelector('.pick :checked')?'درخواست دعوت: '+NEXT.name.fa:'درخواست بازدید: '+chosenFa();
  post(e.target,'done',()=>({role:'viewing',name:$('v-name').value,phone:digits($('v-tel').value),message:what}),()=>{e.target.reset();invite=false;chosen()})};
-const say2=()=>all('[data-en]').forEach(n=>{n.dataset.fa??=n.innerHTML;n.innerHTML=en()?n.dataset.en:n.dataset.fa});
+const say2=()=>all('[data-en]').forEach(n=>{n.dataset.fa??=n.innerHTML;n.innerHTML=en()?n.dataset.en:n.dataset.fa})||all('[data-at]').forEach(n=>n.setAttribute(n.dataset.at,en()?n.dataset.atEn:n.dataset.atFa));
 
 /* ---------- hanging an evening ---------- */
 // the first of these that opens
@@ -278,8 +290,8 @@ function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1
  $('shelf').innerHTML=nights.map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="see"></span><span class="tx"><b>${two(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:''),en:kinds(1)+(n?`, ${n} artists`:'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span></a>`}).join('')
  +`<div class="past"><span class="tx"><b>${two(NEXT.name)}</b>${two({fa:'مهمانان شخصاً دعوت می‌شوند.',en:'Guests are invited personally.'})}<button class="dab" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button></span></div>`;
  E=was;scenes=all('.scene');pasts=all('.past');pasts.forEach((n,i)=>n.addEventListener('focusin',()=>{if(n.matches(':focus-within')&&Math.round(scrollY/(vh*STEP))!==i)goTo(i*vh*STEP,1)}))}
-function hang(id){E=EVENINGS.find(x=>x.id===id);rooms_();stage.build(E,{shape,img,two,label,KIND,esc});
- $('eve-p').innerHTML=pic(E.photo);$('eve-n').innerHTML=two(E.name);$('eve-d').innerHTML=two(E.date);$('facts-l').innerHTML=(E.facts||[]).map(([a,b])=>`<div>${two(a,'dt')}${two(b,'dd')}</div>`).join('');
+function hang(id){E=EVENINGS.find(x=>x.id===id);rooms_();stage.build(E,{shape,img,two,label,heading,spoken,told,KIND,esc});
+ $('eve-p').innerHTML=pic(E.photo);$('eve-n').innerHTML=two(E.name);$('eve-d').innerHTML=two(E.date);$('eve-a').innerHTML=E.artists?.length?two(roll(E.artists)):'';$('facts-l').innerHTML=(E.facts||[]).map(([a,b])=>`<div>${two(a,'dt')}${two(b,'dd')}</div>`).join('');
  const a=E.artists||[];$('names').hidden=!a.length;if(a.length){const n=$('names-t');n.dataset.fa=`هنرمندان ${E.name.fa}`;n.dataset.en=`Artists of ${E.name.en}`;$('names-l').innerHTML=a.map(x=>`<li>${two(x)}${x.work?`<div>${two(x.work)}</div>`:''}</li>`).join('')}
  picker();rooms=all('.room');walls=all('.walls>div');works=all('.work');bigs=all('.big');jambs=all('.jamb');plans=all('.plan button');if(ready)say2();chosen()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a&&!dragged)askFor(a.dataset.ask)});

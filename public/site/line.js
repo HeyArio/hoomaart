@@ -40,7 +40,7 @@ const bez=T=>{const n=(T.length-1)/3,p=[];for(let i=0;i<=n*14;i++){const f=Math.
 function hero(){X=[];Y=[];NX=[];NY=[];S=[];strokes=[];seed=7;let L;if(own){const kx=W/own.W,ky=V/own.V;X=own.X.map(x=>x*kx);Y=own.Y.map(y=>y*ky);L=own.L*kx}else run(mirror(bez(AUTO())));
  HE=X.length-1;normals(0,HE);HL=S[HE];if(!own)L=HL;const s=first(L);s.b=HE;fray(s,own?own.end:0);strokes.push(s)}
 function fray(s,end){for(const h of s.h){const n=end?mix(end*.96,HE,1-h.e*h.e):HE*(1-.12*h.e*h.e);h.i1=Math.round(n)}}
-function rest(){X.length=Y.length=NX.length=NY.length=S.length=HE+1;strokes.length=1;const lanes=[...page.querySelectorAll('.makes,.vows li')].map(e=>rect(e,1)),m=P?15:W*.04,L=r=>Math.max(m,Math.min(r.l-(P?16:50),r.l*.5)),Rr=r=>W-Math.max(m,Math.min(W-r.r-(P?16:50),(W-r.r)*.5));
+function rest(){X.length=Y.length=NX.length=NY.length=S.length=HE+1;strokes.length=1;const lanes=[...page.querySelectorAll('.makes,.vows li,.lane')].map(e=>rect(e,1)),m=P?15:W*.04,L=r=>Math.max(m,Math.min(r.l-(P?16:50),r.l*.5)),Rr=r=>W-Math.max(m,Math.min(W-r.r-(P?16:50),(W-r.r)*.5));
  const j=[Math.round(HE*.9),Math.round(HE*.97)].map(i=>[ltr?W-X[i]:X[i],Y[i]]),p=[...j],mark={},wob=P?5:W*.016;let px=0,py=0;
  lanes.forEach((r,n)=>{const left=n%2===0,x=left?L(r):Rr(r),s=left?-1:1;
   if(n){const g=r.t-py,cy=py+g*.5,d=left?-1:1,cx=(px+x)/2;mark['a'+n]=p.length-1;
@@ -84,9 +84,9 @@ function follow(p,k){const st=P?2.6:3.6,x=mix(p.p[0],p.q[0],k),y=mix(p.p[1],p.q[
 function build(fresh){clear();hero();rest();const n=fresh?0:tip;tip=0;strokes.forEach(s=>s.at=s.a);if(n>0){tip=Math.min(n,X.length-1);down(0,tip)}}
 const goal=y=>{if(O.still)return X.length-1;if(y<12||!reach.length)return HE;const lim=y+V*mix(.6,.78,cl(y/(V*.6)));let a=0,b=reach.length;while(a<b){const m=(a+b)>>1;reach[m]<=lim?a=m+1:b=m}return Math.max(HE,HE+a)};
 window.artLine={
- size(o){O=o;const w=page.clientWidth,h=page.offsetHeight;if(!w||pen?.on)return;W=w;P=o.small;ltr=document.documentElement.dir==='ltr';const q=[$('mine'),$('sign'),...page.querySelectorAll('.makes,.vows li')].map(e=>{const r=rect(e);return Math.round(r.t)+','+Math.round(r.l)+','+Math.round(r.r)}).join(),n=[w,h,o.vh,ltr,q].join();if(n===key)return;const was=key,at=tip>HE;key=n;V=o.vh;H=h;D=Math.min(devicePixelRatio||1,P?2:1.5,Math.sqrt(24e6/(w*h)));
+ size(o){O=o;const w=page.clientWidth,h=page.offsetHeight;if(!w||pen?.on)return;W=w;P=o.small;ltr=document.documentElement.dir==='ltr';const q=[$('mine'),$('sign'),...page.querySelectorAll('.makes,.vows li,.lane')].map(e=>{const r=rect(e);return Math.round(r.t)+','+Math.round(r.l)+','+Math.round(r.r)}).join(),n=[w,h,o.vh,ltr,q].join();if(n===key)return;const was=key,at=tip>HE;key=n;V=o.vh;H=h;D=Math.min(devicePixelRatio||1,P?2:1.5,Math.sqrt(24e6/(w*h)));
   build(true);if(was){tip=at?goal(scrollY):0;tip&&down(0,tip)}if(o.still){tip=X.length-1;down(0,tip)}
-  if(!works.asked){works.asked=1;const L=o.lead.works.filter(w=>o.shape(w)==='wall').slice(0,3);Promise.all(L.map(w=>o.face(w))).then(m=>{const ok=m.filter(Boolean),asked=1;works=ok;works.asked=asked;if(ok[0]&&!$('mine').classList.contains('has')){const c=ok[0].cloneNode();c.alt='';c.id='lent';$('mine').prepend(c);$('mine').style.setProperty('--ar',ok[0].naturalWidth/ok[0].naturalHeight)}key='';if(page.clientWidth)artLine.size(O)})}},
+  if(!works.asked){works.asked=1;const L=o.lead.works.filter(w=>o.shape(w)==='wall').slice(0,3);Promise.all(L.map(w=>o.face(w))).then(m=>{const ok=m.filter(Boolean),asked=1;works=ok;works.asked=asked;key='';if(page.clientWidth)artLine.size(O)})}},
  enter(o,y){O=o;t0=0;wait=.45;if(!key)return;build(true);if(o.still||y>V*.5){tip=o.still?X.length-1:HE;if(!o.still)while(tip<X.length-1&&reach[tip-HE]<y)tip++;down(0,tip)}},
  // a new photo has a new shape, so the frame is drawn again
  frame(o){const n=tip>F0;key='';artLine.size(o);if(n&&!O.still){clear();strokes.forEach(s=>s.at=s.a);tip=F0;down(0,tip)}},

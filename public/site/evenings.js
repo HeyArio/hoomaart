@@ -1,6 +1,9 @@
 // Everything that changes from month to month lives here. Add an evening and it gets its own page (#evening-<id>)
 // and its place in the archive, newest first. Nothing below is known by the page itself.
 // A work uses the same fields as the admin form: title, artist, medium, category, year, w, h (cm), ratio, story, img.
+// Credit: give every work its artist:t('…','…'). Add titled:true only when title is the artist's own title; for a work the
+// artist left untitled, write title:t('بدون عنوان','Untitled') with titled:true. Without them the page never guesses: the work
+// goes by its number and says that its artist and title are being confirmed. The titles below without titled are working names.
 // After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.
 // Optional extras: cut (the work without its background), words (to pass beside a sculpture).
 // Optional, so one work is not repeated everywhere: show says which works (by id) suit each part of the site:
@@ -21,7 +24,7 @@ window.EVENINGS=[
    {id:'red-rhythm',title:t('ریتم قرمز','Red rhythm'),category:'painting',ratio:.99},
    {id:'landscape',title:t('منظره','The landscape'),category:'other',ratio:1.443},
    {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.371,story:t('امضای روی اثر: ELLY','signed ELLY')},
-   {id:'gold-field',title:t('زمین طلایی','The gold field'),category:'painting',ratio:1.26},
+   {id:'gold-field',title:t('زمین طلایی','The gold field'),artist:t('حمید پازوکی','Hamid Pazouki'),category:'painting',ratio:1.26},
    {id:'white-on-white',title:t('سفید روی سفید','White on white'),category:'other',ratio:1.384},
    {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013},
    {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.45,img:'/site/i/bust.webp',thumb:'/site/i/p-bust.webp',cut:true,story:t('نام سلسله‌ها روی سینه حک شده.','The dynasties are engraved on the chest.'),

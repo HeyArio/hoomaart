@@ -4,12 +4,12 @@ const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),
 let stands=[],bands=[];
 // each work is shown the way its own shape asks for: standing, or read along its length
 const GR=[['#142a8c','#f1faf6','#1cc5b7','#fff','#01222b'],['#1cc5b7','#01222b','#142a8c','#006b4a','#fff'],['#00553c','#f1faf6','#1cc5b7','#fff','#01222b'],['#b5e6da','#142a8c','#142a8c','#006b4a','#fff']];
-function build(E,{shape,img,two,label,KIND,esc}){const ask=w=>`<button class="paint" data-ask="${w.id}">${two({fa:'از نزدیک ببینید',en:'See it in person'})}</button>`,sub=w=>{const l=label(w);return two({fa:l[0],en:l[1]},'p')};
+function build(E,{shape,img,two,label,heading,spoken,told,KIND,esc}){const ask=w=>`<button class="paint" data-ask="${w.id}">${two({fa:'از نزدیک ببینید',en:'See it in person'})}</button>`,sub=w=>{const l=label(w);return two({fa:l[0],en:l[1]},'p')};
  const st=E.works.filter(w=>shape(w)==='stand'),lo=E.works.filter(w=>shape(w)==='long');
  $('floor').innerHTML=st.map((w,i)=>{const g=GR[i%GR.length],ws=[{fa:KIND.sculpture[0],en:KIND.sculpture[1]},...(w.words||[w.artist].filter(a=>a&&(a.fa||a.en)))],L=Math.max(...ws.map(x=>(x.fa||x.en).length)),M=Math.max(...ws.map(x=>(x.en||x.fa).length));
   return`<section class="forms${i%2?' flip':''}" data-ink="${g[1]}" style="--g:${g[0]};--e:${g[0]};--f:${g[1]};--a:${g[2]};--b:${g[3]};--t:${g[4]};--len:${ws.length};--fit:${Math.min(1,10/L).toFixed(3)};--fit-en:${Math.min(1,10/M).toFixed(3)}"><div class="pin">${ws.map(x=>`<p class="fword"><span class="ln">${two(x)}</span></p>`).join('')}
-  <img class="stand${w.cut?'':' framed'}" src="${img(w)}" alt="${esc(w.alt||w.title.en)}" loading="lazy"><div class="ftxt">${two(w.title,'h2')}${sub(w)}</div>${w.story&&(w.story.fa||w.story.en)?`<div class="ftxt">${two(w.story,'h2')}${sub(w)}</div>`:''}${ask(w)}</div></section>`}).join('')
- +(lo.length?`<section class="thread" data-ink="#142a8c">${lo.map((w,i)=>`<div class="band"><img src="${img(w)}" width="1500" height="${Math.round(1500/w.ratio)}" alt="${esc(w.title.en)}" loading="lazy"></div>${i&&!w.story?'':two(w.story||w.title,'h2')}`).join('')}</section>`:'');
+  <img class="stand${w.cut?'':' framed'}" src="${img(w)}" ${w.alt?`alt="${esc(w.alt)}"`:told(spoken(w))} loading="lazy"><div class="ftxt">${two(heading(w),'h2')}${sub(w)}</div>${w.story&&(w.story.fa||w.story.en)?`<div class="ftxt">${two(w.story,'h2')}${sub(w)}</div>`:''}${ask(w)}</div></section>`}).join('')
+ +(lo.length?`<section class="thread" data-ink="#142a8c">${lo.map((w,i)=>`<div class="band"><img src="${img(w)}" width="1500" height="${Math.round(1500/w.ratio)}" ${told(spoken(w))} loading="lazy"></div><div class="who">${two(heading(w),'b')}${sub(w)}</div>${w.story?two(w.story,'h2'):''}`).join('')}</section>`:'');
  stands=[...$('floor').querySelectorAll('.forms')].map(sec=>({sec,bust:sec.querySelector('.stand'),word:[...sec.querySelectorAll('.fword')],txt:[...sec.querySelectorAll('.ftxt')]}));bands=[...$('floor').querySelectorAll('.band')];
 }
 function paint(E){works=E.works.map(w=>w._t).filter(m=>m&&m.naturalWidth);$('mix').hidden=!works.length;if(eye){eye.mix(works);eye._w=0}}

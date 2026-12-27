@@ -242,7 +242,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
     if (p === '/gate') return serveFile(res, path.join(PUB, 'gate.html'), 'no-cache');
     if (/^\/for\/(collectors|artists|investors)$/.test(p)) return serveFile(res, path.join(PUB, 'audience.html'), 'no-cache');
-    if (p === '/artists') { res.writeHead(302, { Location: '/for/artists' }); return res.end(); }
+    if (p === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
     if (p === '/overview' || p === '/present') { res.writeHead(302, { Location: '/for/investors' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
