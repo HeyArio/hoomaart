@@ -11,7 +11,7 @@ Hooma Art sells valuable artworks through private, invitation-only evenings in a
 3. Buyers, once there is a catalog.
 
 ## Design direction
-The site (`public/site/`) is a quiet exhibition room for collectors, not a painted world. Grey-white walls, near-black evening scenes, deep petrol as the only accent; the works are the only strong colour. Headlines in Markazi Text, text in Vazirmatn.
+The site (`public/site/`) is a quiet exhibition room for collectors, not a painted world. Grey-white walls, near-black evening scenes, deep petrol as the only accent; the works are the only strong colour. Set in Sahel throughout, at the owner’s request: do not change the font. Headlines are bold but modest in size.
 
 - No paint effects, torn edges, drawn lines, badges or decorative frames. A work is shown as photographed, with a soft shadow and a museum label beside it: artist, title, medium, year, size, collection.
 - One special moment only: night falls in the living room on the landing page within a few seconds of arriving (never tied to scrolling) and one work stays lit. The room is muted so the work keeps its own colours.
