@@ -4,6 +4,7 @@
 // Credit: give every work its artist:t('…','…'). Add titled:true only when title is the artist's own title; for a work the
 // artist left untitled, write title:t('بدون عنوان','Untitled') with titled:true. from says whose collection a work with no title given comes from. Without them the page never guesses: the work
 // goes by its number and says that its artist and title are being confirmed. The titles below without titled are working names.
+// facts: the ones called When and Where are also shown on the opening picture, so keep those two names.
 // Films, both optional: film:{id,ratio,length,name} is shown right after the opening picture, clips:[the same, …] further down.
 //   tools/film.py makes the files from the original and prints the line to put here.
 // After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.

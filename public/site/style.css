@@ -149,7 +149,7 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .cover .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(1,20,34,.5),rgba(1,24,34,0) 30%,rgba(1,24,34,.1) 50%,rgba(1,20,30,.9) 94%)}
 .ctxt{position:absolute;z-index:1;inset:auto var(--gut) clamp(26px,6svh,70px);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px 40px}
 .ctxt h1{font-size:clamp(44px,6vw,96px);line-height:1.25}:root[lang=en] .ctxt h1{font-size:clamp(38px,5.4vw,88px);line-height:1.05}
-.ctxt p{font-size:clamp(18px,1.4vw,23px);font-weight:500}.ctxt #eve-a{flex-basis:100%;font-size:clamp(16px,1.25vw,22px);font-weight:500;line-height:1.8;max-width:62em}.ctxt #eve-a:empty{display:none}
+.ctxt p{font-size:clamp(18px,1.4vw,23px);font-weight:500}#eve-d span{display:block}.ctxt #eve-a{flex-basis:100%;font-size:clamp(16px,1.25vw,22px);font-weight:500;line-height:1.8;max-width:62em}.ctxt #eve-a:empty{display:none}
 /* the film of an evening, and short clips further down; nothing loads or sounds until it is pressed */
 .film{position:relative;z-index:3;display:grid;justify-items:center;background:var(--ink);color:var(--paper);padding:clamp(64px,9svh,96px) var(--gut)}.film[hidden],.clips[hidden]{display:none}
 .cover:has(+.film:not([hidden])){height:100svh}.film:not([hidden])+.wall{margin-top:0}
@@ -163,6 +163,9 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .clips{position:relative;background:var(--ink);color:var(--paper);padding:clamp(70px,13svh,140px) var(--gut)}.clips h2{font-size:clamp(26px,2.4vw,40px);margin-bottom:clamp(26px,5svh,50px)}
 .strip-of{display:flex;flex-wrap:wrap;gap:34px clamp(16px,2vw,32px)}.strip-of figure{flex:none;width:calc(clamp(260px,48svh,460px)*var(--ar));max-width:100%}.strip-of figcaption{font-size:17px;line-height:1.6}.strip-of figcaption b{font-weight:600}
 @media(max-width:859px){.strip-of{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut);scroll-padding-inline:var(--gut)}.strip-of figure{scroll-snap-align:start;width:min(80vw,calc(48svh*var(--ar)))}}
+@media(max-width:859px){.ctxt{gap:4px}.ctxt h1,:root[lang=en] .ctxt h1{font-size:clamp(34px,10vw,44px)}.ctxt p{font-size:16px;line-height:1.55}.ctxt #eve-a{font-size:15px;line-height:1.6;text-wrap:wrap}
+ .cover .pin::after{background:linear-gradient(rgba(1,20,34,.5),rgba(1,24,34,0) 26%,rgba(1,24,34,.12) 48%,rgba(4,16,22,.86) 68%,rgba(4,16,22,.95))}}
+@media(max-width:359px){.ctxt #eve-a{display:none}}
 .facts{position:relative;background:var(--ink);color:var(--paper);padding:clamp(70px,13svh,140px) var(--gut) clamp(70px,13svh,140px)}
 .facts h2{font-size:clamp(26px,2.4vw,40px);margin-bottom:clamp(26px,5svh,50px)}
 .facts dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:34px 3.4vw}
@@ -276,6 +279,8 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .sent input::placeholder{color:var(--lapis);opacity:.75}
 .sent input:focus{outline:0;background-size:100% 3px}
 .sent em{font-style:normal;color:var(--gold)}
+/* an invitation on a phone: the button comes before the picture */
+@media(max-width:859px){.inviting #form{display:flex;flex-direction:column}.inviting .viewing{order:1}}
 /* the private viewing: a dark room, one lamp, the work you ask to see */
 #ask{background:#0f262d url(i/plaster.png);background-blend-mode:multiply;color:var(--paper);isolation:isolate;overflow:clip;--fz:clamp(24px,2.15vw,38px);padding-top:clamp(110px,17svh,190px);padding-bottom:clamp(90px,14svh,150px)}
 #ask form{max-width:min(45vw,900px)}#ask .sent{font-size:var(--fz);line-height:1.85;max-width:none}:root[lang=en] #ask .sent{line-height:1.65}
