@@ -44,7 +44,7 @@ function hangOn(works,bw,bh,tall,wall){let hs=works.map(w=>tall*(w.ratio<1.15?.8
  return works.map((w,i)=>{const h=hs[i],b={w,x,y:bh*.45-h/2,W:h*w.ratio,h,wall,bw,bh};x+=b.W+gap;return b})}
 function room(photo,works,lit){const c=canvas(U*S,V*S),q=c.getContext('2d'),w=c.width,h=c.height;q.imageSmoothingQuality='high';q.drawImage(photo,0,0,w,h);
  const tint=(l,a)=>{const m=q.createLinearGradient(0,0,w,h*.45);l.forEach((x,i)=>m.addColorStop(i/(l.length-1),x));q.save();q.globalCompositeOperation='multiply';q.globalAlpha=a;q.fillStyle=m;q.fillRect(0,0,w,h);q.restore()};
- if(lit<0)tint(['#a3bcb6','#6d9295','#466672'],.9);else{tint(['#41645f','#2a474d','#1a333c'],1);q.fillStyle='rgba(4,18,24,.34)';q.fillRect(0,0,w,h)}
+ if(lit<0)tint(['#74beb3','#449698','#2a666f'],.9);else{tint(['#2a6c65','#194a50','#0f323d'],1);q.fillStyle='rgba(4,18,24,.34)';q.fillRect(0,0,w,h)}
  for(const wall of[WALL,FAR]){const l=works.filter(b=>b.wall===wall);if(!l.length)continue;const b=canvas(l[0].bw,l[0].bh),d=b.getContext('2d');d.imageSmoothingQuality='high';
   for(const p of l){if(lit!==0){const G=d.createRadialGradient(p.x+p.W/2,p.y+p.h*.42,0,p.x+p.W/2,p.y+p.h*.42,Math.max(p.W,p.h)*1.15);G.addColorStop(0,`rgba(255,238,198,${lit>0?.62:.26})`);G.addColorStop(1,'rgba(255,238,198,0)');d.fillStyle=G;d.fillRect(0,0,b.width,b.height)}}
   for(const p of l){d.save();d.shadowColor='rgba(0,14,20,.65)';d.shadowBlur=20;d.shadowOffsetY=9;d.fillRect(p.x,p.y,p.W,p.h);d.restore();d.drawImage(p.w._m,p.x,p.y,p.W,p.h);if(lit===0){d.fillStyle='rgba(0,26,34,.66)';d.fillRect(p.x,p.y,p.W,p.h)}}
@@ -95,11 +95,11 @@ function draft(o){if(plan)return;const s=$('plan-h');let n=400;const wob=(x0,y0,
  for(const[x,y]of[[330,250],[560,300]]){box(x,y,52,52);ln(wob(x,y+52,x+52,y,0)+wob(x,y+26,x+26,y,0)+wob(x+26,y+52,x+52,y+26,0),'f')}
  box(800,150,58,330);ln(wob(815,160,815,470,0),'f');ln(wob(40,700,960,700,0),'f');ln(wob(40,690,40,710,0),'f');ln(wob(960,690,960,710,0),'f');ln(wob(1000,40,1000,660,0),'f');ln(wob(990,40,1010,40,0),'f');ln(wob(990,660,1010,660,0),'f');
  // the works on the walls, and the sculpture on its stand
- const P=[['#a4513f',130,66,90,9],['#1f2f63',270,66,130,9],['#5f8f88',450,66,80,9],['#b8995f',590,66,120,9],['#1f2f63',66,170,9,110],['#a4513f',66,350,9,80],['#17493c',66,490,9,90],['#5f8f88',250,625,120,9],['#b8995f',430,625,90,9]];P.forEach(([f,x,y,w,h])=>el('rect',{x,y,width:w,height:h,fill:f,class:'wk'},s));el('circle',{cx:455,cy:455,r:20,class:'ln',pathLength:1},s);el('circle',{cx:455,cy:455,r:8,fill:'#b8995f',class:'wk'},s);
+ const P=[['#c34d39',130,66,90,9],['#1a2f85',270,66,130,9],['#35978c',450,66,80,9],['#d0a857',590,66,120,9],['#1a2f85',66,170,9,110],['#c34d39',66,350,9,80],['#056049',66,490,9,90],['#35978c',250,625,120,9],['#d0a857',430,625,90,9]];P.forEach(([f,x,y,w,h])=>el('rect',{x,y,width:w,height:h,fill:f,class:'wk'},s));el('circle',{cx:455,cy:455,r:20,class:'ln',pathLength:1},s);el('circle',{cx:455,cy:455,r:8,fill:'#d0a857',class:'wk'},s);
  // fifty places: near the works, in twos and threes, never on top of one another
  const at=[],ok=(x,y)=>x>98&&x<770&&y>96&&y<606&&!(x>308&&x<404&&y>228&&y<324)&&!(x>538&&x<634&&y>278&&y<374)&&Math.hypot(x-455,y-455)>44&&!(x>600&&y>520)&&at.every(a=>Math.hypot(a[0]-x,a[1]-y)>25);
  const hub=P.map(([,x,y,w,h])=>[x+w/2+(w<h?60:0),y+h/2+(w<h?0:y<300?58:-58)]).concat([[455,455],[740,250],[740,400]]);let k=0;while(at.length<50&&k<4000){k++;const c=hub[k%hub.length],a=h1(k*1.7)*6.283,r=(18+h1(k*2.3)*66)*(1+k/2600),x=c[0]+Math.cos(a)*r,y=c[1]+Math.sin(a)*r;if(ok(x,y))at.push([x,y])}
- const col=['#1f2f63','#1f2f63','#5f8f88','#0a1a20','#17493c'];plan={s,dots:at.map(([x,y],i)=>({x,y,c:el('circle',{r:9,fill:col[i%5],class:'gu'},s),mx:mix(670,x,.35),my:mix(600,y,.12)}))}}
+ const col=['#1a2f85','#1a2f85','#35978c','#06202a','#056049'];plan={s,dots:at.map(([x,y],i)=>({x,y,c:el('circle',{r:9,fill:col[i%5],class:'gu'},s),mx:mix(670,x,.35),my:mix(600,y,.12)}))}}
 function guests(o){if(!plan)return;const r=plan.s.getBoundingClientRect();if(r.bottom<-50||r.top>o.vh+50)return;const q=o.still?1:cl((o.vh*.94-r.top)/(o.vh*.42+r.height*.55)),k=q.toFixed(3);if(plan.k===k)return;plan.k=k;plan.s.style.setProperty('--q',sm(q,0,.42).toFixed(3));
  plan.dots.forEach((d,i)=>{const t=sm(q,.3+i/50*.48,.52+i/50*.48),u=1-t,x=u*u*670+2*u*t*d.mx+t*t*d.x,y=u*u*742+2*u*t*d.my+t*t*d.y;d.c.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);d.c.style.opacity=cl(t*9)})}
 // the corner of every architect's drawing says whose work it is. Here: whose evening

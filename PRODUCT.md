@@ -11,11 +11,12 @@ Hooma Art sells valuable artworks through private, invitation-only evenings in a
 3. Buyers, once there is a catalog.
 
 ## Design direction
-The site (`public/site/`) is artistic but grown-up: made for working artists and collectors, not students. The painted scenes stay, in muted colours and at a calm pace. The owner asked for exactly this balance: not stripped to a plain white gallery, and not flashy. Set in Sahel throughout, at the owner’s request: do not change the font.
+The site (`public/site/`) is artistic but grown-up: made for working artists and collectors, not students. The painted scenes stay, in deep, rich colours and at a calm pace. The owner asked for exactly this balance: never flashy, and never bland. A muted version was tried and rejected as basic. Set in Sahel throughout, at the owner’s request: do not change the font.
 
 - The scenes to keep: the living room at night, the painted eye that opens onto the evening, the crown, the velvet curtain, the coloured walls, the bust, the brush line on the artists page, the blueprint that becomes a hall, the lamp on the visit page, the marbled footer.
-- Colours are deep and slightly grey: lapis `#1f2f63`, emerald `#17493c`, petrol `#12363e`, ink `#0a1a20`, dull gold `#b8995f`, cool paper `#eef2f0`. The works are the brightest thing on any screen. No bright turquoise.
-- Headlines are bold but modest in size. Buttons are plain rectangles and links have a thin line: no brush shapes, torn edges, tilted pictures or decorative frames.
+- Colours are deep and full: lapis `#1a2f85`, emerald `#056049`, petrol `#07343f`, ink `#06202a`, gold `#d0a857`, cool paper `#f2f8f4`. Gold is for the crown and the main button on dark grounds. No neon.
+- The signature material is Persian marbled paper (کاغذ ابری), made by `tools/marble.py` into `i/marble-*.webp`: the menu, the paper the crown is cut from, the sheet under the lamp, behind a sculpture, the names, the sponsor’s label. Small text never sits straight on a strong sheet: give it a solid label or a veil. Leave the works’ own walls plain, so the works stay first.
+- Headlines are large and heavy. Buttons are plain rectangles and links have a thin line: no brush shapes, torn edges, tilted pictures or decorative frames.
 - A work is shown as photographed, with a soft shadow and a small label beside it.
 - Pages: evenings (the archive), one page per evening, for artists, host or sponsor, and visit. `#invitation` is the visit page asking for an invitation, without the choice of a work. Each work has its own address, such as `#evening-first/shore`.
 - Keep the landing page short: about six screens, footer included.

@@ -46,7 +46,7 @@ layout(location=0) in vec2 q;uniform mat4 M;uniform vec4 D;uniform vec2 R;out ve
 precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){float r=length(v)*1.1,a=atan(v.y,v.x);if(r>1.+.018*sin(a*9.)+.012*sin(a*23.+1.))discard;o=vec4(K.rgb*K.a,K.a);}`;
 const BV=`#version 300 es
 layout(location=0) in vec2 q;out vec2 v;void main(){v=q;gl_Position=vec4(q,.9999,1);}`,BF=`#version 300 es
-precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){vec2 p=(v-K.xy)*vec2(K.z,1);float r=length(p);vec3 c=mix(vec3(.060,.205,.220),vec3(.035,.130,.155),smoothstep(0.,1.05,r));c=mix(c,vec3(.022,.080,.100),smoothstep(.8,2.1,r));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012;o=vec4(c,1);}`;
+precision highp float;in vec2 v;uniform vec4 K;out vec4 o;void main(){vec2 p=(v-K.xy)*vec2(K.z,1);float r=length(p);vec3 c=mix(vec3(.036,.238,.255),vec3(.020,.150,.180),smoothstep(0.,1.05,r));c=mix(c,vec3(.013,.095,.122),smoothstep(.8,2.1,r));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5)*.012;o=vec4(c,1);}`;
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o},
  sub=(a,b)=>a.map((v,i)=>v-b[i]),nor=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const look=(c,t)=>{const z=nor(sub(c,t)),x=nor(crs([0,1,0],z)),y=crs(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,c),-dot(y,c),-dot(z,c),1])},
@@ -97,7 +97,7 @@ window.HoomaEye=class{
  // mix the paint: each stroke keeps its own light and dark, and takes its hue from the evening's works
  mix(works){const Z=40,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),pal=[];c.width=c.height=Z;works.forEach(m=>{g.drawImage(m,0,0,Z,Z);try{pal.push(g.getImageData(0,0,Z,Z).data)}catch{}});
   let a=11;const R=()=>(a=(a*16807)%2147483647)/2147483647,own=p=>{const lt=lum(p.c);let best=p.c,top=-1e9;for(let t=0;t<20;t++){const d=pal[Math.floor(R()*pal.length)],i=Math.floor(R()*Z*Z)*4,v=[d[i]/255,d[i+1]/255,d[i+2]/255],s=Math.max(...v)-Math.min(...v),q=-Math.abs(lum(v)-lt)*1.6+s*(p.g===1?1.5:p.g?.4:-.3)-R()*.35;if(q>top){top=q;best=v}}const k=Math.min(2.4,Math.max(.4,lt/Math.max(.05,lum(best))));return best.map(v=>Math.min(1,v*k))},mx=(x,y,t)=>x.map((v,i)=>v+(y[i]-v)*t);
-  this.L.forEach((p,i)=>{let c1=p.c,c2=p.c.map(v=>Math.min(1,v*(.80+R()*.44)));if(pal.length&&p.m){c1=mx(p.c,own(p),p.m);c2=mx(c2,own(p),p.m)}const k=p.g===1?.62:.52;c1=calm(c1,k);c2=calm(c2,k);this.data.set([p.u,p.v,p.d,p.a,p.l,p.w,p.s,p.g,...c1,p.b,p.o,p.z,p.f,...c2],i*18)});
+  this.L.forEach((p,i)=>{let c1=p.c,c2=p.c.map(v=>Math.min(1,v*(.80+R()*.44)));if(pal.length&&p.m){c1=mx(p.c,own(p),p.m);c2=mx(c2,own(p),p.m)}const k=p.g===1?.86:.80;c1=calm(c1,k);c2=calm(c2,k);this.data.set([p.u,p.v,p.d,p.a,p.l,p.w,p.s,p.g,...c1,p.b,p.o,p.z,p.f,...c2],i*18)});
   const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.ib);gl.bufferData(gl.ARRAY_BUFFER,this.data,gl.STATIC_DRAW)}
  size(){const c=this.cv,d=Math.min(devicePixelRatio||1,1.75)*this.q,w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}this.a=w/h}
  fit(){const h=Math.tan(FOV/2),tall=this.a<.8;return{h,k:Math.min(h*this.a*(tall?1.0:.70),h*1.25),off:tall?-.18:OFF,z:tall?6.6:8.2}}
