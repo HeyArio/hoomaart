@@ -246,8 +246,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/overview' || p === '/present') { res.writeHead(302, { Location: '/for/investors' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
-    if (/^\/event\/video\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
-    return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
+    if (/^\/(event\/video|site\/v)\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
+    return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|v|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code ? e.message : 'server' });
     if (!e.code) console.error(e);

@@ -81,10 +81,10 @@ let vw,vh,tw,span,dir=1,openH,wallY,eveY,pos=0,rx=[],wx=[],bx=[];
 function size(){vw=root.clientWidth;vh=$('probe').offsetHeight;dir=en()?-1:1;openH=wallY=eveY=1e9;const c=$('line'),d=Math.min(devicePixelRatio||1,1.5),flat=root.classList.contains('calm');
  if(pg==='home'){openH=$('light').offsetHeight;eveY=$('door').offsetTop+(flat?0:vh*1.15);room?.size();sheet(0)}
  if(pg==='evening'){tw=$('track').offsetWidth;walls.forEach((d,i)=>d.style.width=rooms[i].offsetWidth+'px');
-  $('works').style.height=Math.round((tw-vw)*.72+vh*2)+'px';
+  const lap=$('film').hidden?vh:0;$('works').style.height=Math.round((tw-vw)*.72+vh+lap)+'px';// without a film the wall first lies under the cover for one screen
   const off=e=>{let x=0;while(e&&e!==$('track')){x+=e.offsetLeft;e=e.offsetParent}return x};
   rx=rooms.map(r=>[off(r),r.offsetWidth]);wx=works.map(w=>off(w)+w.offsetWidth/2);bx=bigs.map(b=>off(b)+b.offsetWidth/2);
-  const pw=Math.min(vw-40,640);plans.forEach((b,i)=>b.style.setProperty('--n',rx[i][1]/tw*pw));wallY=$('works').offsetTop;span=$('works').offsetHeight-vh*2;
+  const pw=Math.min(vw-40,640);plans.forEach((b,i)=>b.style.setProperty('--n',rx[i][1]/tw*pw));wallY=$('works').offsetTop-vh+lap;span=$('works').offsetHeight-vh-lap;
   c.width=vw*d;c.height=vh*.87*d;c.getContext('2d').setTransform(d,0,0,d,0,0);brushPath()}
  if(pg==='evenings'){sew();$('hall').style.height=Math.round(vh*(1+(pasts.length-1)*STEP))+'px';const b=$('headl');Q.y=(b.offsetTop+b.offsetHeight)/vh+.012;$('play').style.setProperty('--y',Q.y);velvet?.size();seen=-1;Q.k=''}
  if(pg==='hosts')hostRoom.size(hostO());if(pg==='artists')artLine.size(hostO());
@@ -131,7 +131,7 @@ function draw(speed=0){const y=pos;
   sheet(Math.pow(q,1.5));$('sheet').style.visibility=q>=1?'hidden':'visible';$('word').style.transform=`translate(${(dir*Math.pow(q,1.3)*vw*1.1).toFixed(1)}px,${small.matches?'20%':'-50%'})`;// on wide screens the picture first stands behind the crown, then slides home
   const sc=1.12-.12*sm(ep,0,1)+(small.matches?0:.62*(1-sm(q,.05,.85))),lim=(sc-1)/2,sh=small.matches?0:cl((dir>0?.27:.73)-.5-((LEAD.photo.focus??.5)-.5)*sc,-lim,lim)*(1-sm(q,.05,.85));$('pic').style.transform=`translateX(${(sh*vw).toFixed(1)}px) scale(${sc.toFixed(4)})`;const eo=ep>.6;if(eo!=eveOn){eveOn=eo;play(eveT,eo)}}}
  if(pg==='evening'){X=cl((y-wallY)/(vh*.95));const cv=$('cover').firstElementChild;cv.style.opacity=1-X;cv.style.visibility=X<1?'visible':'hidden';$('eve-p').style.transform=still?'':`scale(${(1+X*.05).toFixed(4)})`;
-  if(y>wallY-vh&&y<wallY+$('works').offsetHeight){const walk=walkAt(y),L=left(walk);$('track').style.transform=$('walls').style.transform=`translate3d(${dir*walk}px,0,0)`;
+  if(y>wallY-vh&&y<wallY+vh+span+vh){const walk=walkAt(y),L=left(walk);$('track').style.transform=$('walls').style.transform=`translate3d(${dir*walk}px,0,0)`;
    works.forEach((w,i)=>{const d=(L+wx[i]-vw/2)/vw;if(Math.abs(d)>1.4)return;w.style.setProperty('--lit',(1-sm(Math.abs(d),small.matches?.5:.4,.95)).toFixed(3));w.style.transform=still?'':`rotateY(${cl(d*-9+speed*dir*.05,-10,10).toFixed(2)}deg) translateZ(${(-Math.abs(d)*45).toFixed(1)}px)`});
    bigs.forEach((b,i)=>{const d=(L+bx[i]-vw/2)/vw;b.style.transform=still?'':`translateX(${(d*vw*.07).toFixed(1)}px)`;if(X>.35&&Math.abs(d)<.78)b.classList.add('in');else if(Math.abs(d)>1.2)b.classList.remove('in')});
    jambs.forEach((j,i)=>{const e=dir>0?vw/2-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-vw/2;j.style.transform=`scaleX(${cl(e/vw*2)})`});
@@ -140,7 +140,7 @@ function draw(speed=0){const y=pos;
  // the menu takes the colour it needs from whatever is behind it
  const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};topBar(y);$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#0a1a20',mixd=0,floor;
  if(at('foot'))k='#eef2f0';else if(pg==='visit'||pg==='evenings')k='#eef2f0';else if(pg==='hosts')k=$('hosts-t').getBoundingClientRect().top<=38+cl(vw*.08,60,130)*.72?'#0a1a20':'#eef2f0';else if(pg==='home'){if(at('eye')||at('door')||at('next')||V.a>.6||V.i<.5)k='#eef2f0'}
- else if(pg==='evening'){if(at('facts'))k='#eef2f0';else if(at('names'))k='#0a1a20';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45)mixd=1;else k='#eef2f0'}
+ else if(pg==='evening'){if(at('facts'))k='#eef2f0';else if(at('names'))k='#0a1a20';else if(at('clips'))k='#eef2f0';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45&&!(at('film')&&$('works').getBoundingClientRect().top>38))mixd=1;else k='#eef2f0'}
  if(strip){k='#eef2f0';mixd=0}
  const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#eef2f0'||c==='#fff'?'var(--gold)':c)})}
 let topY=0,gone=false,strip=false;
@@ -303,12 +303,20 @@ function landing(){$('door-p').innerHTML=pic(LEAD.photo);$('word').innerHTML=spl
 // the archive, newest first: a photograph of the evening, its name and date, and its works hung small beneath
 function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1);
  $('scenes').innerHTML=nights.map(v=>{const p=v.curtain||v.photo;return`<picture class="scene" style="--fx:${(p.focus??.5)*100}%">${pic({wide:p.wide,tall:p.tall,alt:''},' loading="lazy"')}</picture>`}).join('');
- $('shelf').innerHTML=nights.map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="see"></span><span class="tx"><b>${two(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:''),en:kinds(1)+(n?`, ${n} artists`:'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span></a>`}).join('')
+ $('shelf').innerHTML=nights.map(v=>{E=v;const n=(v.artists||[]).length,k=kinds(0),num=n.toString().replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);return`<a class="past" href="#evening-${v.id}"><span class="see"></span><span class="tx"><b>${two(v.name)}</b>${two(v.date)}${two({fa:k+(n?`، ${num} هنرمند`:'')+(v.film?'، همراه با فیلم':''),en:kinds(1)+(n?`, ${n} artists`:'')+(v.film?', with film':'')})}<span class="dab">${two({fa:'دیدن این شب',en:'See this evening'})}</span></span></a>`}).join('')
  +`<div class="past"><span class="tx"><b>${two(NEXT.name)}</b>${two({fa:'مهمانان شخصاً دعوت می‌شوند.',en:'Guests are invited personally.'})}<button class="dab" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button></span></div>`;
  E=was;scenes=all('.scene');pasts=all('.past');pasts.forEach((n,i)=>n.addEventListener('focusin',()=>{if(n.matches(':focus-within')&&Math.round(scrollY/(vh*STEP))!==i)goTo(i*vh*STEP,1)}))}
+// an evening may have one film (film) and a few short clips (clips); tools/film.py makes the files and prints the line for evenings.js
+function reel(f,h){const n=f.name||{fa:`فیلم ${E.name.fa}`,en:`${E.name.en} on film`};return`<figure style="--ar:${f.ratio||1.778}"><div class="reel" data-film="${f.id}"><button type="button"><img src="/site/v/${f.id}.jpg" alt="" loading="lazy"><i></i>${two({fa:`پخش: ${n.fa}`,en:`Play: ${n.en}`}).replace('<span','<span class="sr"')}</button></div><figcaption>${two(n,h)}${f.length?two({fa:f.length.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]),en:f.length}):''}</figcaption></figure>`}
+function films(){const c=E.clips||[];$('film').hidden=!E.film;$('film').innerHTML=E.film?reel(E.film,'h2'):'';$('clips').hidden=!c.length;const n=$('clips-t');n.dataset.fa=`چند لحظه از ${E.name.fa}`;n.dataset.en=`Moments from ${E.name.en}`;$('clips-l').innerHTML=c.map(f=>reel(f,'b')).join('')}
+const offstage=new IntersectionObserver(l=>l.forEach(e=>e.isIntersecting||e.target.pause()));
+document.addEventListener('click',e=>{const b=e.target.closest('.reel button');if(!b)return;const r=b.parentNode,v=document.createElement('video'),id=r.dataset.film,o=[`/site/v/${id}.mp4`,`/site/v/${id}-m.mp4`];if(small.matches||navigator.connection?.saveData)o.reverse();
+ const go=()=>{v.src=o.shift();v.play().catch(()=>{})};v.controls=v.playsInline=true;// phones allow sound only when play is asked for by the tap itself
+ v.poster=b.firstChild.src;v.setAttribute('aria-label',b.querySelector('.sr').textContent);v.onplay=()=>all('.reel video').forEach(x=>x===v||x.pause());
+ v.onerror=()=>{if(o.length){go();return}offstage.unobserve(v);r.innerHTML=two({fa:'این فیلم باز نشد. لطفاً کمی بعد دوباره امتحان کنید.',en:'This film would not open. Please try again a little later.'},'p');say2()};r.replaceChildren(v);go();offstage.observe(v);v.focus()});
 function hang(id){E=EVENINGS.find(x=>x.id===id);rooms_();stage.build(E,{shape,img,two,label,heading,spoken,told,KIND,esc});
  $('eve-p').innerHTML=pic(E.photo);$('eve-n').innerHTML=two(E.name);$('eve-d').innerHTML=two(E.date);$('eve-a').innerHTML=E.artists?.length?two(roll(E.artists)):'';$('facts-l').innerHTML=(E.facts||[]).map(([a,b])=>`<div>${two(a,'dt')}${two(b,'dd')}</div>`).join('');
- const a=E.artists||[];$('names').hidden=!a.length;if(a.length){const n=$('names-t');n.dataset.fa=`هنرمندان ${E.name.fa}`;n.dataset.en=`Artists of ${E.name.en}`;$('names-l').innerHTML=a.map(x=>`<li>${two(x)}${x.work?`<div>${two(x.work)}</div>`:''}</li>`).join('')}
+ films();const a=E.artists||[];$('names').hidden=!a.length;if(a.length){const n=$('names-t');n.dataset.fa=`هنرمندان ${E.name.fa}`;n.dataset.en=`Artists of ${E.name.en}`;$('names-l').innerHTML=a.map(x=>`<li>${two(x)}${x.work?`<div>${two(x.work)}</div>`:''}</li>`).join('')}
  picker();rooms=all('.room');walls=all('.walls>div');works=all('.work');bigs=all('.big');jambs=all('.jamb');plans=all('.plan button');if(ready)say2();chosen()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a&&!dragged)askFor(a.dataset.ask)});
 $('lang').onclick=()=>{const f=pg==='evening'?(pos-wallY-vh)/span:-1,inW=f>0&&f<1,e=!en();root.lang=e?'en':'fa';root.dir=e?'ltr':'rtl';try{localStorage.setItem('hooma-lang',root.lang)}catch{}say2();tongue();named();all('.err').forEach(n=>n.textContent='');$('done').textContent=$('adone').textContent='';split();holders();chosen();size();if(inW)goTo(wallY+vh+f*span,1);if(pg==='evening')head=walkAt(scrollY)};
