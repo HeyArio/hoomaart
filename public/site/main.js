@@ -32,7 +32,7 @@ function plaster(cols){const used=PAL.map(()=>0),out=[];for(const c of cols){let
 function rooms_(){const wall=E.works.filter(w=>shape(w)==='wall'),tall=Math.max(0,...wall.map(w=>+w.h||0)),S=[];W=[];
  // hang by real height when it is known, otherwise by a rhythm of large and small
  const plan=[];for(let i=0,k=0;i<wall.length;k++){const n=k&&k%2&&i+1<wall.length?2:1;plan.push(wall.slice(i,i+n));i+=n}
- const paints=plaster(plan.length?plan.map(g=>hue(g[0])):[[250,250,250],[10,20,90]]);R=paints.map(i=>PAL[i]);
+ const paints=plaster(plan.length?plan.map(g=>hue(g[0])):[[250,250,250],[10,20,90]]);R=paints.map(i=>E.wall?[E.wall,'#f2f8f4','#4a5cb8','rgba(190,205,240,.22)','#f2f8f4','#c3e4da','#06202a']:PAL[i]);$('works').parentNode.style.setProperty('--wall',E.wall||'#0b3c49');
  plan.forEach((g,r)=>g.forEach((w,j)=>W.push([w.id,heading(w).fa,heading(w).en,w.ratio,w.h&&tall?Math.max(24,64*w.h/tall):j?36:w.ratio<1.15?58:62,r,label(w),img(w),w,spoken(w)])));
  let n=0;plan.forEach((g,r)=>{const a=g.map(()=>work(n++)).join('');S.push(a)});
  if(!plan.length)S.push(big({fa:'دیوارها خالی‌اند',en:'The walls are empty'})+bare(1.5,56),bare(.8,60)+bare(1.4,32)+big({fa:'شب بعدی در راه است',en:'The next evening is coming'},`<button class="paint wait" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button>`));
@@ -295,7 +295,7 @@ function landing(){$('door-p').innerHTML=pic(LEAD.photo,' loading="lazy"');const
  // up to three works whose artist is known, each by another artist, the one from the living room first
  const w0=suits(LEAD,'home'),had={},l=[w0,...LEAD.works].filter(w=>w&&known(w)&&shape(w)!=='long'&&!had[by(w).fa]&&(had[by(w).fa]=1)).slice(0,3);if(!l.length&&w0)l.push(w0);root.style.setProperty('--wall',LEAD.wall||'#0b3c49');
  $('shown').innerHTML=l.map(w=>{const o=heading(w),f=lines(o.fa),g=lines(o.en),t=label(w),to=`#evening-${LEAD.id}/${w.id}`,n=Array.from({length:Math.max(f.length,g.length)},(_,i)=>`<span class="ln">${two({fa:f[i]||' ',en:g[i]||' '})}</span>`).join(' ');
-  return`<section class="piece" style="--ar:${w.ratio};--n:${Math.max(...f.map(s=>s.length))};--n-en:${Math.max(...g.map(s=>s.length))}"><div class="pin"><a class="hangs" href="${to}"><img src="${img(w)}" ${told(w.alt||spoken(w))}></a><div class="whose"><h2>${n}</h2>${two({fa:t[0],en:t[1]},'p')}<a class="paint" href="${to}">${two({fa:'این اثر را ببینید',en:'Look at this work'})}</a></div></div></section>`}).join('');
+  return`<section class="solo" style="--ar:${w.ratio};--n:${Math.max(...f.map(s=>s.length))};--n-en:${Math.max(...g.map(s=>s.length))}"><div class="pin"><a class="hangs${w.cut?' cut':''}${w.ratio<.8?' slim':''}" href="${to}"><img src="${img(w)}" ${told(w.alt||spoken(w))}></a><div class="whose"><h2>${n}</h2>${two({fa:t[0],en:t[1]},'p')}<a class="paint" href="${to}">${two({fa:'این اثر را ببینید',en:'Look at this work'})}</a></div></div></section>`}).join('');
  const o=window.WHO||{},full=['name','role','words'].every(k=>o[k]?.fa&&o[k].en);$('who').hidden=!full;if(full)$('who').innerHTML=(o.photo?`<img src="${esc(o.photo)}" alt="" loading="lazy">`:'')+`<div>${two({fa:'چه کسی شما را دعوت می‌کند',en:'Who is inviting you'},'h2')}${two(o.words,'blockquote')}<p>${two(o.name,'b')}${two(o.role)}</p></div>`}
 // the archive, newest first: a photograph of the evening, its name and date, and its works hung small beneath
 function archive(){const was=E;nights=[...EVENINGS].sort((a,b)=>a.iso<b.iso?1:-1);
