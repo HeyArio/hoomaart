@@ -5,14 +5,16 @@
 // artist left untitled, write title:t('بدون عنوان','Untitled') with titled:true. from says whose collection a work with no title given comes from. Without them the page never guesses: the work
 // goes by its number and says that its artist and title are being confirmed. The titles below without titled are working names.
 // wall: the one colour all of this evening's walls are painted in, here and on the landing page. Deep and dark: the words on it are light.
-// The landing page shows up to three works by itself, only ones that have their artist.
+// The main picture on the landing page (the living room, the pupil, the first on the long wall) changes every day by itself: each artist
+// has a day in turn. Only works that have their artist take part, so adding artist:t('…','…') to a work is all it needs.
+// Up to two more works by other artists follow it down the page, again only ones that have their artist.
 // facts: the ones called When and Where are also shown on the opening picture, so keep those two names.
 // Films, both optional: film:{id,ratio,length,name} is shown right after the opening picture, clips:[the same, …] further down.
 //   tools/film.py makes the files from the original and prints the line to put here.
 // After adding pictures to i/, run tools/pictures.py once: it makes the light copies phones load.
 // Optional extras: cut (a sculpture without its background), words (what is written on it, listed under its story).
 // Optional, so one work is not repeated everywhere: show says which works (by id) suit each part of the site:
-//   home (the living room), visit (hung under the lamp first), hosts (up to four, for the hall).
+//   home (the living room until a work has its artist, and the first in turn after that), visit (hung under the lamp first), hosts (up to four, for the hall).
 //   curtain is the picture behind the curtain in the archive. Without them: the first works on the wall, and photo.
 {
 const t=(fa,en)=>({fa,en});
