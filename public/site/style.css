@@ -174,15 +174,15 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .onward{display:flex;flex-wrap:wrap;gap:20px 46px;align-items:center;margin-top:clamp(50px,9svh,100px)}.onward .paint{--a:var(--gold);--b:var(--tur);--t:var(--ink)}
 
 /* the invitation that closes the landing page */
-.forart{position:relative;z-index:5;padding:clamp(76px,15svh,160px) var(--gut);background:var(--em);color:var(--paper)}.forart>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px 6vw;align-items:end}.forart h2{grid-row:1/3;align-self:center;font-weight:900;font-size:clamp(44px,7.4vw,136px);line-height:1.2;text-wrap:balance}.forart p{max-width:32em;font-size:clamp(18px,1.5vw,24px)}.forart .paint{justify-self:start;align-self:start;--a:var(--gold);--b:var(--tur);--t:var(--ink)}
-@media(max-width:859px){.forart>div{grid-template-columns:minmax(0,1fr)}.forart h2{grid-row:auto;font-size:clamp(40px,12.4vw,80px)}}
-.who-by{position:relative;z-index:5;display:flex;justify-content:center;align-items:center;gap:clamp(40px,8vw,140px);padding:clamp(80px,14svh,150px) var(--gut);background:var(--paper);color:var(--ink)}.who-by[hidden]{display:none}
+.forart{--x:76%;position:relative;display:grid;align-items:center;min-height:86svh;padding:clamp(76px,15svh,160px) var(--gut)}[dir=ltr] .forart{--x:24%}.forart>div{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px 6vw;align-items:end}.forart h2{position:relative;isolation:isolate;justify-self:start;grid-row:1/3;align-self:center;font-weight:900;font-size:clamp(44px,7.4vw,136px);line-height:1.2;text-wrap:balance}.forart p{max-width:32em;font-size:clamp(18px,1.5vw,24px)}.forart .paint{justify-self:start;align-self:start;--a:var(--gold);--b:var(--tur);--t:var(--ink)}
+@media(max-width:859px){.forart,[dir=ltr] .forart{--x:50%;--w:110vw;min-height:78svh}.forart>div{grid-template-columns:minmax(0,1fr)}.forart h2{grid-row:auto;font-size:clamp(40px,12.4vw,80px)}}
+.who-by{--x:50%;position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(40px,8vw,140px);padding:clamp(80px,14svh,150px) var(--gut)}.who-by[hidden]{display:none}
 .who-by img{flex:none;width:clamp(200px,24vw,380px);aspect-ratio:4/5;object-fit:cover}.who-by>div{max-width:min(100%,760px)}.who-by h2{font-size:clamp(20px,1.6vw,26px);font-weight:600}
 .who-by blockquote{margin:18px 0 26px;font-size:clamp(23px,2.3vw,38px);font-weight:600;line-height:1.75;text-wrap:pretty}:root[lang=en] .who-by blockquote{line-height:1.45}.who-by b{display:block;font-size:clamp(19px,1.4vw,23px)}.who-by p{font-size:17px;line-height:1.7}
 @media(max-width:859px){.who-by{flex-direction:column;align-items:flex-start;gap:30px;padding-block:72px}.who-by img{width:min(56vw,240px)}}
-.next{position:relative;min-height:80svh;display:flex;align-items:flex-end;background:var(--ink);color:var(--paper);overflow:clip}
-.next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;filter:saturate(1.05)}
-.next::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(1,34,43,.35),rgba(1,34,43,.45) 40%,rgba(1,34,43,.95) 88%)}
+.next{position:relative;min-height:104svh;display:flex;align-items:flex-end}
+.next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;opacity:calc(.25 + .75*var(--l,1));-webkit-mask:linear-gradient(transparent,#000 46%,#000 72%,transparent);mask:linear-gradient(transparent,#000 46%,#000 72%,transparent)}
+.next::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 24%,color-mix(in srgb,var(--end) 78%,transparent) 66%,color-mix(in srgb,var(--end) 92%,transparent) 84%,var(--end))}
 .next div{position:relative;z-index:1;padding:0 var(--gut) clamp(60px,14svh,150px)}
 .next h2{font-size:clamp(36px,5.4vw,96px)}.next p{max-width:34em;margin:12px 0 26px;font-size:clamp(18px,1.4vw,22px)}.next .paint{--a:var(--gold);--b:var(--tur);--t:var(--ink)}
 .page[hidden]{display:none}#main:focus{outline:0}#probe{position:absolute;width:0;height:100svh;visibility:hidden}
@@ -200,14 +200,26 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .gaze{inset:auto var(--gut) clamp(22px,4.4svh,48px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px 40px;text-shadow:0 1px 24px rgba(4,14,18,.6)}
 .gaze h2{font-size:clamp(32px,4.3vw,76px);line-height:1.35}.gaze h2 .ln{display:inline-block;margin-inline-end:.28em}.gaze .paint{--a:var(--gold);--b:var(--tur);--t:var(--ink);pointer-events:auto;text-shadow:none;flex:none}
 .eye .pin::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(1,26,36,.55),transparent 17%,transparent 62%,rgba(1,26,36,.86));opacity:var(--veil,1)}.eye .pin>:is(p,div){z-index:1}
-.calm .open{height:100svh}.calm .eye{height:100svh;margin-top:0}.calm .shown{margin-top:0}.calm .solo:first-child{height:100svh}
+.calm .open{height:100svh}.calm .eye{height:100svh;margin-top:0}.calm .long{margin-top:0}.calm .solo:first-child{height:100svh}
 .flat-eye .eye canvas{display:none}.flat-eye .eye .pin{background:linear-gradient(rgba(10,26,32,.3),rgba(10,26,32,.3)),url(i/eye.webp) center 40%/cover no-repeat}
 /* one work at a time on this evening's wall, whole and uncovered */
-.shown{position:relative;margin-top:-176svh}
-.solo{position:relative;height:130svh;background:var(--wall);color:var(--paper)}.solo:first-child{height:218svh}
-.solo .pin{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(32px,5vw,96px);padding:clamp(70px,10svh,110px) var(--gut) clamp(40px,8svh,90px);background:var(--wall)}
-.solo .pin::before{content:"";position:absolute;inset:0;background:url(i/plaster.png);opacity:.3}
-.solo .pin::after{content:"";position:absolute;inset:0;background:radial-gradient(60vw 95svh at var(--x,31%) 34%,rgba(255,240,205,.3),rgba(255,240,205,.1) 45%,transparent 72%),linear-gradient(transparent 60%,rgba(2,12,20,.42));opacity:var(--l,1)}[dir=ltr] .solo{--x:69%}
+.long{--end:color-mix(in srgb,var(--wall) 42%,#040818);position:relative;margin-top:-176svh;overflow-x:clip;color:var(--paper);background:linear-gradient(var(--wall),var(--wall) 34%,color-mix(in srgb,var(--wall) 66%,#040818) 66%,var(--end))}
+/* the wall is lit from above, brightest around --x. The wash fades out before a section ends, so no edge shows */
+.lit::before,.lit::after,.solo .pin::before,.solo .pin::after{content:"";position:absolute;inset:0;pointer-events:none}
+.lit::before,.solo .pin::before{background:url(i/plaster.png);opacity:.3}
+.lit::after,.solo .pin::after{background:radial-gradient(var(--w,56vw) 78svh at var(--x,31%) 42%,rgba(86,116,255,.42),rgba(86,116,255,.13) 56%,transparent);opacity:var(--l,1);-webkit-mask:linear-gradient(transparent,#000 22%,#000 74%,transparent);mask:linear-gradient(transparent,#000 22%,#000 74%,transparent)}
+/* a brass picture light above each thing on the wall, and what it throws on the plaster */
+.hangs::before,.night picture::before,.forart h2::before{content:"";position:absolute;z-index:1;bottom:100%;left:50%;width:clamp(110px,34%,300px);height:30px;transform:translateX(-50%);background:linear-gradient(#f3dca4,#c79a45 45%,#7d5a20) 0 0/100% 9px no-repeat,linear-gradient(90deg,#8a6526,#e2bd72 45%,#7d5a20) 50% 100%/5px 24px no-repeat;filter:drop-shadow(0 7px calc(14px*var(--l,1)) rgba(255,222,150,var(--l,1)))}
+.hangs::after,.night picture::after,.forart h2::after{content:"";position:absolute;z-index:-1;top:-14svh;left:-34%;right:-34%;height:66svh;pointer-events:none;background:radial-gradient(50% 56% at 50% 17%,rgba(255,226,168,.74),rgba(236,196,140,.3) 34%,rgba(150,140,220,.12) 66%,transparent);-webkit-mask:linear-gradient(transparent,rgba(0,0,0,.35) 9%,#000 18%);mask:linear-gradient(transparent,rgba(0,0,0,.35) 9%,#000 18%);opacity:var(--l,1)}
+/* words need a quieter glow behind them than a picture does */
+.forart h2::after{background:radial-gradient(50% 50% at 50% 15%,rgba(255,226,168,.5),rgba(236,196,140,.16) 34%,rgba(150,140,220,.1) 66%,transparent)}
+/* a sculpture stands on the floor: the wall behind it is lit, with no picture lamp or halo over it */
+.hangs.cut::before,.hangs.cut::after{display:none}
+.lit>*{position:relative;z-index:1}
+.shown{position:relative}
+.solo{position:relative;height:130svh}.solo:first-child{height:218svh}
+.solo .pin{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(32px,5vw,96px);padding:clamp(70px,10svh,110px) var(--gut) clamp(40px,8svh,90px)}
+[dir=ltr] .solo{--x:69%}
 .solo .pin>*{position:relative;z-index:1}
 .hangs{order:2;display:block;width:min(calc(74svh*var(--ar)),62vw);transform:translateX(var(--s,0px)) scale(calc(1.06 - .06*var(--l,1)))}.hangs img{display:block;width:100%;height:auto;filter:brightness(calc(.45 + .55*var(--l,1)));box-shadow:0 34px 60px -14px rgba(0,8,14,.72),0 8px 18px rgba(0,8,14,.4)}
 .hangs.cut img{box-shadow:none}.hangs.slim{margin-inline-end:max(0px,calc((50vw - 74svh*var(--ar))/2))}
@@ -215,8 +227,8 @@ button{background:none;border:0;padding:0;cursor:pointer}a{text-decoration:none}
 .whose .ln>span{transform:translateY(115%);transition:transform 1.1s var(--out)}.whose .ln+.ln>span{transition-delay:.1s}.on .whose .ln>span{transform:none}
 .whose p{margin:12px 0 24px;font-size:clamp(18px,1.4vw,22px);font-weight:500}.whose :is(p,.paint){opacity:0;transition:opacity .8s .35s}.on .whose :is(p,.paint){opacity:1}.whose .paint,.night .paint{--a:var(--gold);--b:var(--tur);--t:var(--ink)}
 /* the evening: its photograph, and everyone who showed in it */
-.night{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.38fr);min-height:100svh;background:var(--ink);color:var(--paper)}
-.night picture{order:2;position:relative;display:block;min-height:100%}.night img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--op,58% 40%)}
+.night{--x:69%;position:relative;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);align-items:center;min-height:112svh}[dir=ltr] .night{--x:31%}
+.night picture{display:block;height:76svh;margin-inline-start:var(--gut)}.night img{display:block;filter:brightness(calc(.35 + .65*var(--l,1)));box-shadow:0 34px 60px -14px rgba(0,4,20,.8),0 8px 18px rgba(0,4,20,.45);width:100%;height:100%;object-fit:cover;object-position:var(--op,58% 40%)}
 .who12{padding:clamp(60px,8svh,100px) var(--gut) clamp(36px,5svh,70px);align-self:center}
 .who12 h2{font-weight:900;font-size:clamp(46px,min(6.2vw,10.5svh),112px);line-height:1.15}.who12>p{font-size:clamp(18px,1.4vw,22px);font-weight:500;margin-top:6px}
 .who12 ul{margin:clamp(16px,2.6svh,40px) 0 clamp(20px,3svh,44px)}.who12 li{font-weight:800;font-size:clamp(22px,min(2.2vw,3.3svh),44px);line-height:1.45}
@@ -366,9 +378,9 @@ fieldset{border:0;margin:clamp(30px,6svh,60px) 0;padding:0}legend{padding:0;font
  .cap{white-space:normal}
  .near-by .label{width:auto;inset:auto 0 0;height:56svh;padding:10px var(--gut) 22px}
  .label h2{font-size:clamp(26px,7.4vw,42px)}.label p{margin-top:6px}.label .go{gap:8px}
- .solo .pin{grid-template-columns:minmax(0,1fr);align-content:space-between;gap:14px;padding:74px var(--gut) clamp(26px,5svh,56px)}.solo,[dir=ltr] .solo{--x:50%}.solo .pin::after{background:radial-gradient(110vw 60svh at 50% 28%,rgba(255,240,205,.3),rgba(255,240,205,.1) 45%,transparent 74%),linear-gradient(transparent 60%,rgba(2,12,20,.42))}
- .hangs,.hangs.slim{order:0;justify-self:center;margin:0;width:min(100%,calc(46svh*var(--ar)))}.whose{align-self:auto}.whose h2{font-size:min(16vw,9.2svh,calc(100cqi/(var(--n)*.52)))}:root[lang=en] .whose h2{font-size:min(15vw,9svh,calc(100cqi/(var(--n-en)*.62)))}.whose p{margin:4px 0 14px}
- .night{grid-template-columns:minmax(0,1fr)}.night picture{order:0;min-height:0;aspect-ratio:1.05}.night img{object-position:50% 40%}.who12{padding-top:34px}
+ .solo .pin{grid-template-columns:minmax(0,1fr);align-content:space-between;gap:14px;padding:84px var(--gut) clamp(26px,5svh,56px)}.solo,[dir=ltr] .solo{--x:50%;--w:110vw}
+ .hangs,.hangs.slim{order:0;justify-self:center;margin:0;width:min(100%,calc(45svh*var(--ar)))}.whose{align-self:auto}.whose h2{font-size:min(16vw,9.2svh,calc(100cqi/(var(--n)*.52)))}:root[lang=en] .whose h2{font-size:min(15vw,9svh,calc(100cqi/(var(--n-en)*.62)))}.whose p{margin:4px 0 14px}
+ .night,[dir=ltr] .night{--x:50%;--w:110vw;grid-template-columns:minmax(0,1fr);padding-top:9svh}.night picture{height:auto;aspect-ratio:1.05;margin-inline:var(--gut)}.night{row-gap:0}.night img{object-position:50% 40%}.who12{padding-top:34px}
  .foot .in{flex-direction:column;align-items:flex-start}.foot .side{align-items:flex-start}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -408,6 +420,9 @@ html:not(.here){overflow:hidden}html:not(.here) .wipe{visibility:visible;opacity
 
 .hp{position:absolute!important;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}.paint:disabled{opacity:.6;cursor:default}
 @media(max-width:859px) and (max-height:480px) and (orientation:landscape){
- .solo .pin{grid-template-columns:minmax(0,1fr) auto;align-content:center;padding:60px var(--gut) 20px}.hangs{order:2;width:calc(70svh*var(--ar))}.whose{align-self:end}.whose h2,:root[lang=en] .whose h2{font-size:44px}
- .night{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.night picture{order:2;aspect-ratio:auto}.solo,[dir=ltr] .solo{--x:50%}
+ .solo .pin{grid-template-columns:minmax(0,1fr) auto;align-content:center;padding:60px var(--gut) 20px}.solo,[dir=rtl] .solo{--x:28%}[dir=ltr] .solo{--x:72%}.hangs{order:2;width:calc(66svh*var(--ar))}.whose{align-self:end}.whose h2,:root[lang=en] .whose h2{font-size:44px}
+ .night{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.night picture{aspect-ratio:auto;height:80svh;margin-inline-end:0}
 }
+/* the wall runs down into the moving paint */
+[data-pg=home] .foot::before{content:"";position:absolute;inset:0 0 auto;z-index:1;height:min(40svh,62%);background:linear-gradient(color-mix(in srgb,var(--wall) 42%,#040818),transparent);pointer-events:none}
+.foot :is(.in,small){z-index:2}

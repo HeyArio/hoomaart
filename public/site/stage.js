@@ -22,7 +22,8 @@ new IntersectionObserver(e=>seen=e[0].isIntersecting,{rootMargin:'120% 0px'}).ob
 const through=p=>cl((p-.36)/.6);
 // the works on the landing page: the light comes up on each one as you reach it, and then its artist's name
 function hangs(o){const flat=o.still||calm(),q=through((scrollY-top($('eye')))/o.vh-1);[...$('shown').children].forEach((n,i)=>{const r=n.getBoundingClientRect();if(r.top>o.vh||r.bottom<0)return;const l=flat?1:i?cl(1-r.top/(o.vh*.8)):q;if(n._l!==l){n._l=l;n.style.setProperty('--l',sm(l,.25,1).toFixed(3))}if(!i){const h=n._h??=n.querySelector('.hangs'),s=flat||o.small?0:Math.round((o.vw/2-h.offsetLeft-h.offsetWidth/2)*(1-sm(l,.55,1)));if(h._s!==s){h._s=s;h.style.setProperty('--s',s+'px')}}// seen through the pupil it hangs in the middle, then it moves to its place
- n.classList.toggle('on',l>.9)})}
+ n.classList.toggle('on',l>.9)});
+ for(const k of['door','who','forart','next']){const n=$(k),r=n.getBoundingClientRect();if(!r.height||r.top>o.vh||r.bottom<0)continue;const l=flat?1:sm(cl((o.vh*.92-r.top)/(Math.min(o.vh,r.height)*.7)),0,1);if(n._l!==l){n._l=l;n.style.setProperty('--l',l.toFixed(3))}}}
 function gaze(o){if(!seen||!o.vw||!o.vh)return;const sec=$('eye'),y=scrollY-top(sec),pin=sec.firstElementChild;
  if(calm()){show($('gaze'),true,true);if(eye&&eye._w!==o.vw+o.vh){eye._w=o.vw+o.vh;eye.draw({e:1,paint:1,into:0,gx:0,gy:0,blink:.15,hole:0})}return}
  // the first screen of this section lies under the living room while the room dissolves

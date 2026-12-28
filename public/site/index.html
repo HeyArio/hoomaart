@@ -39,16 +39,19 @@
  <p class="mix" id="mix" data-en="Painted in the colours of this evening’s works">با رنگ‌های آثار همین شب کشیده شده</p>
  <div class="gaze" id="gaze"><h2><span class="ln"><span data-en="Art has to be seen">هنر را باید</span></span><span class="ln"><span data-en="from the right place.">از جای درستش دید.</span></span></h2><a class="paint" href="#invitation"><span data-en="Request an invitation">درخواست دعوت</span></a></div></div></section>
 
+<!-- one long wall, from the first work down to the next evening. Each thing on it has its own lamp (--l, set in stage.js) -->
+<div class="long">
 <!-- the works themselves, one at a time: the pupil opens on to the first of them -->
 <div class="shown" id="shown"></div>
 
-<section class="night" id="door"><picture id="door-p"></picture><div class="who12"><h2 id="door-n"></h2><p id="door-d"></p><ul id="door-l"></ul><a class="paint" id="door-a"><span data-en="Walk through the evening">قدم زدن در این شب</span></a></div></section>
+<section class="night lit" id="door"><picture id="door-p"></picture><div class="who12"><h2 id="door-n"></h2><p id="door-d"></p><ul id="door-l"></ul><a class="paint" id="door-a"><span data-en="Walk through the evening">قدم زدن در این شب</span></a></div></section>
 
-<section class="forart" id="forart"><div><h2 data-en="Your work, under your name">اثر شما، با نام شما</h2><p data-en="Taking part costs an artist nothing. You approve the price, and we earn only when the work sells.">حضور برای هنرمند هزینه‌ای ندارد. قیمت را شما تأیید می‌کنید و ما فقط وقتی سهم می‌بریم که اثر فروخته شود.</p><a class="paint" href="#artists"><span data-en="For artists">برای هنرمندان</span></a></div></section>
+<section class="forart lit" id="forart"><div><h2 data-en="Your work, under your name">اثر شما، با نام شما</h2><p data-en="Taking part costs an artist nothing. You approve the price, and we earn only when the work sells.">حضور برای هنرمند هزینه‌ای ندارد. قیمت را شما تأیید می‌کنید و ما فقط وقتی سهم می‌بریم که اثر فروخته شود.</p><a class="paint" href="#artists"><span data-en="For artists">برای هنرمندان</span></a></div></section>
 
-<section class="who-by" id="who" hidden></section>
+<section class="who-by lit" id="who" hidden></section>
 <section class="next" id="next"><picture><source media="(max-width:859px)" srcset="/site/i/m/hall-empty.webp"><img src="/site/i/l/hall-empty.webp" data-full="/site/i/hall-empty.jpg" data-tall="/site/i/hall-empty.jpg" alt="" loading="lazy"></picture><div><h2 data-en="The next evening is coming.">شب بعدی در راه است.</h2>
  <p data-en="Guests are invited personally. There are no tickets, and the guest list stays with us.">مهمانان شخصاً دعوت می‌شوند. بلیتی در کار نیست و نام مهمانان نزد ما می‌ماند.</p><button class="paint" data-ask="next"><span data-en="Request an invitation">درخواست دعوت</span></button></div></section>
+</div>
 </div>
 
 <!-- the archive -->

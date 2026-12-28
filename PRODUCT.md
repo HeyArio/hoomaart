@@ -18,6 +18,7 @@ The site (`public/site/`) is artistic but grown-up: made for working artists and
 - Colours are deep and full: lapis `#1a2f85`, emerald `#056049`, petrol `#07343f`, ink `#06202a`, gold `#d0a857`, cool paper `#f2f8f4`. Gold is for the crown and the main button on dark grounds. No neon.
 - The signature material is Persian marbled paper (کاغذ ابری), made by `tools/marble.py` into `i/marble-*.webp`: only the menu and the invitation card under the lamp. Small text never sits straight on it: give it a veil.
 - Every evening has one deep wall colour (`wall` in `evenings.js`), used on all its walls and on the landing page.
+- After the eye, the landing page is one long wall in that colour, from the first work to the footer. It darkens slowly on the way down; no part has a block of its own colour or a hard edge. Each picture has a brass picture light that comes on as it arrives. The lamp hangs above the work and never over it; a sculpture gets light but no lamp.
 - Headlines are large and heavy. Buttons are plain rectangles and links have a thin line: no brush shapes, torn edges, tilted pictures or decorative frames.
 - A work is shown as photographed, with a soft shadow and a small label beside it.
 - Pages: evenings (the archive), one page per evening, for artists, host or sponsor, and visit. `#invitation` is the visit page asking for an invitation, without the choice of a work. Each work has its own address, such as `#evening-first/shore`.
