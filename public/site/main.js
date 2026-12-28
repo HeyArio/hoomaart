@@ -32,7 +32,7 @@ function plaster(cols){const used=PAL.map(()=>0),out=[];for(const c of cols){let
 function rooms_(){const wall=E.works.filter(w=>shape(w)==='wall'),tall=Math.max(0,...wall.map(w=>+w.h||0)),S=[];W=[];
  // hang by real height when it is known, otherwise by a rhythm of large and small
  const plan=[];for(let i=0,k=0;i<wall.length;k++){const n=k&&k%2&&i+1<wall.length?2:1;plan.push(wall.slice(i,i+n));i+=n}
- const paints=plaster(plan.length?plan.map(g=>hue(g[0])):[[250,250,250],[10,20,90]]);R=paints.map(i=>E.wall?[E.wall,'#f2f8f4','#4a5cb8','rgba(190,205,240,.22)','#f2f8f4','#c3e4da','#06202a']:PAL[i]);$('works').parentNode.style.setProperty('--wall',E.wall||'#0b3c49');
+ const paints=plaster(plan.length?plan.map(g=>hue(g[0])):[[250,250,250],[10,20,90]]);R=paints.map(i=>E.wall?[E.wall,'#f2f8f4','#4a5cb8','rgba(190,205,240,.22)','#f2f8f4','#c3e4da','#06202a']:PAL[i]);$('works').parentNode.style.setProperty('--wall',E.wall||'#0b3c49');root.style.setProperty('--ewall',E.wall||'#0b3c49');
  plan.forEach((g,r)=>g.forEach((w,j)=>W.push([w.id,heading(w).fa,heading(w).en,w.ratio,w.h&&tall?Math.max(24,64*w.h/tall):j?36:w.ratio<1.15?58:62,r,label(w),img(w),w,spoken(w)])));
  let n=0;plan.forEach((g,r)=>{const a=g.map(()=>work(n++)).join('');S.push(a)});
  if(!plan.length)S.push(big({fa:'دیوارها خالی‌اند',en:'The walls are empty'})+bare(1.5,56),bare(.8,60)+bare(1.4,32)+big({fa:'شب بعدی در راه است',en:'The next evening is coming'},`<button class="paint wait" data-ask="next">${two({fa:'درخواست دعوت',en:'Request an invitation'})}</button>`));
@@ -127,7 +127,9 @@ function draw(speed=0){const y=pos;
   V.x=flat?0:cl((y-from)/(vh*.95));V.zz=V.z+V.d+V.x*.12;
   $('pin').style.visibility=V.x<1?'visible':'hidden';$('pin').style.opacity=1-sm(V.x,0,1);if(!room){$('f1').style.opacity=V.a;$('f2').style.opacity=V.b}
   $('pin').style.setProperty('--in',sm(V.i,.3,.9).toFixed(3));$('hint').style.visibility=y>vh*.06?'hidden':'visible';const near=V.x<.18,so=near&&V.h>0,ao=near&&V.i>.6;if(so!=sayOn){sayOn=so;play(say,so)}if(ao!=aimOn){aimOn=ao;play(aim,ao)}}
- if(pg==='evening'){X=cl((y-wallY)/(vh*.95));const cv=$('cover').firstElementChild;cv.style.opacity=1-X;cv.style.visibility=X<1?'visible':'hidden';$('eve-p').style.transform=still?'':`scale(${(1+X*.05).toFixed(4)})`;
+ if(pg==='evening'){X=cl((y-wallY)/(vh*.95));const cv=$('cover').firstElementChild,lap=$('film').hidden;cv.style.opacity=lap?1-sm(X,.12,.62):1-X;cv.style.visibility=X<1?'visible':'hidden';
+  // the words leave first, then the photograph, and only then do the works come up out of the bare wall: never two pictures or two texts at once
+  cv.lastElementChild.style.opacity=lap?1-sm(X,0,.3):1;for(const i of['track','line','plan'])$(i).style.opacity=lap?sm(X,.55,.95):1;$('eve-p').style.transform=still?'':`scale(${(1+X*.05).toFixed(4)})`;
   if(y>wallY-vh&&y<wallY+vh+span+vh){const walk=walkAt(y),L=left(walk);$('track').style.transform=$('walls').style.transform=`translate3d(${dir*walk}px,0,0)`;
    works.forEach((w,i)=>{const d=(L+wx[i]-vw/2)/vw;if(Math.abs(d)>1.4)return;w.style.setProperty('--lit',(1-sm(Math.abs(d),small.matches?.5:.4,.95)).toFixed(3));w.style.transform=still?'':`rotateY(${cl(d*-9+speed*dir*.05,-10,10).toFixed(2)}deg) translateZ(${(-Math.abs(d)*45).toFixed(1)}px)`});
    bigs.forEach((b,i)=>{const d=(L+bx[i]-vw/2)/vw;b.style.transform=still?'':`translateX(${(d*vw*.07).toFixed(1)}px)`;if(X>.35&&Math.abs(d)<.78)b.classList.add('in');else if(Math.abs(d)>1.2)b.classList.remove('in')});
@@ -137,7 +139,7 @@ function draw(speed=0){const y=pos;
  // the menu takes the colour it needs from whatever is behind it
  const at=i=>{const q=typeof i==='string'?$(i):i,b=q.getBoundingClientRect();return b.height>0&&b.top<=38};topBar(y);$('top').classList.toggle('away',!menuOn&&$('foot').getBoundingClientRect().top<vh*.45);let k='#06202a',mixd=0,floor;
  if(at('foot'))k='#f2f8f4';else if(pg==='visit'||pg==='evenings')k='#f2f8f4';else if(pg==='hosts')k=$('hosts-t').getBoundingClientRect().top<=38+cl(vw*.08,60,130)*.72?'#06202a':'#f2f8f4';else if(pg==='home'){if(at('eye')||at('shown')||at('door')||at('forart')||at('who')||at('next')||V.a>.6||V.i<.5)k='#f2f8f4'}
- else if(pg==='evening'){if(at('facts'))k='#f2f8f4';else if(at('names'))k='#06202a';else if(at('clips'))k='#f2f8f4';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45&&!(at('film')&&$('works').getBoundingClientRect().top>38))mixd=1;else k='#f2f8f4'}
+ else if(pg==='evening'){if(at('facts'))k='#f2f8f4';else if(at('names'))k='#f2f8f4';else if(at('clips'))k='#f2f8f4';else if(floor=[...$('floor').children].filter(at).at(-1))k=floor.dataset.ink;else if(X>.45&&!(at('film')&&$('works').getBoundingClientRect().top>38))mixd=1;else k='#f2f8f4'}
  if(strip){k='#f2f8f4';mixd=0}
  const L=mixd?left(walkAt(y)):0;tops.forEach(n=>{let c=k;if(menuOn)c='#fff';else if(mixd){const r=n.getBoundingClientRect(),m=r.left+r.width/2,i=rx.findIndex(([l,w])=>m>=L+l&&m<L+l+w);if(i>=0){const e=dir>0?m-(L+rx[i][0]):L+rx[i][0]+rx[i][1]-m,j=jambs[i]?jambs[i].getBoundingClientRect().width:0;c=R[e<j?i+1:i][1]}}n.style.setProperty('--k',c);n.style.setProperty('--g',c==='#f2f8f4'||c==='#fff'?'var(--gold)':c)})}
 let topY=0,gone=false,strip=false;
@@ -197,7 +199,7 @@ const named=()=>{const r=where(),t=r.w?spoken(r.w):r.e?r.e.name:{fa:NAMES[r.k][0
 let inside=false;
 function visitWork(w,quick){if(!w){if(now>=0)shut();return}const i=W.findIndex(x=>x[0]===w.id);if(i<0){if(now>=0)close();const n=document.querySelector(`#floor [data-id="${w.id}"]`);if(n)goTo(n.getBoundingClientRect().top+scrollY,1);return}
  if(now===i)return;if(now>=0){turnTo(i,(i-now+W.length)%W.length>W.length/2?-1:1);return}
- const r=fr(i).getBoundingClientRect();if(quick||r.left<0||r.right>vw||r.top<0||r.bottom>vh){goS(wx[i]-works[i].offsetWidth/2,works[i].offsetWidth,1);pos=lastY=scrollY;draw()}open(i)}
+ const r=fr(i).getBoundingClientRect();if(quick||r.left<0||r.right>vw||r.top<0||r.bottom>vh){lenis?.resize();goS(wx[i]-works[i].offsetWidth/2,works[i].offsetWidth,1);pos=lastY=scrollY;draw()}open(i)}
 function turn(){invite=!!where().inv;purpose();named();root.dataset.pg=pg;all('.page').forEach(n=>n.hidden=n.dataset.p!==pg);const n=pg==='evening'?'evenings':invite?'invitation':pg;root.classList.toggle('inviting',invite);all('.top nav a,.sheet a').forEach(a=>a.hash==='#'+n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 async function route(){const r=where();if(turning)return;if(r.k===here){fwd=false;named();if(r.e)visitWork(r.w);return}inside=false;turning=true;if(menuOn)menu(false);if(now>=0)close();if(intro)introT.progress(1);wait=null;been[here]=scrollY;const y=fwd?0:been[r.k]||0,w=$('wipe'),t=still?0:.5;fwd=false;lenis?.stop();
  try{await Promise.all([gsap.to(w,{autoAlpha:1,duration:t,ease:'sine.inOut'}),r.e&&r.e!==E?pictures(r.e):0]);if(r.e&&r.e!==E)hang(r.e.id);pg=r.p;here=r.k;turn();head=0;X=0;size();lenis?.resize();lenis?.start();goTo(y,1);scrollTo(0,y);pos=lastY=topY=y;gone=false;last=0;draw();tall=document.body.offsetHeight;greet();if(r.w)visitWork(r.w,1);if(pg==='home')evening();$('main').focus({preventScroll:true});if(then){then();then=null}}
@@ -245,7 +247,7 @@ addEventListener('resize',()=>{if(now>=0){fill(now);put(N.classList.contains('ho
 const shown=()=>Math.max(0,W.findIndex(w=>w[0]===E.show?.visit));// the work under the lamp until another is chosen
 const picker=()=>{const at=shown();EX=E.works.filter(w=>shape(w)!=='wall');const L=[...W.map(w=>[tiny(w[8]),w[9]]),...EX.map(w=>[w.thumb||tiny(w),spoken(w),shape(w)==='long'?'':'obj'])];$('pick').innerHTML=L.map((x,i)=>`<label><input type="radio" name="w" id="w${i}" value="${i}" ${told(x[1],'aria-label')}${i===at?' checked':''}><img class="${x[2]||''}" src="${x[0]}" alt="" loading="lazy"></label>`).join('')};
 const chosenFa=()=>{const q=document.querySelector('.pick :checked'),c=q?+q.value:-1,w=c<0?null:c<W.length?W[c][8]:EX[c-W.length];return w?`${spoken(w).fa} (${w.id})`:E.name.fa||E.name.en};
-const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q&&!invite?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:spoken(c<W.length?W[c][8]:EX[c-W.length])[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 -5% 0 -5%)',duration:.7,ease:'power3.inOut'});
+const chosen=()=>{const q=document.querySelector('.pick :checked'),c=q&&!invite?+q.value:-1,k=en()?'en':'fa';$('chosen').textContent=c<0?(invite?NEXT:E).name[k]:spoken(c<W.length?W[c][8]:EX[c-W.length])[k];if(!still&&pg==='visit')gsap.fromTo('#chosen',{opacity:0},{opacity:1,duration:.7,ease:'sine.out'})/* a wipe would hide the second line when the words wrap */;
  const x=c>=W.length?EX[c-W.length]:0;c<0?invite?hangUp('next'):hangUp(E.id,fit(E.photo?.wide),0,E.photo?.wide):x?hangUp(E.id+x.id,img(x),!!x.cut):hangUp(E.id+src(W[c]),src(W[c]))};
 // the private viewing: the lamp goes down, the chosen work is hung, the lamp comes back up
 let hungNow,hangT=0;const lights=()=>['.viewing .glow','.viewing .lamp i'];

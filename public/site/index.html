@@ -65,16 +65,17 @@
 
 <div id="floor"></div>
 
-<section class="clips" id="clips" hidden><h2 id="clips-t"></h2><div class="strip-of" id="clips-l"></div></section>
+<!-- the rest of the page is the same wall, darkening on its way down -->
+<div class="after lit"><section class="clips" id="clips" hidden><h2 id="clips-t"></h2><div class="strip-of" id="clips-l"></div></section>
 
 <section class="names" id="names"><h2 id="names-t"></h2><ul id="names-l"></ul></section>
 
-<section class="facts" id="facts"><h2 data-en="About this evening">دربارهٔ این شب</h2><dl id="facts-l"></dl><div class="onward"><a class="paint" href="#visit"><span data-en="See a work in person">دیدن یک اثر از نزدیک</span></a><a class="dab" href="#evenings" data-en="All evenings">همهٔ شب‌ها</a></div></section></div>
+<section class="facts" id="facts"><h2 data-en="About this evening">دربارهٔ این شب</h2><dl id="facts-l"></dl><div class="onward"><a class="paint" href="#visit"><span data-en="See a work in person">دیدن یک اثر از نزدیک</span></a><a class="dab" href="#evenings" data-en="All evenings">همهٔ شب‌ها</a></div></section></div></div>
 
 <div class="page" data-p="artists" hidden>
 <!-- one brush line: the artist's first stroke, the frame round their work, and the place where they sign -->
 <section class="linep" id="linep"><div class="strokes" id="strokes" aria-hidden="true"></div>
-<div class="begin" id="begin"><h1 id="state" data-en="Your work, under your name">اثر شما، با نام شما</h1><p class="own" data-en="Taking part costs you nothing. We earn only when the work sells.">حضور برای شما هزینه‌ای ندارد. ما فقط وقتی سهم می‌بریم که اثر فروخته شود.</p><button class="paint" id="to-send"><span data-en="Show us your work">اثرتان را به ما نشان دهید</span></button></div>
+<div class="begin" id="begin"><h1 id="state" data-en="Your work, under your name">اثر شما، با نام شما</h1><p class="own" data-en="Taking part costs you nothing. We earn only when the work sells.">حضور برای شما هزینه‌ای ندارد. ما فقط وقتی سهم می‌بریم که اثر فروخته شود.</p><div class="go"><button class="paint" id="to-send"><span data-en="Show us your work">اثرتان را به ما نشان دهید</span></button><a class="dab" href="https://wa.me/989123800864" data-en="Or talk to us first">یا اول با ما گفت‌وگو کنید</a></div></div>
 <div class="path">
 <p class="makes" data-en="Painting, sculpture, photography, prints, calligraphy, or an idea that fits in no frame. There is room for all of it here.">نقاشی، مجسمه، عکس، چاپ دستی، خوشنویسی، یا ایده‌ای که در هیچ قابی جا نمی‌شود. جای همه‌شان این‌جاست.</p>
 <ul class="vows"><li><h3 data-en="The price is yours to approve">قیمت با تأیید شماست</h3><p data-en="Our share is a percentage agreed with you for each work and written into the consignment contract.">سهم ما درصدی است که برای هر اثر با شما توافق و در قرارداد امانت نوشته می‌شود.</p></li>
@@ -87,7 +88,8 @@
 <li data-en="The price you approve and our share are written into the consignment contract.">قیمتی که تأیید کرده‌اید و سهم ما در قرارداد امانت نوشته می‌شود.</li>
 <li data-en="We collect, insure and hang the work.">اثر را تحویل می‌گیریم، بیمه می‌کنیم و نصب می‌کنیم.</li>
 <li data-en="About fifty invited guests see it. A sale is agreed in person, in conversation.">حدود پنجاه مهمان دعوت‌شده آن را می‌بینند. فروش حضوری و در گفت‌وگو انجام می‌شود.</li></ol>
-<p data-en="Do you work with a gallery? Hooma Art works alongside it, not in its place.">با گالری کار می‌کنید؟ هوما آرت در کنار گالری شماست، نه به جای آن.</p></div>
+<p data-en="Do you work with a gallery? Hooma Art works alongside it, not in its place.">با گالری کار می‌کنید؟ هوما آرت در کنار گالری شماست، نه به جای آن.</p>
+<p class="talk" data-en="Would you rather talk first? There is no need to send a photo.">ترجیح می‌دهید اول گفت‌وگو کنیم؟ لازم نیست عکسی بفرستید.</p><a class="dab" href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">در واتس‌اپ گفت‌وگو کنیم</a></div>
 <div class="arrive" id="mywall"><label class="mine" id="mine"><input type="file" id="a-file" accept="image/*" aria-label="عکس اثر"><span class="ask"><span id="a-ask" data-en="Choose a photo of your work">عکس اثرتان را انتخاب کنید</span></span></label>
 <div class="tx" id="send"><h2 data-en="Show us your work">اثرتان را به ما نشان دهید</h2>
 <form id="aform" novalidate><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="sent"><span class="sign" id="sign"><span data-en="I am">من</span><input id="a-name" maxlength="120" autocomplete="name" required aria-label="نام شما"></span><span data-en="and this is my work.">هستم و این اثر کار من است.</span> <span data-en="My number is ">شمارهٔ تماس من </span><input id="a-tel" maxlength="40" type="tel" autocomplete="tel" required aria-label="شمارهٔ تماس"><span data-en=".">.</span></p>
@@ -125,7 +127,7 @@
 
 <footer class="foot" id="foot"><canvas id="gl2" aria-hidden="true"></canvas><p class="sr" data-en="Hooma Art">هوما آرت</p><b class="fallback" aria-hidden="true" data-en="Hooma Art">هوما آرت</b>
  <div class="in"><ul><li><a href="#evenings" data-en="Evenings">شب‌ها</a></li><li><a href="#artists" data-en="For artists">برای هنرمندان</a></li><li><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a></li><li><a href="#visit" data-en="Visit">بازدید</a></li><li><a href="#invitation" data-en="Request an invitation">درخواست دعوت</a></li></ul>
- <div class="side"><a class="paint" href="https://wa.me/989123800864"><span data-en="Talk on WhatsApp">گفت‌وگو در واتس‌اپ</span></a><a class="dab" href="#home" data-en="Back to the first page">بازگشت به صفحهٔ اول</a></div></div>
+ <div class="side"><a class="dab" href="https://wa.me/989123800864" data-en="Talk on WhatsApp">گفت‌وگو در واتس‌اپ</a><a class="dab" href="#home" data-en="Back to the first page">بازگشت به صفحهٔ اول</a></div></div>
  <small data-en="Works in the living room are placed digitally, and their sizes there are approximate.">آثار در اتاق نشیمن به‌صورت دیجیتال قرار گرفته‌اند و اندازهٔ آن‌ها تقریبی است.</small></footer>
 
 <div class="near-by" id="near" role="dialog" aria-modal="true" aria-labelledby="n-t"><div class="bg b1"></div><div class="bg b2"></div>
