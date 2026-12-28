@@ -19,12 +19,16 @@ try{eye=new HoomaEye($('gl3'))}catch(e){eye=null}
 const calm=()=>document.documentElement.classList.contains('calm'),noEye=()=>{eye=null;document.documentElement.classList.add('calm','flat-eye')};
 if(!eye)noEye();else $('gl3').addEventListener('webglcontextlost',noEye);if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('calm');
 new IntersectionObserver(e=>seen=e[0].isIntersecting,{rootMargin:'120% 0px'}).observe($('eye'));
+const through=p=>cl((p-.36)/.6);
+// the works on the landing page: the light comes up on each one as you reach it, and then its artist's name
+function hangs(o){const flat=o.still||calm(),q=through((scrollY-top($('eye')))/o.vh-1);[...$('shown').children].forEach((n,i)=>{const r=n.getBoundingClientRect();if(r.top>o.vh||r.bottom<0)return;const l=flat?1:i?cl(1-r.top/(o.vh*.8)):q;if(n._l!==l){n._l=l;n.style.setProperty('--l',sm(l,.25,1).toFixed(3))}if(!i){const h=n._h??=n.querySelector('.hangs'),s=flat||o.small?0:Math.round((o.vw/2-h.offsetLeft-h.offsetWidth/2)*(1-sm(l,.55,1)));if(h._s!==s){h._s=s;h.style.setProperty('--s',s+'px')}}// seen through the pupil it hangs in the middle, then it moves to its place
+ n.classList.toggle('on',l>.9)})}
 function gaze(o){if(!seen||!o.vw||!o.vh)return;const sec=$('eye'),y=scrollY-top(sec),pin=sec.firstElementChild;
  if(calm()){show($('gaze'),true,true);if(eye&&eye._w!==o.vw+o.vh){eye._w=o.vw+o.vh;eye.draw({e:1,paint:1,into:0,gx:0,gy:0,blink:.15,hole:0})}return}
  // the first screen of this section lies under the living room while the room dissolves
- const p=y/o.vh-1,W=cl((p+.8)/.9),e=sm(p,-.5,.15),into=cl((p-.7)/.7);
+ const p=y/o.vh-1,W=cl((p+.85)/.8),e=sm(p,-.55,0),into=through(p);
  const gone=into>=1;if(gone!==done){done=gone;pin.style.visibility=gone?'hidden':''}pin.style.setProperty('--veil',(1-sm(into,.1,.45)).toFixed(3));if(gone||p<-1.05)return;
- show($('mix'),p>-.4&&p<.02);show($('gaze'),p>.08&&p<.76);
+ show($('mix'),p>-.45&&p<-.06);show($('gaze'),p>-.02&&p<.4);
  // it looks at the cursor, or at the last place a finger touched; left alone, it glances about
  const c=eye.spot(),free=o.touch?o.time-o.tap>3:!o.moved,to=(v,m)=>1.35*v/(.6+Math.abs(v))*m,dx=(o.lead.x-o.vw*c[0])/(o.vw/2),dy=(o.vh*c[1]-o.lead.y)/(o.vh/2),
   tx=free?Math.sin(o.time*.27)*.16:to(dx,.33),ty=free?Math.sin(o.time*.19)*.04:to(dy,dy>0?.09:.12),on=sm(W,.62,.8)*(1-sm(into,0,.14)),ease=1-Math.pow(free?.975:.90,o.dt/16.7);gx+=(tx*on-gx)*ease;gy+=(ty*on-gy)*ease;if(!isFinite(gx+gy))gx=gy=0;
@@ -34,7 +38,7 @@ function gaze(o){if(!seen||!o.vw||!o.vh)return;const sec=$('eye'),y=scrollY-top(
  slow=o.dt>30&&o.dt<400?slow+1:Math.max(0,slow-.5);if(slow>40&&eye.q>.55){eye.q*=.8;slow=0}}
 const show=(x,on,still)=>{if(on===!!x._on)return;x._on=on;gsap.to(x,on?{autoAlpha:1,y:0,delay:still?0:.24,duration:still?.01:.6,ease:'power3.out',overwrite:true}:{autoAlpha:0,y:-18,duration:still?.01:.22,overwrite:true})};
 const top=n=>n.getBoundingClientRect().top+scrollY;
-window.stage=o=>{if(o.pg==='home')return gaze(o);if(o.pg!=='evening')return;let y,L;for(const{sec,bust,word,txt}of stands){y=scrollY-top(sec);L=sec.offsetHeight-o.vh;
+window.stage=o=>{if(o.pg==='home'){hangs(o);return gaze(o)}if(o.pg!=='evening')return;let y,L;for(const{sec,bust,word,txt}of stands){y=scrollY-top(sec);L=sec.offsetHeight-o.vh;
  if(y>-o.vh*1.1&&y<L+o.vh*1.1){const p=cl(y/L),s=word.length>1?cl((p-.13)/.80)*(word.length-1):0,z=o.still?0:sm(p,.12,.8);
   // the word behind the head changes; each name rises as the last one leaves
   word.forEach((w,k)=>{const d=k===word.length-1?Math.min(0,s-k):s-k,a=sm(d,-.62,-.18),b=sm(d,.38,.82);w.style.visibility=a>.01&&b<.99?'visible':'hidden';w.firstChild.firstChild.style.transform=`translateY(${((1-a)*112-b*112).toFixed(1)}%)`});

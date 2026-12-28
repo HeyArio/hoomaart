@@ -4,6 +4,8 @@
 // Credit: give every work its artist:t('…','…'). Add titled:true only when title is the artist's own title; for a work the
 // artist left untitled, write title:t('بدون عنوان','Untitled') with titled:true. from says whose collection a work with no title given comes from. Without them the page never guesses: the work
 // goes by its number and says that its artist and title are being confirmed. The titles below without titled are working names.
+// wall: the one colour all of this evening's walls are painted in, here and on the landing page. Deep and dark: the words on it are light.
+// The landing page shows up to three works by itself, only ones that have their artist.
 // facts: the ones called When and Where are also shown on the opening picture, so keep those two names.
 // Films, both optional: film:{id,ratio,length,name} is shown right after the opening picture, clips:[the same, …] further down.
 //   tools/film.py makes the files from the original and prints the line to put here.
@@ -15,7 +17,7 @@
 {
 const t=(fa,en)=>({fa,en});
 window.EVENINGS=[
- {id:'first',name:t('شب اول','The First Evening'),iso:'2026-12-25',date:t('جمعه ۴ دی ۱۴۰۵','Friday, 25 December 2026'),
+ {id:'first',wall:'#17256f',name:t('شب اول','The First Evening'),iso:'2026-12-25',date:t('جمعه ۴ دی ۱۴۰۵','Friday, 25 December 2026'),
   sponsor:t('هنگوین','Hangowin'),
   facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('میزبان','Host'),t('Hoomaa Private Club','Hoomaa Private Club')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
   photo:{focus:.58,wide:'/site/i/court.jpg',tall:'/site/i/court-tall.jpg',alt:t('حیاط در شب. از پشت شیشه، نقاشی روشنی از زنان جارو به دست دیده می‌شود.','The courtyard at night. Through the glass, one lit painting of women with brooms.')},
