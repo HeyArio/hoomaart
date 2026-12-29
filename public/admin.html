@@ -46,7 +46,7 @@ form.edit h2{font-size:1.25rem}
 .tiles>div{background:#fff;padding:18px 18px 16px}
 .tiles b{display:block;font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1.3}
 .tiles span{font-size:.8125rem;color:var(--mist)}
-.panel2{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:22px}
+.panel2{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:22px;overflow-x:auto}
 .panel2 h2{font-size:1.2rem;margin-bottom:4px}.panel2>p{font-size:.8125rem;color:var(--mist);margin-bottom:14px;max-width:none}
 .days{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;align-items:end;height:110px;border-bottom:1px solid var(--line)}
 .days i{background:var(--ink);min-height:1px;border-radius:2px 2px 0 0}
@@ -80,6 +80,7 @@ table.st .wk{display:flex;align-items:center;gap:12px}table.st .wk img{width:54p
       <button role="tab" data-tab="artists" aria-selected="false">هنرمندان</button>
       <button id="logout" style="margin-inline-start:auto">خروج</button>
     </div>
+    <p class="fnote" id="old" style="margin-bottom:18px">گالری قدیمی سایت بسته شده است. فهرست آثار و هنرمندان دیگر در سایت دیده نمی‌شود و فقط برای شما اینجا مانده است. در استودیو، بازدیدهای سایت تازه شمرده نمی‌شوند، ولی درخواست‌ها مثل قبل شمرده می‌شوند. نشانه‌های QR هم صفحهٔ اول سایت را باز می‌کنند.</p>
     <section id="studio"></section>
     <section id="subs" hidden></section>
 
@@ -103,7 +104,7 @@ table.st .wk{display:flex;align-items:center;gap:12px}table.st .wk img{width:54p
         <label class="f"><span>قاب (فارسی)</span><input name="frame_fa"></label>
         <label class="f"><span>Framing (English)</span><input name="frame_en" dir="ltr"></label>
         <label class="f wide"><span>قیمت (خصوصی)</span><input name="price_fa">
-          <span class="fnote">قیمت فقط در همین صفحهٔ مدیریت دیده می‌شود. در سایت همیشه «با درخواست» نوشته می‌شود.</span></label>
+          <span class="fnote">قیمت فقط در همین صفحهٔ مدیریت دیده می‌شود.</span></label>
         <label class="f wide"><span>داستان اثر (فارسی)</span><textarea name="story_fa" rows="3"></textarea></label>
         <label class="f wide"><span>Story (English)</span><textarea name="story_en" rows="3" dir="ltr"></textarea></label>
         <label class="f wide"><span>عکس اثر</span><input name="image" type="file" accept="image/*">
@@ -124,7 +125,7 @@ table.st .wk{display:flex;align-items:center;gap:12px}table.st .wk img{width:54p
         <label class="f wide"><span>Biography (English)</span><textarea name="bio_en" rows="4" dir="ltr"></textarea></label>
         <label class="f"><span>اینستاگرام یا وب‌سایت</span><input name="link" dir="ltr"></label>
         <label class="f"><span>عکس هنرمند (اختیاری)</span><input name="image" type="file" accept="image/*"></label>
-        <p class="fnote wide">فقط هنرمندانی را اضافه کنید که با انتشار نام و تصویرشان موافقت کرده‌اند. صفحهٔ هنرمند بلافاصله در سایت دیده می‌شود.</p>
+        <p class="fnote wide">فقط هنرمندانی را اضافه کنید که با انتشار نام و تصویرشان موافقت کرده‌اند. این فهرست فعلاً در سایت دیده نمی‌شود.</p>
         <div class="row wide"><button class="btn primary" type="submit">ذخیرهٔ هنرمند</button><button type="button" id="cancelArtist">انصراف</button><span class="form-msg" id="artistMsg"></span></div>
       </form>
       <div class="wgrid" id="artistList"></div>
@@ -145,12 +146,12 @@ function showLogin(){$('#login').hidden=false;$('#app').hidden=true}
 $('#login').addEventListener('submit',async(e)=>{e.preventDefault();const r=await api('POST','/api/admin/login',{password:e.target.password.value});
   if(r.ok){e.target.reset();boot()}else $('#loginMsg').textContent=r.status===429?'چند بار اشتباه وارد شد. یک ربع بعد دوباره امتحان کنید.':'رمز درست نیست.'});
 $('#logout').addEventListener('click',async()=>{await api('POST','/api/admin/logout');showLogin()});
-document.querySelectorAll('[data-tab]').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach((x)=>x.setAttribute('aria-selected',x===b));for(const t of['studio','subs','works','artists'])$('#'+t).hidden=b.dataset.tab!==t}));
+document.querySelectorAll('[data-tab]').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach((x)=>x.setAttribute('aria-selected',x===b));for(const t of['studio','subs','works','artists'])$('#'+t).hidden=b.dataset.tab!==t;$('#old').hidden=b.dataset.tab==='subs'}));
 
 async function loadSubs(){const r=await api('GET','/api/admin/submissions');const a=await r.json();
   $('#newCount').textContent=a.filter((x)=>x.status==='new').length?`(${a.filter((x)=>x.status==='new').length})`:'';
   $('#subs').innerHTML=a.length?a.map((s)=>`<article class="card" data-id="${s.id}"><header><b>${esc(s.name)}</b><span class="row"><span class="tag ${s.status}">${ST[s.status]||s.status}</span><span class="tag">${ROLE[s.role]||s.role}</span><small dir="ltr">${new Date(s.at).toLocaleString('fa-IR')}</small></span></header>
-   <div class="row">${s.phone?`<a dir="ltr" href="tel:${esc(s.phone)}">${esc(s.phone)}</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone.replace(/\D/g,'').replace(/^0/,'98'))}">واتس‌اپ</a>`:''}${s.email?`<a dir="ltr" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.link?`<span dir="ltr">${esc(s.link)}</span>`:''}${s.city?`<span>${esc(s.city)}</span>`:''}${s.work?`<a href="/w/${esc(s.work)}" target="_blank">اثر: ${esc(s.work)}</a>`:''}</div>
+   <div class="row">${s.phone?`<a dir="ltr" href="tel:${esc(s.phone)}">${esc(s.phone)}</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone.replace(/\D/g,'').replace(/^0/,'98'))}">واتس‌اپ</a>`:''}${s.email?`<a dir="ltr" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.link?`<span dir="ltr">${esc(s.link)}</span>`:''}${s.city?`<span>${esc(s.city)}</span>`:''}${s.work?`<span>اثر: ${esc(works.find((w)=>w.id===s.work)?.title.fa||s.work)}</span>`:''}</div>
    ${s.message?`<p>${esc(s.message)}</p>`:''}${s.image?`<a href="${esc(s.image)}" target="_blank"><img class="thumb" src="${esc(s.image)}" alt=""></a>`:''}
    <div class="row"><select data-status>${Object.keys(ST).map((k)=>`<option value="${k}" ${k===s.status?'selected':''}>${ST[k]}</option>`).join('')}</select><button class="danger" data-del>حذف</button></div></article>`).join(''):'<p class="empty">هنوز درخواستی نرسیده است. هر فرمی که در سایت پر شود اینجا دیده می‌شود.</p>'}
 $('#subs').addEventListener('change',async(e)=>{if(!e.target.matches('[data-status]'))return;await api('PUT','/api/admin/submissions/'+e.target.closest('[data-id]').dataset.id,{status:e.target.value});loadSubs()});
@@ -168,7 +169,7 @@ async function loadStudio(){const s=await (await api('GET','/api/admin/stats')).
     <div><b>${fa(t.view)}</b><span>باز شدن صفحهٔ آثار</span></div><div><b>${fa(t.scan)}</b><span>اسکن اثر با دوربین</span></div>
     <div><b>${fa(t.wall)}</b><span>نمایش روی دیوار</span></div><div><b>${fa(t.own)}</b><span>امتحان با اثر خود (هنرمندان)</span></div>
     <div><b>${fa(t.requests)}</b><span>درخواست رسیده</span></div></div>
-   <div class="panel2"><h2>۳۰ روز گذشته</h2><p>${s.first?`شمارش از ${new Date(s.first).toLocaleDateString('fa-IR')} شروع شده است. این اعداد واقعی‌اند و از رفتار بازدیدکنندگان همین سایت می‌آیند.`:'هنوز رویدادی ثبت نشده است. شمارش از لحظهٔ همین به‌روزرسانی شروع می‌شود و عددی ساختگی نشان داده نمی‌شود.'}</p>
+   <div class="panel2"><h2>۳۰ روز گذشته</h2><p>${s.first?`شمارش از ${new Date(s.first).toLocaleDateString('fa-IR')} شروع شده است. این اعداد واقعی‌اند و بازدیدهای گالری قدیمی را نشان می‌دهند.`:'بازدیدی از گالری قدیمی ثبت نشده است. بازدیدهای سایت تازه اینجا شمرده نمی‌شوند.'}</p>
     <div class="days">${s.days.map((d)=>{const v=d.view+d.scan+d.wall+d.own;return `<i class="${v?'':'zero'}" style="height:${v?Math.max(4,Math.round(v/peak*100)):1}%" title="${d.d}: ${v}"></i>`}).join('')}</div>
     <div class="axis"><span>${new Date(s.days[0].d).toLocaleDateString('fa-IR')}</span><span>امروز</span></div></div>
    <div class="panel2"><h2>علاقه به هر اثر</h2><p>امتیاز علاقه: هر بازدید ۱، هر اسکن یا نمایش روی دیوار ۲، هر درخواست ۵.</p>
@@ -179,7 +180,7 @@ async function loadStudio(){const s=await (await api('GET','/api/admin/stats')).
 
 /* works */
 async function loadWorks(){works=await (await api('GET','/api/admin/works')).json();
-  $('#workList').innerHTML=works.map((w)=>`<article class="card" data-id="${w.id}"><img src="${esc(w.img)}" alt=""><b>${esc(w.title.fa||w.title.en)}</b><small>${esc(artistName(w.artistId)||w.artist.fa||'بدون هنرمند')} · ${CAT[w.category]||''}${w.w?` · ${w.w}×${w.h} cm`:''}</small><small>قیمت: ${esc(w.price?.fa||'ثبت نشده')}${w.available?'':' · فروخته‌شده'}</small><div class="row"><button data-edit>ویرایش</button><a href="/w/${w.id}" target="_blank">صفحه</a><button class="danger" data-delw>حذف</button></div></article>`).join('')||'<p class="empty">اثری ثبت نشده است.</p>'}
+  $('#workList').innerHTML=works.map((w)=>`<article class="card" data-id="${w.id}"><img src="${esc(w.img)}" alt=""><b>${esc(w.title.fa||w.title.en)}</b><small>${esc(artistName(w.artistId)||w.artist.fa||'بدون هنرمند')} · ${CAT[w.category]||''}${w.w?` · ${w.w}×${w.h} cm`:''}</small><small>قیمت: ${esc(w.price?.fa||'ثبت نشده')}${w.available?'':' · فروخته‌شده'}</small><div class="row"><button data-edit>ویرایش</button><button class="danger" data-delw>حذف</button></div></article>`).join('')||'<p class="empty">اثری ثبت نشده است.</p>'}
 const wf=$('#workForm');
 function openForm(w){editing=w?w.id:null;wf.hidden=false;wf.reset();$('#workMsg').textContent='';
   wf.artistId.innerHTML='<option value="">بدون هنرمند (مجموعهٔ هوما آرت)</option>'+artists.map((a)=>`<option value="${a.id}">${esc(a.name.fa||a.name.en)}</option>`).join('');
@@ -200,7 +201,7 @@ $('#printLabels').addEventListener('click',()=>{$('#labels').innerHTML=works.map
 
 /* artists */
 async function loadArtists(){artists=await (await api('GET','/api/artists')).json();
-  $('#artistList').innerHTML=artists.map((a)=>`<article class="card" data-id="${a.id}">${a.img?`<img class="face" src="${esc(a.img)}" alt="">`:''}<b>${esc(a.name.fa||a.name.en)}</b><small>${esc(a.city?.fa||'')} · ${works.filter((w)=>w.artistId===a.id).length} اثر</small><div class="row"><button data-edit>ویرایش</button><a href="/a/${a.id}" target="_blank">صفحه</a><button class="danger" data-dela>حذف</button></div></article>`).join('')||'<p class="empty">هنوز هنرمندی ثبت نشده است. بعد از افزودن هنرمند، می‌توانید در فرم هر اثر او را انتخاب کنید.</p>'}
+  $('#artistList').innerHTML=artists.map((a)=>`<article class="card" data-id="${a.id}">${a.img?`<img class="face" src="${esc(a.img)}" alt="">`:''}<b>${esc(a.name.fa||a.name.en)}</b><small>${esc(a.city?.fa||'')} · ${works.filter((w)=>w.artistId===a.id).length} اثر</small><div class="row"><button data-edit>ویرایش</button><button class="danger" data-dela>حذف</button></div></article>`).join('')||'<p class="empty">هنوز هنرمندی ثبت نشده است. بعد از افزودن هنرمند، می‌توانید در فرم هر اثر او را انتخاب کنید.</p>'}
 const af=$('#artistForm');
 function openArtist(a){editingArtist=a?a.id:null;af.hidden=false;af.reset();$('#artistMsg').textContent='';
   if(a){for(const k of['name','city','bio'])for(const l of['fa','en'])af[k+'_'+l].value=a[k]?.[l]||'';af.link.value=a.link||''}
@@ -215,7 +216,7 @@ af.addEventListener('submit',async(e)=>{e.preventDefault();const two=(k)=>({fa:a
   $('#artistMsg').textContent='در حال ذخیره…';const r=await api(editingArtist?'PUT':'POST','/api/admin/artists'+(editingArtist?'/'+editingArtist:''),b);
   if(r.ok){af.hidden=true;await loadArtists();loadWorks()}else $('#artistMsg').textContent='ذخیره نشد. نام را وارد کنید یا عکس کوچک‌تری انتخاب کنید.'});
 
-async function boot(){try{const r=await fetch('/api/admin/submissions');if(r.status===401)return showLogin();$('#login').hidden=true;$('#app').hidden=false;loadSubs();await loadWorks();await loadArtists();loadWorks();loadStudio()}catch{showLogin()}}
+async function boot(){try{const r=await fetch('/api/admin/submissions');if(r.status===401)return showLogin();$('#login').hidden=true;$('#app').hidden=false;await loadWorks();loadSubs();await loadArtists();loadWorks();loadStudio()}catch{showLogin()}}
 boot();
 </script>
 </body>

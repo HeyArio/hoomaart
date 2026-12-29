@@ -137,13 +137,26 @@ function cleanWork(b, prev) {
   return w;
 }
 
+// ---- closed pages
+// The first entrance, the pages for collectors, artists and investors, and the first gallery are closed: an old address leads
+// to the new site. Keep the no-cache on that answer: browsers remember a plain 301, and a page opened again would stay shut for them.
+const CLOSED = /^\/(gate|gallery|wall|scan|join|overview|present|for\/(artists|collectors|investors)|[wa]\/.*|(index|gate|audience|present|event|admin)\.html)$/;
+// Every other closed address leads to the first page.
+const NOW_AT = { '/for/artists': '/#artists', '/join': '/#invitation', '/join?role=artist': '/#artists', '/join?role=collector': '/#visit', '/event.html': '/event', '/admin.html': '/admin' };
+// Their files are still in public/, and on the server too, because an update never deletes a file there. So a file is sent
+// only if it is listed here. A new folder in public/, or a new file directly in it, has to be added.
+// Only /admin needs fonts, img/works, app.css and qrcode.js. A certificate renewal may leave its file in .well-known.
+const OPEN = /^\/(site|event|icons|fonts|img\/works|\.well-known)\/|^\/(favicon\.ico|robots\.txt|css\/app\.css|vendor\/qrcode\.js)$/;
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x'); const p = decodeURIComponent(url.pathname);
 
     if (p.startsWith('/api/')) {
-      if (req.method === 'GET' && p === '/api/works') return send(res, 200, readWorks().map(pub), { 'Cache-Control': 'no-cache' });
-      if (req.method === 'GET' && p === '/api/artists') return send(res, 200, readArtists(), { 'Cache-Control': 'no-cache' });
+      // The first gallery is closed, so its lists are for the signed-in owner only. Anyone else gets an empty list, not
+      // an error, because deploy/install.sh asks /api/works whether the site is up.
+      if (req.method === 'GET' && p === '/api/works') return send(res, 200, authed(req) ? readWorks().map(pub) : [], { 'Cache-Control': 'no-store' });
+      if (req.method === 'GET' && p === '/api/artists') return send(res, 200, authed(req) ? readArtists() : [], { 'Cache-Control': 'no-store' });
 
       // Interest signals. Nothing personal is stored: only the kind of event, the work and the day.
       if (req.method === 'POST' && p === '/api/event') {
@@ -236,16 +249,14 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/uploads/')) {
       const f = path.join(UP, path.basename(p)); return serveFile(res, f, 'public, max-age=31536000, immutable');
     }
-    if (p === '/gallery' || p.startsWith('/w/') || p.startsWith('/a/') || ['/wall', '/scan', '/join'].includes(p)) return serveFile(res, path.join(PUB, 'index.html'), 'no-cache');
     if (p === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
     if (p === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
     if (p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
-    if (p === '/gate') return serveFile(res, path.join(PUB, 'gate.html'), 'no-cache');
-    if (/^\/for\/(collectors|artists|investors)$/.test(p)) return serveFile(res, path.join(PUB, 'audience.html'), 'no-cache');
     if (p === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
-    if (p === '/overview' || p === '/present') { res.writeHead(302, { Location: '/for/investors' }); return res.end(); }
+    if (CLOSED.test(p)) { res.writeHead(301, { Location: NOW_AT[p + url.search] || NOW_AT[p] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
+    if (!OPEN.test(f.slice(PUB.length))) return send(res, 404, 'Not found');
     if (/^\/(event\/video|site\/v)\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
     return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|v|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
