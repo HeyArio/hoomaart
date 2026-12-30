@@ -9,11 +9,11 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="manifest" href="/icons/site.webmanifest">
 <link rel="preload" href="/site/lib/Sahel-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/style.css" onerror="const l=this.cloneNode();setTimeout(()=>this.replaceWith(l),1500)">
 <style>
 /* the owner's own page. It wears the site's clothes (site/style.css); here is only what it has to itself */
+#login{min-height:var(--h);padding-block:calc(28*var(--u))}
 #app{min-height:var(--h);padding:calc(92*var(--u)) max(var(--side),calc(50vw - 590*var(--u))) calc(70*var(--u))}
 #app .top{padding-inline:max(var(--side),calc(50vw - 590*var(--u)))}
 .ways{display:flex;flex-wrap:wrap;gap:0 calc(24*var(--u));font-size:calc(17*var(--u));color:var(--soft)}
@@ -28,7 +28,6 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 
 /* one letter: who wrote, what they wish, how to answer. A new one still has its marbled edge */
 .post{display:grid;gap:calc(18*var(--u));grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(350*var(--u))),1fr));align-items:start}
-@media(max-width:699px){.post{margin-inline:calc(-10*var(--u))}}
 .ltr{position:relative;color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(20*var(--u)) calc(24*var(--u)) calc(12*var(--u));overflow-wrap:anywhere;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.5)}
 .ltr[data-st=new]{padding-inline-start:calc(38*var(--u))}
 .ltr[data-st=new]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(14*var(--u));background:#062a22 url(/site/i/m/marble-emerald.webp) 40% 30%/calc(420*var(--u)) auto}
@@ -51,7 +50,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .where input:checked+span{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:calc(7*var(--u))}
 .where input:focus-visible+span{outline:2px solid;outline-offset:5px}
 .end{display:flex;flex-wrap:wrap;gap:0 calc(20*var(--u));align-items:center;font-size:calc(15.5*var(--u));color:#8d2418}
-.end p{color:#8d2418}.end button{min-height:44px}.end button+button{color:var(--ink)}
+.end button{min-height:44px}.end p{color:#3b4570;margin-inline-end:calc(-8*var(--u))}.end p~button{position:relative;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(7*var(--u))}.end button+button{color:var(--ink)}.end [data-no]{margin-inline-start:auto}.end [data-no]::after{content:"";position:absolute;inset:0 calc(-10*var(--u)) 0 calc(-22*var(--u))}   /* the small word answers around itself */
 
 /* a word about what just happened */
 #note,#came{position:fixed;z-index:12;inset:auto 0 calc(20*var(--u));width:fit-content;max-width:calc(100vw - 32px);margin-inline:auto;padding:calc(10*var(--u)) calc(22*var(--u));border:1px solid rgba(244,243,238,.45);background:var(--ink);color:#fff;box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.6);transition:opacity .4s}:is(#note,#came):empty{opacity:0;pointer-events:none;transition:none}
@@ -204,10 +203,11 @@ addEventListener('hashchange', () => { part(); scrollTo(0, 0) });
 function wish(s) {
   const m = s.message || ''; let x;
   if ((x = /^درخواست دعوت:\s*([^،]*?)\s*(?:،\s*([\s\S]*))?$/.exec(m))) return { kind: `دعوت به ${x[1] || 'شب بعدی'}`, said: x[2] };
-  if ((x = /^درخواست بازدید:\s*([\s\S]*?)\s*\(([a-z0-9-]+)\)$/.exec(m))) return { kind: 'دیدن یک اثر از نزدیک', said: x[1], work: SHOWN.find(w => w.id === x[2]) };
+  if ((x = /^درخواست بازدید:\s*([\s\S]*?)\s*\(([a-z0-9-]+)\)$/.exec(m))) return { kind: 'بازدید خصوصی', said: x[1], work: SHOWN.find(w => w.id === x[2]) };
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: m };
 }
-const tel = p => latin(p).replace(/[^\d+]/g, '').replace(/^9\d{9}$/, '0$&'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+const tel = p => latin(p).replace(/[^\d+]/g, '').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)980(?=9)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
 const bit = (x, k, v) => new Intl.DateTimeFormat('fa-IR', { [k]: v }).formatToParts(x).find(p => p.type === k).value, day = d => { const x = new Date(d); return `${bit(x, 'day', 'numeric')} ${bit(x, 'month', 'long')}` };
@@ -217,29 +217,40 @@ function letter(s) {
   return `<article class="ltr" data-st="${esc(s.status)}" data-id="${esc(s.id)}"><p class="kind"><span>${esc(x.kind)}</span><span>${when(s.at)}</span></p><h3 dir="auto">${esc(s.name)}</h3>`
     + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
     + (s.work ? `<p>اثر: ${esc(old ? old.title.fa || old.title.en : s.work)}</p>` : '') + (s.image ? `<a class="shot" href="${esc(s.image)}" target="_blank" rel="noopener"><img src="${esc(s.image)}" alt="عکسی که فرستاده شده" loading="lazy"></a>` : '')
-    + (s.link || s.email || s.city || s.lang === 'en' ? `<p class="more">${s.email ? `<a class="thin" dir="ltr" href="mailto:${esc(encodeURI(s.email))}">${esc(s.email)}</a>` : ''}${s.link ? link(s.link) : ''}${s.city ? `<span>${esc(s.city)}</span>` : ''}${s.lang === 'en' ? '<span>از صفحهٔ انگلیسی</span>' : ''}</p>` : '')
+    + (s.link || s.email || s.city || s.lang === 'en' ? `<p class="more">${s.email ? `<a class="thin" dir="ltr" href="mailto:${esc(mail(s.email))}">${esc(s.email)}</a>` : ''}${s.link ? link(s.link) : ''}${s.city ? `<span>${esc(s.city)}</span>` : ''}${s.lang === 'en' ? '<span>از صفحهٔ انگلیسی</span>' : ''}</p>` : '')
     + (s.phone ? `<div class="reach"><a href="tel:${esc(tel(s.phone))}" aria-label="تماس با ${esc(s.name)}"><bdi dir="ltr">${esc(s.phone)}</bdi></a><a href="https://wa.me/${esc(wa(s.phone))}" target="_blank" rel="noopener">واتس‌اپ</a></div>` : '')
     + `<fieldset class="where"><legend class="sr">وضعیت این درخواست</legend>${Object.keys(ST).map(k => `<label><input type="radio" name="st-${esc(s.id)}" value="${k}"${k === s.status ? ' checked' : ''}><span>${ST[k]}</span></label>`).join('')}</fieldset>`
     + `<div class="end"><button type="button" data-del>حذف</button></div></article>`;
 }
+const by = k => subs.filter(s => (ST[s.status] ? s.status : 'new') === k);
+// a letter that cannot be drawn, whatever a stranger has written into it, never hides the others
+const sheet = s => { try { return letter(s) } catch { return `<article class="ltr" data-id="${esc(s.id)}"><h3 dir="auto">${esc(s.name)}</h3><p class="said" dir="auto">${esc([s.phone, s.email, s.message].filter(Boolean).join('، '))}</p><div class="end"><button type="button" data-del>حذف</button></div></article>` } };
+function count() {
+  const n = by('new').length;
+  $('#fresh').textContent = !subs.length ? 'هنوز درخواستی نرسیده است. هر فرمی که در سایت پر شود، همین‌جا می‌آید.' : n ? `${fa(n)} درخواست تازه` : 'درخواست تازه‌ای نیست.';
+  document.title = `${n ? `(${fa(n)}) ` : ''}مدیریت هوما آرت`;
+}
 function letters() {
-  const by = k => subs.filter(s => (ST[s.status] ? s.status : 'new') === k), post = a => `<div class="post">${a.map(letter).join('')}</div>`, n = by('new'), c = by('contacted'), d = by('done'), was = $('#subs details')?.open;
-  $('#fresh').textContent = !subs.length ? 'هنوز درخواستی نرسیده است. هر فرمی که در سایت پر شود، همین‌جا می‌آید.' : n.length ? `${fa(n.length)} درخواست تازه` : 'درخواست تازه‌ای نیست.';
+  const post = a => `<div class="post">${a.map(sheet).join('')}</div>`, n = by('new'), c = by('contacted'), d = by('done'), was = $('#subs details')?.open;
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
-  document.title = `${n.length ? `(${fa(n.length)}) ` : ''}مدیریت هوما آرت`;
+  count();
 }
 async function loadSubs() { subs = await (await api('GET', '/api/admin/submissions')).json(); $('#came').textContent = ''; letters() }
+// a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
-  const was = s.status; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`)) s.status = i.value; else s.status = was;
-  letters(); $(`[data-id="${id}"] input:checked`)?.focus({ preventScroll: true });
+  const was = s.status; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`)) s.status = i.value; else { i.checked = false; const old = $(`[data-id="${id}"] [value="${was}"]`); if (old) old.checked = true }
+  const l = $(`[data-id="${id}"]`); if (l) l.dataset.st = s.status; count();
 });
 // a letter is gone for good once it is deleted, so the question is asked where the finger is
 $('#subs').addEventListener('click', async e => {
   const b = e.target.closest('.end button'); if (!b) return; const c = b.closest('[data-id]'), end = b.parentNode, id = c.dataset.id;
   if ('del' in b.dataset) { end.innerHTML = '<p>برای همیشه حذف شود؟</p><button type="button" data-yes>بله، حذف شود</button><button type="button" data-no>نه</button>'; return end.lastChild.focus() }
   if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
-  if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) { subs = subs.filter(s => s.id !== id); letters() }
+  if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) {
+    subs = subs.filter(s => s.id !== id); const box = c.parentNode, done = c.closest('details'), next = c.nextElementSibling || c.previousElementSibling; c.remove();
+    if (!next) return letters(); if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`; count(); next.querySelector('input:checked')?.focus({ preventScroll: true });
+  }
 });
 // the page may lie open for days. Looked at again, it fetches new letters at once. While it is in sight it asks every minute, and
 // only says that one has come: a list that moves by itself would make a finger call the wrong guest

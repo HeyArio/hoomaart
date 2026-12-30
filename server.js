@@ -68,21 +68,23 @@ function serveFile(res, file, cache) {
       }));
     }
     res.writeHead(200, { ...head, 'Content-Length': st.size });
-    fs.createReadStream(file).pipe(res);
+    pour(file, res);
   });
 }
+// a guest who leaves in the middle of a picture leaves no open file behind
+function pour(file, res, part) { const s = fs.createReadStream(file, part); s.on('error', () => res.destroy()); res.on('close', () => s.destroy()); s.pipe(res); }
 function serveVideo(req, res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return nothing(res);
     const h = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' };
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
-    if (!m || (m[1] === '' && m[2] === '')) { res.writeHead(200, { ...h, 'Content-Length': st.size }); return req.method === 'HEAD' ? res.end() : fs.createReadStream(file).pipe(res); }
+    if (!m || (m[1] === '' && m[2] === '')) { res.writeHead(200, { ...h, 'Content-Length': st.size }); return req.method === 'HEAD' ? res.end() : pour(file, res); }
     let a = m[1] === '' ? st.size - Number(m[2]) : Number(m[1]);
     let b = m[1] === '' || m[2] === '' ? st.size - 1 : Math.min(Number(m[2]), st.size - 1);
     if (a < 0) a = 0;
     if (a > b || a >= st.size) { res.writeHead(416, { ...h, 'Content-Range': `bytes */${st.size}` }); return res.end(); }
     res.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${st.size}`, 'Content-Length': b - a + 1 });
-    return req.method === 'HEAD' ? res.end() : fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    return req.method === 'HEAD' ? res.end() : pour(file, res, { start: a, end: b });
   });
 }
 // What is still arriving is held in memory. All of it together stays small, so a flood of large files cannot stop the service. Words always get through.
@@ -119,7 +121,7 @@ function authed(req) {
 const safeEq = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
 
 // ---- helpers
-const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
+const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
 function saveImage(dataUrl, maxBytes) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || ''); if (!m) return null;
   const buf = Buffer.from(m[2], 'base64'); if (!buf.length || buf.length > maxBytes) return null;
@@ -193,7 +195,7 @@ const server = http.createServer(async (req, res) => {
           message: str(b.message, 3000), work: str(b.work, 80), lang: b.lang === 'en' ? 'en' : 'fa', status: 'new' };
         if (!rec.name || !(rec.phone || rec.email)) return send(res, 400, { error: 'missing' });
         if (b.image) rec.image = saveImage(b.image, 4e6) || undefined;
-        fs.appendFileSync(SUBS, JSON.stringify(rec) + '\n');
+        fs.appendFileSync(SUBS, '\n' + JSON.stringify(rec) + '\n'); // on a line of its own, even after one that was cut off
         return send(res, 200, { ok: true });
       }
 

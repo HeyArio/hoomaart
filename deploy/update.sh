@@ -7,5 +7,4 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$URL" -o "$TMP/src.tar.gz"
 mkdir "$TMP/src"; tar -xzf "$TMP/src.tar.gz" --strip-components=1 -C "$TMP/src"
 [ -f "$TMP/src/server.js" ] || { echo "Download looks wrong; nothing was changed."; exit 1; }
-cp -a "$TMP/src/." /opt/hoomaart/
-bash /opt/hoomaart/deploy/install.sh
+cp -a "$TMP/src/." /opt/hoomaart/; bash /opt/hoomaart/deploy/install.sh; exit   # one line: this file replaces itself here, and bash must not read on in the new one
