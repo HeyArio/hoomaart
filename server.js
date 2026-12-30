@@ -85,12 +85,19 @@ function serveVideo(req, res, file) {
     return req.method === 'HEAD' ? res.end() : fs.createReadStream(file, { start: a, end: b }).pipe(res);
   });
 }
+// What is still arriving is held in memory. All of it together stays small, so a flood of large files cannot stop the service. Words always get through.
+let held = 0;
 function body(req, limit) {
   return new Promise((ok, bad) => {
-    let n = 0; const parts = [];
-    req.on('data', (c) => { n += c.length; if (n > limit) { bad(Object.assign(new Error('too large'), { code: 413 })); req.destroy(); } else parts.push(c); });
-    req.on('end', () => { try { ok(JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')); } catch { bad(Object.assign(new Error('bad json'), { code: 400 })); } });
-    req.on('error', bad);
+    let n = 0, parts = [];
+    const free = () => { held -= n; n = 0; parts = null; };
+    const no = (code, why) => { free(); bad(Object.assign(new Error(why), { code })); };
+    req.on('data', (c) => { if (!parts) return; n += c.length; held += c.length;
+      if (n > limit) { no(413, 'too large'); req.destroy(); } else if (held > 24e6 && n > 3e4) no(503, 'busy'); else parts.push(c); });
+    req.on('end', () => { if (!parts) return; const all = Buffer.concat(parts); free();
+      try { ok(JSON.parse(all.toString('utf8') || '{}')); } catch { bad(Object.assign(new Error('bad json'), { code: 400 })); } });
+    req.on('error', (e) => { if (parts) free(); bad(e); });
+    req.on('close', () => { if (parts) { free(); bad(Object.assign(new Error('left'), { code: 400 })); } });
   });
 }
 const ip = (req) => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
@@ -177,15 +184,14 @@ const server = http.createServer(async (req, res) => {
 
       if (req.method === 'POST' && p === '/api/submit') {
         // On the evening all guests share the house's Wi-Fi, and a mobile network hides many people behind one address.
-        // So the limit is wide for words, and narrow only for photographs, which fill the disk.
-        if (limited('s' + ip(req), 60, 3600e3)) return send(res, 429, { error: 'rate' });
+        // So the limit is wide for words, and narrow only for photographs, which are large: they are counted before they are read.
+        if (limited('s' + ip(req), 60, 3600e3) || (+req.headers['content-length'] > 3e4 && limited('p' + ip(req), 12, 3600e3))) return send(res, 429, { error: 'rate' });
         const b = await body(req, 6e6);
         if (b.website) return send(res, 200, { ok: true }); // honeypot
         const rec = { id: crypto.randomBytes(6).toString('hex'), at: new Date().toISOString(), role: ROLES.includes(b.role) ? b.role : 'other',
           name: str(b.name, 120), phone: str(b.phone, 40), email: str(b.email, 160), city: str(b.city, 80), link: str(b.link, 300),
           message: str(b.message, 3000), work: str(b.work, 80), lang: b.lang === 'en' ? 'en' : 'fa', status: 'new' };
         if (!rec.name || !(rec.phone || rec.email)) return send(res, 400, { error: 'missing' });
-        if (b.image && limited('p' + ip(req), 12, 3600e3)) return send(res, 429, { error: 'rate' });
         if (b.image) rec.image = saveImage(b.image, 4e6) || undefined;
         fs.appendFileSync(SUBS, JSON.stringify(rec) + '\n');
         return send(res, 200, { ok: true });
@@ -274,7 +280,7 @@ const server = http.createServer(async (req, res) => {
     if (/^\/site\/v\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
     return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|v|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
-    if (!res.headersSent) send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code ? e.message : 'server' });
+    if (!res.headersSent) send(res, [400, 413, 503].includes(e.code) ? e.code : 500, { error: e.code ? e.message : 'server' });
     if (!e.code) console.error(e);
   }
 });
