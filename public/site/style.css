@@ -306,15 +306,16 @@ figcaption .no{width:0;min-width:100%;margin:0}
 @media(min-width:860px){.views{padding-inline:max(var(--side),calc(50vw - 620*var(--u)))}.views .strip{display:grid;gap:calc(16*var(--u));margin-inline:0;padding:0;overflow:visible}.views .pair{display:flex;gap:calc(16*var(--u))}.views figure{flex:var(--ar) 1 0;width:auto}}
 
 /* ---- for artists ---- */
-.studio{--w:max(calc(236*var(--u)),min(calc(100vw - 2*var(--side)),calc((var(--h) - 366*var(--u))*1.22)));--at:calc(100% - var(--side) - var(--w)/2);position:relative;z-index:0;min-height:clamp(calc(600*var(--u)),var(--h),calc(844*var(--u)));display:flex;flex-direction:column;align-items:flex-start;padding:calc(84*var(--u)) var(--side) calc(24*var(--u));background:radial-gradient(calc(300*var(--u)) calc(330*var(--u)) at var(--at) calc(170*var(--u)),#1c6a7a,#0b4250 48%,#052129)}
+.studio{--w:max(calc(236*var(--u)),min(calc(100vw - 2*var(--side)),calc((var(--h) - 378*var(--u))*1.22)));--at:calc(100% - var(--side) - var(--w)/2);position:relative;z-index:0;min-height:clamp(calc(600*var(--u)),var(--h),calc(844*var(--u)));display:flex;flex-direction:column;align-items:flex-start;padding:calc(84*var(--u)) var(--side) calc(24*var(--u));background:radial-gradient(calc(300*var(--u)) calc(330*var(--u)) at var(--at) calc(170*var(--u)),#1c6a7a,#0b4250 48%,#052129)}
 [dir=ltr] .studio{--at:calc(var(--side) + var(--w)/2)}   /* the painting, its name and the words stand on one edge; the light follows the painting */
 .studio::after{content:"";position:absolute;z-index:-1;inset:auto 0 -1px;height:calc(120*var(--u));background:linear-gradient(rgba(5,9,26,0),var(--night))}   /* this wall ends in the dark too */
 .studio .shadow{width:var(--w);height:auto}
 .studio .tx{width:100%;margin-top:auto;padding-top:calc(20*var(--u))}
-.studio .n{margin-top:calc(12*var(--u));color:var(--text);font-size:calc(30*var(--u))}:root[lang=en] .studio .n{margin-top:calc(18*var(--u))}   /* the name belongs to the painting, as on every wall */
+.studio .n{margin-top:calc(26*var(--u));color:var(--text);font-size:calc(30*var(--u))}   /* the name belongs to the painting, and hangs as far from it as on every wall */
+@media(orientation:portrait) and (max-width:1199px){[dir=ltr] .studio{padding-top:calc(76*var(--u))}}   /* in English the two links stand one under the other */
 .studio .tx p{line-height:1.75}
 .studio .two{margin-top:calc(6*var(--u))}
-@media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){.studio{--w:min(calc(var(--h)*.8),52vw);min-height:var(--h);flex-direction:row;justify-content:center;align-items:center;gap:clamp(40px,6vw,110px);padding:calc(100*var(--u)) var(--side) calc(60*var(--u));background:radial-gradient(58% 70% at 62% 36%,#1c6a7a,#0b4250 48%,#052129)}[dir=ltr] .studio{background:radial-gradient(58% 70% at 38% 36%,#1c6a7a,#0b4250 48%,#052129)}.studio .hung{flex:none}.studio .tx{width:auto;max-width:calc(400*var(--u));margin:0;padding:0;align-self:center}}
+@media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){.studio{--w:min(calc(var(--h)*.8),52vw);min-height:var(--h);flex-direction:row;justify-content:center;align-items:center;gap:clamp(40px,6vw,110px);padding:calc(100*var(--u)) var(--side) calc(60*var(--u));background:radial-gradient(58% 70% at 62% 36%,#1c6a7a,#0b4250 48%,#052129)}[dir=ltr] .studio{background:radial-gradient(58% 70% at 38% 36%,#1c6a7a,#0b4250 48%,#052129)}.studio .hung{flex:none}.studio .tx{width:auto;max-width:calc(400*var(--u));margin:0;padding:0;align-self:center}.studio .n{margin-top:calc(12*var(--u))}[lang=en] .studio .n{margin-top:calc(18*var(--u))}}
 .terms{padding:calc(64*var(--u)) var(--side) calc(40*var(--u))}
 .terms>div+div{margin-top:calc(54*var(--u))}
 .terms .mid{margin-bottom:calc(16*var(--u))}
