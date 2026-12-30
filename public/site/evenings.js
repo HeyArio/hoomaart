@@ -40,7 +40,7 @@ window.EVENINGS=[
   sponsor:t('هنگوین','Hangowin'),
   facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان\u00a0آگرا، آجودانیه، تهران','Agra Hall, Agra\u00a0Building, Ajudanieh,\u00a0Tehran')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
   photo:{work:'shore',alt:t('باغی در شب. پشت شیشه، نقاشی روشنی از زنان جارو به دست دیده می‌شود.','A garden at night. Behind the glass, one lit painting of women with brooms.'),
-   tall:{lit:s+'court.webp',dark:s+'court-dark.webp',near:s+'shore-near.webp',box:[35.286,45.297,38.157,0],at:[54.364,54.851]},
+   tall:{lit:s+'court-tall.webp',dark:s+'court-tall-dark.webp',near:s+'shore-near.webp',box:[35.286,45.297,38.157,0],at:[54.364,54.851]},
    wide:{lit:s+'court-wide.webp',dark:s+'court-wide-dark.webp',near:s+'shore-near.webp',box:[35.278,27.192,38.167,0],at:[54.19,45.89]}},
   letters:{names:'/site/i/names-first.svg',sign:'/site/i/sign-first.svg'},
   lines:[t('آثار دوازده هنرمند، به ترتیب نام خانوادگی.','Works by twelve artists, in order of family name.'),t('حدود پنجاه مهمان هم بودند؛ نامشان نزد ما می‌ماند.','About fifty guests came. Their names stay with us.'),t('جمعه، چهارم دی‌ماه ۱۴۰۵، تهران','Friday, 25 December 2026, Tehran')],
@@ -80,7 +80,7 @@ window.EVENINGS=[
    {id:'white-relief',title:t('قاب سفید','The white frame'),category:'other',ratio:.992,px:1015,
     alt:t('سطحی سفید در قابی سفید، با ردیف‌هایی از برش‌های کوتاه عمودی که فقط از سایه‌شان پیداست.','A white surface in a white frame, with rows of short vertical slits that show only by their shadows.')},
    {id:'cloth-1',title:t('پارچهٔ بلند','The long cloth'),category:'other',ratio:3,px:1500,img:'/site/i/scroll-1.jpg',
-    alt:t('پارچه‌ای بلند و سفید با پیکرهایی از نخ رنگی. یکی دستهٔ سینی بزرگ سبز و سوراخ‌داری را گرفته که گروهی روی آن لمیده‌اند؛ دیگران کنارش نشسته‌اند.','A long white cloth with figures in coloured thread. One holds the handle of a large green tray full of holes, on which a crowd is lying; others sit beside.')},
+    alt:t('پارچه‌ای بلند و سفید با پیکرهایی از نخ رنگی. یکی دستهٔ مگس‌کش سبز بزرگی را گرفته که گروهی روی آن لمیده‌اند؛ دیگران کنارش نشسته‌اند.','A long white cloth with figures in coloured thread. One holds the handle of a huge green fly swatter, on which a crowd is lying; others sit beside it.')},
    {id:'cloth-2',title:t('پارچهٔ بلند دوم','The second long cloth'),category:'other',ratio:3.125,px:1500,img:'/site/i/scroll-2.jpg',
     alt:t('پارچه‌ای بلند و سفید با ردیفی از پیکرها از نخ رنگی، بیشترشان نشسته، روی تکه‌های پارچهٔ سرخ، خاکستری و سبز.','A long white cloth with a row of figures in coloured thread, most of them seated, over pieces of red, grey and green fabric.')}],
   // a Persian title is not translated

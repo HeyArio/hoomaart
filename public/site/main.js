@@ -85,7 +85,7 @@ function alone(w, away, more = '') {
 
 // the first page: the way in, the names, a few works alone, and the person who invites
 function home() {
-  E = LEAD; const p = E.photo, v = p && (p[land.matches ? 'wide' : 'tall'] || p.tall || p.wide), w = p && E.works.find(x => x.id === p.work);
+  E = LEAD; laid = land.matches; const p = E.photo, v = p && (p[land.matches ? 'wide' : 'tall'] || p.tall || p.wide), w = p && E.works.find(x => x.id === p.work);
   if (p) $('lit').alt = T(p.alt); if (p) all('#pic picture').forEach((n, i) => { const k = i ? 'lit' : 'dark', a = p.tall || p.wide, b = p.wide || p.tall; n.firstElementChild.srcset = b[k] || b.lit; const m = n.lastElementChild; if (m.getAttribute('src') !== (a[k] || a.lit)) m.src = a[k] || a.lit });
   $('credit').textContent = w && known(w) ? `${en() ? 'Painting' : 'نقاشی'}: ${T(by(w))}` : '';
   const other = both('پشت این شیشه، <br>آثار دیگری هم بود.', 'Behind this glass, <br>there were other works.');
@@ -136,9 +136,10 @@ function others() {
 }
 
 /* ---------- a private viewing: the chosen work hangs beside the sentence ---------- */
-let want = null;                    // [evening, work]
+let want = null;                    // [evening, work]. Remembered as long as the tab is open: a phone may throw the page away while the guest is on WhatsApp, and keep the name and the number
+const chosen = () => { try { const [i, k] = sessionStorage.getItem('hooma-work').split('/'), e = EVENINGS.find(x => x.id === i), w = e.works.find(x => x.id === k); return w && [e, w] } catch {} };
 function viewing(quick) {
-  if (!want) want = [LEAD, LEAD.works.find(w => w.id === LEAD.show?.visit) || LEAD.works[0]];
+  want = want || chosen() || [LEAD, LEAD.works.find(w => w.id === LEAD.show?.visit) || LEAD.works[0]]; try { sessionStorage.setItem('hooma-work', want.map(x => x.id).join('/')) } catch {}
   E = want[0]; const w = want[1], box = $('v-art'), set = () => { box.innerHTML = frame(w, 'loading="lazy"') };
   $('v-work').textContent = T(spoken(w)); paintOn(box, E);
   $('pick').innerHTML = E.works.map(x => `<label><input type="radio" name="w" value="${esc(x.id)}" aria-label="${X(spoken(x))}${x.alt ? '. ' + X(x.alt) : ''}"${x === w ? ' checked' : ''}><img src="${tiny(x)}" data-full="${raw(x)}" alt="" loading="lazy" style="aspect-ratio:auto ${x.thumb ? 1 : x.ratio}"></label>`).join('');
@@ -190,7 +191,15 @@ function step() {
   show($('say'), 1 - q * 3); if (near) show(near, near.ready && q > .66 ? 1 : 0);   // the glass clears by itself in a moment (see .near-by): whoever stops half way never sees its posts shine through the painting
   shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
 }
-const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; bar(); step(); if (scrollY + innerHeight > root.scrollHeight - 8) all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(n => n.classList.add('lit-up')) }) } };
+// whoever turns the phone on the first page stands before the same thing afterwards: the same step of the walk, or the same room at the same height
+let stood = null, laid; const rooms = () => [...all('[data-p=home]>:not(#walk):not(#latest)'), ...all('#latest>*'), $('foot')];
+function stand() {
+  if (pg !== 'home' || laid !== land.matches) return;   // turned a moment ago, and not hung anew yet
+  const y = scrollY - $('walk').offsetTop, f = far(), m = innerHeight / 2; if (y < f) return stood = [-1, y / f];
+  const l = rooms(), i = l.findIndex(n => { const r = n.getBoundingClientRect(); return r.height && r.top <= m && r.bottom > m }); stood = i < 0 ? null : [i, (m - l[i].getBoundingClientRect().top) / l[i].offsetHeight];
+}
+function again([i, k]) { const n = rooms()[i]; jump(i < 0 ? $('walk').offsetTop + far() * k : scrollY + n.getBoundingClientRect().top + n.offsetHeight * k - innerHeight / 2) }
+const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; stand(); bar(); step(); if (scrollY + innerHeight > root.scrollHeight - 8) all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(n => n.classList.add('lit-up')) }) } };
 addEventListener('load', () => near && later(near.go));
 // the light over the garden comes on once, as soon as its picture is here
 let lit = false;
@@ -214,7 +223,7 @@ function where() {
   return e ? { p: 'evening', e, k: 'evening-' + e.id, w: e.works.find(w => w.id === m[2]) } : ['evenings', 'artists', 'hosts', 'visit', 'invitation'].includes(h) ? { p: h, k: h } : { p: 'home', k: 'home' };
 }
 const NAMES = { home: both('هوما آرت', 'Hooma Art'), evenings: both('شب‌ها', 'Evenings'), artists: both('برای هنرمندان', 'For artists'), hosts: both('میزبانی و حمایت', 'Host or sponsor'), visit: both('بازدید خصوصی', 'A private viewing'), invitation: NEXT_ONE };
-const named = r => { const t = r.w ? spoken(r.w) : r.e ? r.e.name : NAMES[r.k]; document.title = r.k === 'home' ? 'هوما آرت | Hooma Art' : en() ? `${capital(t.en)} | Hooma Art` : `${t.fa} | هوما آرت` };
+const named = r => { const p = r.e ? r.e.name : NAMES[r.k], t = r.w ? spoken(r.w) : p; $('main').setAttribute('aria-label', en() ? capital(p.en) : p.fa); document.title = r.k === 'home' ? 'هوما آرت | Hooma Art' : en() ? `${capital(t.en)} | Hooma Art` : `${t.fa} | هوما آرت` };
 let pg = where().p, here = where().k, fwd = false, inside = false, then = null; const been = {}, own = () => { try { history.scrollRestoration = 'manual' } catch {} }; own();   // the page remembers its own place
 
 function show(r) {
@@ -225,7 +234,7 @@ function show(r) {
   if (pg === 'visit') inRow();
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
 }
-const settle = () => { lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
+const settle = () => { lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); stand(); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
 $('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.contains('keys')) jump($('walk').offsetTop + far() * .84) });   // whoever walks with keys arrives before the glass at once
 let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
@@ -279,22 +288,26 @@ function good(name, tel) { let bad = null; const d = (latin(tel.value).split(/\p
 for (const k of ['a', 'v', 'i']) for (const i of ['who', 'tel']) $(`${k}-${i}`).addEventListener('input', e => right(e.target));
 async function post(form, data) {
   if (form.busy) return; form.busy = true; const b = form.querySelector('.gold'), out = form.querySelector('.done'), wa = t => `<a class="thin" href="${WA}">${t}</a>`, say = (fa, e) => Object.assign(out.dataset, { fa, en: e });   // in both languages, so that it follows the language button
-  b.disabled = true; b.textContent = en() ? 'Sending…' : 'در حال ارسال…'; out.textContent = '';
+  b.disabled = true; b.textContent = en() ? 'Sending…' : 'در حال ارسال…'; out.textContent = ''; const stop = new AbortController; let late;
   try {
-    const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data(), website: form.website.value, lang: en() ? 'en' : 'fa' }) });
+    const body = JSON.stringify({ ...data(), website: form.website.value, lang: en() ? 'en' : 'fa' }); late = setTimeout(() => stop.abort(), 25e3 + body.length / 8);   // a line that hangs is given up in the end, and the guest is told. A photograph may take longer
+    const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: stop.signal });
     if (r.ok) { form.reset(); form.classList.add('sent-off'); say('سپاسگزاریم.<br>پیام شما رسید.<br>با شما تماس می‌گیریم.', 'Thank you.<br>We have your message.<br>We will call you.'); form.dispatchEvent(new Event('gone')) }
     else if (r.status === 400) say('لطفاً نام و شمارهٔ تماس را کامل بنویسید.', 'Please add your name and phone number.');
     else if (r.status === 429) say(`درخواست‌های زیادی از این‌جا رسیده است. لطفاً کمی بعد دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `There have been many requests from here. Please try again a little later, or ${wa('message us on WhatsApp')}.`);
     else throw 0;
   } catch { say(`ارسال نشد. لطفاً دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `It could not be sent. Please try again, or ${wa('message us on WhatsApp')}.`) }
-  form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
+  clearTimeout(late); form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
   out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); if (form.id !== 'aform' && form.classList.contains('sent-off')) scrollTo({ top: 0, behavior: 'instant' }); out.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the answer is always in view, with the letter or the chosen work above it, and a phone's keyboard closes
 }
 // Enter on the phone's keyboard goes to the next empty line first, and sends after the last one
 addEventListener('keydown', e => { const i = e.target; if (e.key !== 'Enter' || e.isComposing || i.tagName !== 'INPUT' || !i.form) return; const L = [...i.form.querySelectorAll('input:not(.hp,[type=radio],[type=file])')], n = L.slice(L.indexOf(i) + 1).find(x => !x.value.trim()); if (n) { e.preventDefault(); n.focus() } });
+// in the sentence of a private viewing the line grows with the name or the number written on it
+const pen = document.createElement('canvas').getContext('2d'), grow = () => all('.sent input').forEach(i => { pen.font = getComputedStyle(i).font; i.style.width = `calc(${pen.measureText(i.value).width}px + .5em)` });
+$('vform').addEventListener('input', grow); addEventListener('resize', grow);
 const send = (id, k, data) => $(id).addEventListener('submit', e => { e.preventDefault(); if (good($(k + '-who'), $(k + '-tel'))) post(e.target, () => ({ role: 'viewing', name: $(k + '-who').value, phone: latin($(k + '-tel').value), ...data() })) });
 send('iform', 'i', () => ({ message: `درخواست دعوت: ${NEXT.name.fa}${$('i-by').value.trim() ? `، به معرفی ${$('i-by').value.trim()}` : ''}` }));
-send('vform', 'v', () => ({ message: `درخواست بازدید: ${spoken(want[1]).fa} (${want[1].id})` })); $('vform').addEventListener('gone', () => viewing(true));
+send('vform', 'v', () => ({ message: `درخواست بازدید: ${spoken(want[1]).fa} (${want[1].id})` })); $('vform').addEventListener('gone', () => { viewing(true); grow() });
 send('aform', 'a', () => ({ role: 'artist', link: $('a-link').value, message: mine ? 'هماهنگی دیدار در کارگاه، همراه با عکس اثر' : 'هماهنگی دیدار در کارگاه', ...(mine && { image: copy(mine) }) })); $('aform').addEventListener('gone', () => { mine?.remove(); mine = null; ofPhoto() });
 // an artist may add a photo of a work. It is read here and goes nowhere until the form is sent; a smaller copy is sent, a phone photo is far larger than anyone needs
 let mine = null; const ofPhoto = () => { const s = $('a-photo').querySelector('span'); s.textContent = mine ? (en() ? 'Choose another photo' : 'انتخاب عکسی دیگر') : (en() ? s.dataset.en : s.dataset.fa); $('a-own').hidden = !mine; const b = $('aform').querySelector('.send'), at = document.activeElement; b[mine ? 'before' : 'after']($('a-photo'), $('a-file-err')); if (at === $('a-file')) at.focus({ preventScroll: true }) };
@@ -321,12 +334,12 @@ function speak() {
 }
 all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
-  speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); step();
+  speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); grow(); step();
 });
 // whoever has begun to read the first page before this script came is left where they are
 const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(0) : settle(); if (where().w) look(where().w);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
 if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html
-land.addEventListener?.('change', () => { const e = E; home(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); step() });
+land.addEventListener?.('change', () => { const e = E, s = stood; home(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });
 }

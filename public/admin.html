@@ -28,7 +28,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 
 /* one letter: who wrote, what they wish, how to answer. A new one still has its marbled edge */
 .post{display:grid;gap:calc(18*var(--u));grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(350*var(--u))),1fr));align-items:start}
-.ltr{position:relative;color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(20*var(--u)) calc(24*var(--u)) calc(12*var(--u));overflow-wrap:anywhere;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.5)}
+.ltr{position:relative;overflow:hidden;color-scheme:light;color-scheme:only light;background:var(--sheet);color:var(--ink);padding:calc(20*var(--u)) calc(24*var(--u)) calc(12*var(--u));overflow-wrap:anywhere;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.5)}
 .ltr[data-st=new]{padding-inline-start:calc(38*var(--u))}
 .ltr[data-st=new]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(14*var(--u));background:#062a22 url(/site/i/m/marble-emerald.webp) 40% 30%/calc(420*var(--u)) auto}
 .ltr[data-st=done]{background:#e4e2da}
@@ -38,7 +38,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .ltr .said{white-space:pre-wrap;line-height:1.75}.ltr :is(.said,.of p){max-height:calc(330*var(--u));overflow:auto}   /* however much a stranger writes, the letters below stay near */
 .ltr .of{display:grid;grid-template-columns:auto 1fr;gap:calc(16*var(--u));align-items:center;margin-top:calc(8*var(--u))}
 .ltr .of img{width:auto;height:auto;max-width:calc(130*var(--u));max-height:calc(110*var(--u));box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.ltr .shot{display:block;margin-top:calc(12*var(--u))}.ltr .shot img{width:auto;height:auto;max-width:100%;max-height:calc(280*var(--u))}
+.ltr .shot{display:block;margin-top:calc(12*var(--u))}.ltr .shot img{width:100%;height:calc(230*var(--u));object-fit:contain;object-position:100% 50%}   /* its place is held before it is here: a number never moves away from under the finger */
 .ltr .more{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(20*var(--u));margin-top:calc(6*var(--u));font-size:calc(16*var(--u))}
 .ltr .thin{text-decoration-color:rgba(16,28,77,.4)}
 .reach{display:grid;grid-template-columns:minmax(max-content,1fr) 1fr;gap:calc(10*var(--u));margin:calc(16*var(--u)) 0 calc(8*var(--u))}
@@ -66,7 +66,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .hung-old>p{grid-column:1/-1;max-width:30em}
 .hung-old h3{font-weight:400;font-size:calc(18*var(--u));line-height:1.6}.hung-old small{display:block;line-height:1.7}
 .hung-old .do{margin:0;gap:0 calc(20*var(--u));font-size:calc(16*var(--u))}
-.paper{--pen:var(--ink);color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(26*var(--u)) calc(24*var(--u));margin-bottom:calc(36*var(--u));display:grid;gap:calc(18*var(--u)) calc(34*var(--u));scroll-margin-top:16px}
+.paper{--pen:var(--ink);color-scheme:light;color-scheme:only light;background:var(--sheet);color:var(--ink);padding:calc(26*var(--u)) calc(24*var(--u));margin-bottom:calc(36*var(--u));display:grid;gap:calc(18*var(--u)) calc(34*var(--u));scroll-margin-top:16px}
 .paper label.fld{margin:0}.paper label.fld>span,.paper small{color:#3b4570}
 .paper :is(textarea,select){display:block;width:100%;min-height:calc(46*var(--u));padding:calc(5*var(--u)) 0;border:0;border-bottom:1px solid;border-radius:0;outline:0;background:none;color:inherit;font:inherit;font-size:max(16px,calc(18*var(--u)));line-height:1.7}
 .paper select{-webkit-appearance:none;appearance:none;padding-inline-end:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23101c4d' stroke-width='1.3'/%3E%3C/svg%3E") 2px 50%/12px 8px no-repeat}
@@ -169,11 +169,11 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), latin = s => String(s ?? '').replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 15);
-const NOPIC = 'این فایل باز نشد. لطفاً عکس دیگری انتخاب کنید.', LOST = 'ارتباط با سایت برقرار نشد. لطفاً کمی بعد دوباره امتحان کنید.';
-const api = async (m, u, b) => { const r = await fetch(u, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); if (r.status === 401 && u !== '/api/admin/login') { door(); throw new Error('auth') } return r };
+const NOPIC = 'این فایل باز نشد. لطفاً عکس دیگری انتخاب کنید.', LOST = 'ارتباط با سایت برقرار نشد. لطفاً کمی بعد دوباره امتحان کنید.', OVER = 'زمان ورود شما تمام شده است.';
+const api = async (m, u, b) => { const r = await fetch(u, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); if (r.status === 401 && u !== '/api/admin/login') { door(); if (!u.endsWith('/logout')) $('#wrong').textContent = `${OVER}${m === 'GET' ? '' : ' این تغییر ثبت نشد.'} لطفاً دوباره وارد شوید.`; throw new Error('auth') } return r };
 let quiet; const note = t => { clearTimeout(quiet); $('#note').textContent = t; quiet = setTimeout(() => { $('#note').textContent = '' }, 5000) };
 // every change goes through here: what did not reach the site is said, never passed over
-const change = async (m, u, b, done) => { try { const r = await api(m, u, b); if (!r.ok) throw new Error(r.status); if (done) note(done); return true } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST); return false } };
+const change = async (m, u, b, done) => { try { const r = await api(m, u, b); if (r.status === 404 && u.includes('/submissions/')) { note('این درخواست پیش‌تر حذف شده است.'); loadSubs().catch(() => {}); return false } if (!r.ok) throw new Error(r.status); if (done) note(done); return true } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST); return false } };
 
 const ROLE = { artist: 'هنرمند', space: 'صاحب فضا', sponsor: 'حامی', collector: 'خریدار', viewing: 'بازدید یا دعوت', other: 'دیگر' }, ST = { new: 'تازه', contacted: 'تماس گرفته شد', done: 'بسته شد' };
 const CAT = { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ دستی', sculpture: 'مجسمه', calligraphy: 'خوشنویسی', other: 'دیگر' };
@@ -215,8 +215,8 @@ function wish(s) {
   if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: SHOWN.find(w => w.id === x.slice(i + 1, -1)) };
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
-// whoever writes two numbers is called at the first one
-const tel = p => (latin(p).split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)9\d{9})\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+// whoever writes two numbers is called at the first one, and the (0) of +44 (0)20 is not dialled
+const tel = p => (latin(p).replace(/^(\s*(?:\+|00)[\d\s-]+)\(0\)/, '$1').split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)9\d{9}|0[1-8]\d{9}(?=\d{8}))\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -245,7 +245,9 @@ function letters() {
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
   count();
 }
-async function loadSubs() { subs = await (await api('GET', '/api/admin/submissions')).json(); $('#came').textContent = ''; letters() }
+// a finger that is on the page already is faster than a slow line: then the list stays as it is, and only says that new ones have come
+let touched = false; for (const k of ['pointerdown', 'wheel', 'scroll', 'keydown']) addEventListener(k, () => { touched = true }, { capture: true, passive: true });
+async function loadSubs(soft) { const l = await (await api('GET', '/api/admin/submissions')).json(); if (soft && touched) return tell(l); subs = l; $('#came').textContent = ''; letters() }
 // a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
@@ -267,17 +269,20 @@ $('#subs').addEventListener('click', async e => {
 // only says that one has come: a list that moves by itself would make a finger call the wrong guest. The same when the owner comes
 // back from a call: the guest who was just called is still under the finger, to be marked
 let out = false; $('#subs').addEventListener('click', e => { if (e.target.closest('a')) out = true });
-document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; out ? news() : loadSubs().catch(() => {}); out = false });
+document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; out ? news() : loadSubs(true).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }); out = false });
 setInterval(() => { if (!document.hidden && !$('#app').hidden) news() }, 60000);
 async function news() {
-  try { const r = await fetch('/api/admin/submissions'), n = r.ok ? (await r.json()).filter(s => !subs.some(x => x.id === s.id)).length : 0; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>` } catch { }
+  try { const r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json()); else if (r.status === 401) $('#came').innerHTML = `<button type="button">${OVER}<u>ورود دوباره</u></button>` } catch { }
 }
+function tell(l) { const n = l.filter(s => !subs.some(x => x.id === s.id)).length; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>` }
 $('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); loadSubs().catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
 /* ---------- what is left of the first gallery ---------- */
 function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ data: c.toDataURL('image/jpeg', .9), ratio: c.width / c.height }) }; i.onerror = bad; i.src = u }) }
 const nameOf = id => { const a = artists.find(x => x.id === id); return a ? a.name.fa || a.name.en : '' }, titleOf = w => w.title.fa || w.title.en, join = a => a.filter(Boolean).map(esc).join('، ');
 const EDIT = '<div class="do"><button type="button" class="thin" data-edit>ویرایش</button><button type="button" class="thin" data-gone>حذف</button></div>';
+// the letters never wait for the old gallery to be whole: a list of it that is lost or damaged only says so in its own place
+const old = e => { if (e.message === 'auth') throw e; works = []; artists = []; $('#workList').innerHTML = $('#artistList').innerHTML = `<p>${LOST}</p>` };
 async function loadOld() {
   [works, artists] = await Promise.all(['/api/admin/works', '/api/artists'].map(async u => (await api('GET', u)).json()));
   $('#workList').innerHTML = works.map(w => `<article data-id="${esc(w.id)}"><img src="${esc(w.img)}" alt="" loading="lazy" style="aspect-ratio:auto ${+w.ratio || 1.5}"><h3>${esc(titleOf(w))}</h3><small>${join([nameOf(w.artistId) || w.artist.fa, CAT[w.category], w.w && `${fa(w.w)} × ${fa(w.h)} سانتی‌متر`])}</small><small>${join([w.price?.fa ? `قیمت: ${w.price.fa}` : 'قیمت ثبت نشده', !w.available && 'فروخته‌شده'])}</small>${EDIT}</article>`).join('') || '<p>اثری ثبت نشده است.</p>';
@@ -341,7 +346,7 @@ async function loadStudio() {
 
 // signed in already, or not yet
 async function open() {
-  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); await loadOld(); subs = await r.json(); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); loadStudio().catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
+  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); subs = await r.json(); await loadOld().catch(old); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); loadStudio().catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
 }
 open();
 }

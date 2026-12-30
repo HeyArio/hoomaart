@@ -21,7 +21,8 @@ const EVENTS = path.join(DATA, 'events.jsonl');
 const EVENT_TYPES = ['view', 'scan', 'wall', 'own'];
 if (!fs.existsSync(WORKS)) fs.copyFileSync(path.join(__dirname, 'data-seed', 'works.json'), WORKS);
 const SECRET_FILE = path.join(DATA, 'secret');
-if (!fs.existsSync(SECRET_FILE)) fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
+// an empty file, left behind by a full disk, would let anyone sign in
+if (!fs.existsSync(SECRET_FILE) || fs.readFileSync(SECRET_FILE, 'utf8').trim().length < 64) fs.writeFileSync(SECRET_FILE, crypto.randomBytes(32).toString('hex'), { mode: 0o600 });
 const SECRET = fs.readFileSync(SECRET_FILE, 'utf8').trim();
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -102,7 +103,12 @@ function body(req, limit) {
     req.on('error', left); req.on('close', left);
   });
 }
-const ip = (req) => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
+// A home line with IPv6 has more addresses than anyone can count, so only their first half, which is the line itself, is looked at.
+const ip = (req) => {
+  const a = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || ''; if (!a.includes(':') || a.includes('.')) return a;
+  const [h, t] = a.split('::'), g = h.split(':'), r = t ? t.split(':') : []; while (t !== undefined && g.length + r.length < 8) g.push('0');
+  return [...g, ...r].slice(0, 4).join(':');
+};
 const hits = new Map();
 function limited(key, max, windowMs) {
   const now = Date.now(); const a = (hits.get(key) || []).filter((t) => now - t < windowMs);
@@ -121,7 +127,9 @@ function authed(req) {
 const safeEq = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
 
 // ---- helpers
-const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069]/g, '').replace(/(\p{M}{3})\p{M}+/gu, '$1').trim().slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+// the last of the disk is kept for words. Older versions of Node cannot tell how much is free
+const room = () => { try { const d = fs.statfsSync(UP); return d.bavail * d.bsize > 2e8; } catch { return true; } };
 function saveImage(dataUrl, maxBytes) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || ''); if (!m) return null;
   const buf = Buffer.from(m[2], 'base64'); if (!buf.length || buf.length > maxBytes) return null;
@@ -195,8 +203,9 @@ const server = http.createServer(async (req, res) => {
           name: str(b.name, 120), phone: str(b.phone, 40), email: str(b.email, 160), city: str(b.city, 80), link: str(b.link, 300),
           message: str(b.message, 3000), work: str(b.work, 80), lang: b.lang === 'en' ? 'en' : 'fa', status: 'new' };
         if (!rec.name || !(rec.phone || rec.email)) return send(res, 400, { error: 'missing' });
-        if (b.image) rec.image = saveImage(b.image, 4e6) || undefined;
-        fs.appendFileSync(SUBS, '\n' + JSON.stringify(rec) + '\n'); // on a line of its own, even after one that was cut off
+        if (b.image && !room()) rec.message += '\n(عکسی هم فرستاده شد، اما روی سرور جا نبود و نگه داشته نشد.)';
+        else if (b.image) rec.image = saveImage(b.image, 4e6) || undefined;
+        fs.appendFileSync(SUBS, '\n' + JSON.stringify(rec) + '\n', { flush: true }); // on a line of its own, even after one that was cut off, and on the disk before the guest is thanked
         return send(res, 200, { ok: true });
       }
 
@@ -248,7 +257,8 @@ const server = http.createServer(async (req, res) => {
           if (req.method === 'DELETE') photo = all.splice(i, 1)[0].image;
           else if (b) { all[i].status = ['new', 'contacted', 'done'].includes(b.status) ? b.status : all[i].status; all[i].note = str(b.note, 1000); }
           else return send(res, 405, { error: 'method' });
-          writeSubs(all); if (photo) fs.unlink(path.join(UP, path.basename(photo)), () => {});   // "for ever" means the photograph too
+          if (photo) fs.rmSync(path.join(UP, path.basename(photo)), { force: true });   // "for ever" means the photograph too. It goes first: on a full disk that makes the room for writing
+          writeSubs(all);
           return send(res, 200, { ok: true });
         }
         if (req.method === 'POST' && p === '/api/admin/works') {
