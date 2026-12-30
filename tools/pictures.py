@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Makes the light copies of the site's pictures (needs Pillow). Run it after adding pictures to public/site/i:
      python3 tools/pictures.py public/site/i
-   i/m = for phones, i/l = for computers, i/t = thumbnails, which load first and give the painted eye its colours.
-   A picture without light copies still works: the page falls back to the original."""
+   i/m = for phones, i/l = for computers, i/t = thumbnails, which show first and fill the row of works on the visit page.
+   A picture without light copies still works: the page falls back to the original.
+   i/scene holds whole screens (the garden, a work under its own light, the picture a shared link shows). They are used as they are."""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 D = sys.argv[1]
-SKIP = ('s1', 's2', 's3', 'edge', 'eye', 'plaster', 'p-')
-SCENE = {'r-day': 1800, 'r-dusk': 1800, 'r-night': 1800, 'day': 1500, 'court': 1650, 'hall-empty': 1650, 'court-tall': 1125, 'gold-wall': 1650, 'gold-wall-tall': 1125}  # these fill a whole screen
+SKIP = ('p-',)
+SCENE = {'day': 1500, 'hall-empty': 1650}  # these fill a whole screen
 def one(f):
     n = os.path.splitext(f)[0]; im = ImageOps.exif_transpose(Image.open(os.path.join(D, f)))
     im = im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')
