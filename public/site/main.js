@@ -186,10 +186,10 @@ function step() {
   const wide = land.matches, pw = w * box[2] / 100, tw = wide ? Math.min(H * .6 * ratio, W * .8) : Math.min(W * .94, H * .52 * ratio), yc = H * (wide ? .43 : .4), z = tw / pw;
   const x0 = P.offsetLeft + w * at[0] / 100, y0 = P.offsetTop + h * at[1] / 100;
   P.style.transformOrigin = `${at[0]}% ${at[1]}%`; P.style.transform = q ? `translate3d(${(q * (W / 2 - x0)).toFixed(2)}px,${(q * (yc - y0)).toFixed(2)}px,0) scale(${(1 + (z - 1) * q).toFixed(4)})` : '';
-  $('court').classList.toggle('moving', q > 0 && q < 1); $('court').style.setProperty('--sides', clamp(q * 8).toFixed(2));
+  $('court').classList.toggle('moving', q > 0 && q < 1); const dark = clamp(q * 3 - 1.6), S = $('court').style; S.setProperty('--sides', clamp(q * 8).toFixed(2)); S.setProperty('--over', (y0 + q * (yc - y0) - pw * (1 + (z - 1) * q) / ratio / 2).toFixed(1) + 'px'); S.setProperty('--clear', 1 - dark);   // see .court::before
   const show = (n, o) => { o = clamp(o); n.style.opacity = o.toFixed(3); n.style.visibility = o ? 'visible' : 'hidden' }, foot = yc + tw / ratio / 2;
   show($('say'), 1 - q * 3); if (near) show(near, near.ready && q > .66 ? 1 : 0);   // the glass clears by itself in a moment (see .near-by): whoever stops half way never sees its posts shine through the painting
-  shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
+  shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${dark.toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
 }
 // letters can be larger than ours, a setting of many phones. The large words over the garden and at the glass keep their size then; only where the lines under them still lift
 // the first ones onto the painting, they shrink a little. And a room grows with its words
@@ -289,7 +289,7 @@ function house() {
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = false; leave() } });   // closed by the phone's own back gesture
 $('n-ask').onclick = () => { want = [E, now]; viewing(true); fwd = true; location.hash = 'visit' };
-const dir = () => en() ? 1 : -1; N.addEventListener('keydown', e => { if (/^Arrow(Left|Right)$/.test(e.key) && !atHome && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); turn((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
+const dir = () => en() ? 1 : -1; addEventListener('keydown', e => { if (up(N) && /^Arrow(Left|Right)$/.test(e.key) && !atHome && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); turn((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
 // a finger drawn sideways across the picture turns to the next work
 let from = null; $('n-art').addEventListener('touchstart', e => { from = e.touches.length === 1 && shape(now) !== 'long' && !atHome && (visualViewport?.scale || 1) < 1.05 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
 $('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) turn((x < 0 ? 1 : -1) * dir()) }, { passive: true });
