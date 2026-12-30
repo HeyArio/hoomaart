@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/icons/site.webmanifest">
 <link rel="preload" href="/site/lib/Sahel-VF.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site/style.css">
+<link rel="stylesheet" href="/site/style.css" onerror="const l=this.cloneNode();setTimeout(()=>this.replaceWith(l),1500)">
 <style>
 /* the owner's own page. It wears the site's clothes (site/style.css); here is only what it has to itself */
 #app{min-height:var(--h);padding:calc(92*var(--u)) max(var(--side),calc(50vw - 590*var(--u))) calc(70*var(--u))}
@@ -54,7 +54,8 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .end p{color:#8d2418}.end button{min-height:44px}.end button+button{color:var(--ink)}
 
 /* a word about what just happened */
-#note{position:fixed;z-index:12;inset:auto 0 calc(20*var(--u));width:fit-content;max-width:calc(100vw - 32px);margin-inline:auto;padding:calc(10*var(--u)) calc(22*var(--u));background:var(--sheet);color:var(--ink);box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.6);transition:opacity .4s}#note:empty{opacity:0;pointer-events:none;transition:none}
+#note,#came{position:fixed;z-index:12;inset:auto 0 calc(20*var(--u));width:fit-content;max-width:calc(100vw - 32px);margin-inline:auto;padding:calc(10*var(--u)) calc(22*var(--u));border:1px solid rgba(244,243,238,.45);background:var(--ink);color:#fff;box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.6);transition:opacity .4s}:is(#note,#came):empty{opacity:0;pointer-events:none;transition:none}
+#came{z-index:11;padding-block:0}#came button{min-height:max(44px,calc(50*var(--u)))}#came u{text-decoration-thickness:1px;text-underline-offset:calc(7*var(--u));margin-inline-start:calc(8*var(--u))}
 
 /* what is left of the first gallery */
 .old .thin{color:var(--text)}
@@ -157,6 +158,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 <section id="studio" hidden></section>
 </div>
 </main></div>
+<p id="came" role="status"></p>
 <p id="note" role="status"></p>
 <div id="labels"></div>
 
@@ -180,7 +182,7 @@ const SHOWN = (window.EVENINGS || []).flatMap(e => e.works);
 let subs = [], works = [], artists = [], editing = null;
 
 /* ---------- the door ---------- */
-function door() { $('#login').hidden = false; $('#app').hidden = true }
+function door() { $('#login').hidden = false; $('#app').hidden = true; $('#came').textContent = '' }
 $('#login form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, say = t => { $('#wrong').textContent = t }; say('');
   if (!f.password.value) { say('لطفاً رمز را بنویسید.'); return f.password.focus() }
@@ -226,7 +228,7 @@ function letters() {
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
   document.title = `${n.length ? `(${fa(n.length)}) ` : ''}مدیریت هوما آرت`;
 }
-async function loadSubs() { subs = await (await api('GET', '/api/admin/submissions')).json(); letters() }
+async function loadSubs() { subs = await (await api('GET', '/api/admin/submissions')).json(); $('#came').textContent = ''; letters() }
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
   const was = s.status; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`)) s.status = i.value; else s.status = was;
@@ -239,8 +241,14 @@ $('#subs').addEventListener('click', async e => {
   if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
   if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) { subs = subs.filter(s => s.id !== id); letters() }
 });
-// the page may lie open for days: when it is looked at again, new letters are fetched
+// the page may lie open for days. Looked at again, it fetches new letters at once. While it is in sight it asks every minute, and
+// only says that one has come: a list that moves by itself would make a finger call the wrong guest
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden && !$('#requests').hidden && !$('#subs [data-yes]')) loadSubs().catch(() => {}) });
+setInterval(async () => {
+  if (document.hidden || $('#app').hidden) return;
+  try { const r = await fetch('/api/admin/submissions'), n = r.ok ? (await r.json()).filter(s => !subs.some(x => x.id === s.id)).length : 0; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>` } catch { }
+}, 60000);
+$('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); loadSubs().catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
 /* ---------- what is left of the first gallery ---------- */
 function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ data: c.toDataURL('image/jpeg', .9), ratio: c.width / c.height }) }; i.onerror = bad; i.src = u }) }
