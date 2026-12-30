@@ -190,9 +190,11 @@ addEventListener('click', e => {
 /* ---------- the door ---------- */
 function door() { $('#login').hidden = false; $('#app').hidden = true; $('#came').textContent = '' }
 $('#login form').addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target, say = t => { $('#wrong').textContent = t }; say('');
+  e.preventDefault(); const f = e.target, b = f.querySelector('button'), say = t => { $('#wrong').textContent = t }, rest = on => { b.disabled = on; b.textContent = on ? 'در حال ورود…' : 'ورود' }; if (b.disabled) return; say('');
   if (!f.password.value) { say('لطفاً رمز را بنویسید.'); return f.password.focus() }
-  try { const r = await api('POST', '/api/admin/login', { password: f.password.value }); if (r.ok) { f.reset(); return open() } say(r.status === 429 ? 'چند بار رمز اشتباه نوشته شد. یک ربع بعد دوباره امتحان کنید.' : 'رمز درست نیست.'); f.password.select() } catch { say(LOST) }
+  rest(true);   // on a slow line the first letters take a while
+  try { const r = await api('POST', '/api/admin/login', { password: f.password.value }); if (r.ok) { await open(); f.reset() } else { say(r.status === 429 ? 'چند بار رمز اشتباه نوشته شد. یک ربع بعد دوباره امتحان کنید.' : 'رمز درست نیست.'); f.password.focus(); f.password.select() } } catch { say(LOST) }
+  rest(false);
 });
 $('#logout').addEventListener('click', async () => { if (await change('POST', '/api/admin/logout')) door() });
 
