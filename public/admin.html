@@ -35,7 +35,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .ltr p,.ltr small{color:#3b4570}
 .ltr .kind{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 calc(16*var(--u));font-size:calc(15*var(--u));line-height:1.7}
 .ltr h3{font-weight:300;font-size:calc(31*var(--u));line-height:1.45;margin:calc(2*var(--u)) 0 calc(4*var(--u))}
-.ltr .said{white-space:pre-wrap;line-height:1.75}
+.ltr .said{white-space:pre-wrap;line-height:1.75}.ltr :is(.said,.of p){max-height:calc(330*var(--u));overflow:auto}   /* however much a stranger writes, the letters below stay near */
 .ltr .of{display:grid;grid-template-columns:auto 1fr;gap:calc(16*var(--u));align-items:center;margin-top:calc(8*var(--u))}
 .ltr .of img{width:auto;height:auto;max-width:calc(130*var(--u));max-height:calc(110*var(--u));box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .ltr .shot{display:block;margin-top:calc(12*var(--u))}.ltr .shot img{width:auto;height:auto;max-width:100%;max-height:calc(280*var(--u))}
@@ -43,7 +43,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .ltr .thin{text-decoration-color:rgba(16,28,77,.4)}
 .reach{display:grid;grid-template-columns:minmax(max-content,1fr) 1fr;gap:calc(10*var(--u));margin:calc(16*var(--u)) 0 calc(8*var(--u))}
 .reach a{display:flex;align-items:center;justify-content:center;min-height:max(46px,calc(50*var(--u)));padding:calc(4*var(--u)) calc(6*var(--u));border:1px solid var(--ink);text-align:center;font-size:calc(17*var(--u));line-height:1.4;white-space:nowrap}
-.reach a:first-child{background:var(--ink);color:#fff}
+.reach a:first-child{background:var(--ink);color:#fff}.reach.long{grid-template-columns:1fr 1fr}.reach.long a{white-space:normal}   /* two numbers in one line of a form */
 .where{border:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 calc(16*var(--u));margin-top:calc(6*var(--u));border-top:1px solid rgba(16,28,77,.2);font-size:calc(15.5*var(--u))}
 .where label{position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer;color:#3b4570}
 .where input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
@@ -180,6 +180,13 @@ const CAT = { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ 
 const SHOWN = (window.EVENINGS || []).flatMap(e => e.works);
 let subs = [], works = [], artists = [], editing = null;
 
+/* ---------- the second of two quick taps at one place is ignored, as on the site: it would open what lies under the finger by then ---------- */
+let tap = [0, 0, 0];
+addEventListener('click', e => {
+  if (!e.detail) return; const t = Date.now(), again = t - tap[0] < 400 && Math.hypot(e.clientX - tap[1], e.clientY - tap[2]) < 40;
+  if (again) { e.preventDefault(); e.stopPropagation() } if (again || e.target.closest('a,button')) tap = [t, e.clientX, e.clientY];
+}, true);
+
 /* ---------- the door ---------- */
 function door() { $('#login').hidden = false; $('#app').hidden = true; $('#came').textContent = '' }
 $('#login form').addEventListener('submit', async e => {
@@ -201,12 +208,15 @@ addEventListener('hashchange', () => { part(); scrollTo(0, 0) });
 /* ---------- the letters ---------- */
 // what the site's own forms write (site/main.js) is taken apart again, so that each letter says plainly what is wished
 function wish(s) {
-  const m = s.message || ''; let x;
-  if ((x = /^درخواست دعوت:\s*([^،]*?)\s*(?:،\s*([\s\S]*))?$/.exec(m))) return { kind: `دعوت به ${x[1] || 'شب بعدی'}`, said: x[2] };
-  if ((x = /^درخواست بازدید:\s*([\s\S]*?)\s*\(([a-z0-9-]+)\)$/.exec(m))) return { kind: 'بازدید خصوصی', said: x[1], work: SHOWN.find(w => w.id === x[2]) };
-  return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: m };
+  // plain searches, no long patterns: a request of three thousand blanks would keep a pattern busy for seconds, and this page with it
+  const m = s.message || '', after = head => m.startsWith(head) ? m.slice(head.length).trim() : ''; let x, i;
+  const said = t => t.split('\n').map(l => l.trim()).filter((l, i, a) => l || a[i - 1]).join('\n');   // one empty line is enough
+  if ((x = after('درخواست دعوت:')) && (i = (x + '،').indexOf('،')) < 60) return { kind: `دعوت به ${x.slice(0, i).trim() || 'شب بعدی'}`, said: said(x.slice(i + 1)) };
+  if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: SHOWN.find(w => w.id === x.slice(i + 1, -1)) };
+  return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
-const tel = p => latin(p).replace(/[^\d+]/g, '').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)980(?=9)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+// whoever writes two numbers is called at the first one
+const tel = p => (latin(p).split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)9\d{9})\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -218,7 +228,7 @@ function letter(s) {
     + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
     + (s.work ? `<p>اثر: ${esc(old ? old.title.fa || old.title.en : s.work)}</p>` : '') + (s.image ? `<a class="shot" href="${esc(s.image)}" target="_blank" rel="noopener"><img src="${esc(s.image)}" alt="عکسی که فرستاده شده" loading="lazy"></a>` : '')
     + (s.link || s.email || s.city || s.lang === 'en' ? `<p class="more">${s.email ? `<a class="thin" dir="ltr" href="mailto:${esc(mail(s.email))}">${esc(s.email)}</a>` : ''}${s.link ? link(s.link) : ''}${s.city ? `<span>${esc(s.city)}</span>` : ''}${s.lang === 'en' ? '<span>از صفحهٔ انگلیسی</span>' : ''}</p>` : '')
-    + (s.phone ? `<div class="reach"><a href="tel:${esc(tel(s.phone))}" aria-label="تماس با ${esc(s.name)}"><bdi dir="ltr">${esc(s.phone)}</bdi></a><a href="https://wa.me/${esc(wa(s.phone))}" target="_blank" rel="noopener">واتس‌اپ</a></div>` : '')
+    + (s.phone ? `<div class="reach${s.phone.length > 18 ? ' long' : ''}"><a href="tel:${esc(tel(s.phone))}" aria-label="تماس با ${esc(s.name)}"><bdi dir="ltr">${esc(s.phone)}</bdi></a><a href="https://wa.me/${esc(wa(s.phone))}" target="_blank" rel="noopener">واتس‌اپ</a></div>` : '')
     + `<fieldset class="where"><legend class="sr">وضعیت این درخواست</legend>${Object.keys(ST).map(k => `<label><input type="radio" name="st-${esc(s.id)}" value="${k}"${k === s.status ? ' checked' : ''}><span>${ST[k]}</span></label>`).join('')}</fieldset>`
     + `<div class="end"><button type="button" data-del>حذف</button></div></article>`;
 }
@@ -239,26 +249,29 @@ async function loadSubs() { subs = await (await api('GET', '/api/admin/submissio
 // a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
-  const was = s.status; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`)) s.status = i.value; else { i.checked = false; const old = $(`[data-id="${id}"] [value="${was}"]`); if (old) old.checked = true }
-  const l = $(`[data-id="${id}"]`); if (l) l.dataset.st = s.status; count();
+  const n = s.n = (s.n || 0) + 1; s.open = (s.open || 0) + 1; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`) && n > (s.kept || 0)) { s.kept = n; s.status = i.value }
+  if (--s.open) return;   // marked twice in a hurry: once every answer is here, in whatever order, the letter shows the last mark that arrived
+  const l = $(`[data-id="${id}"]`); if (l) { l.dataset.st = s.status; all('[type=radio]', l).forEach(r => { r.checked = r.value === s.status }) } count();
 });
 // a letter is gone for good once it is deleted, so the question is asked where the finger is
 $('#subs').addEventListener('click', async e => {
   const b = e.target.closest('.end button'); if (!b) return; const c = b.closest('[data-id]'), end = b.parentNode, id = c.dataset.id;
   if ('del' in b.dataset) { end.innerHTML = '<p>برای همیشه حذف شود؟</p><button type="button" data-yes>بله، حذف شود</button><button type="button" data-no>نه</button>'; return end.lastChild.focus() }
   if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
-  if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) {
+  b.disabled = true; if (!await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) b.disabled = false; else {
     subs = subs.filter(s => s.id !== id); const box = c.parentNode, done = c.closest('details'), next = c.nextElementSibling || c.previousElementSibling; c.remove();
     if (!next) return letters(); if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`; count(); next.querySelector('input:checked')?.focus({ preventScroll: true });
   }
 });
 // the page may lie open for days. Looked at again, it fetches new letters at once. While it is in sight it asks every minute, and
-// only says that one has come: a list that moves by itself would make a finger call the wrong guest
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden && !$('#requests').hidden && !$('#subs [data-yes]')) loadSubs().catch(() => {}) });
-setInterval(async () => {
-  if (document.hidden || $('#app').hidden) return;
+// only says that one has come: a list that moves by itself would make a finger call the wrong guest. The same when the owner comes
+// back from a call: the guest who was just called is still under the finger, to be marked
+let out = false; $('#subs').addEventListener('click', e => { if (e.target.closest('a')) out = true });
+document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; out ? news() : loadSubs().catch(() => {}); out = false });
+setInterval(() => { if (!document.hidden && !$('#app').hidden) news() }, 60000);
+async function news() {
   try { const r = await fetch('/api/admin/submissions'), n = r.ok ? (await r.json()).filter(s => !subs.some(x => x.id === s.id)).length : 0; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>` } catch { }
-}, 60000);
+}
 $('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); loadSubs().catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
 /* ---------- what is left of the first gallery ---------- */

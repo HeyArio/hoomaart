@@ -11,7 +11,7 @@ let E = LEAD;                       // the evening whose page is open
 
 /* ---------- words ---------- */
 const en = () => root.lang === 'en', T = o => (en() ? o?.en || o?.fa : o?.fa || o?.en) || '', both = (fa, e) => ({ fa, en: e });
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), X = o => esc(T(o));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), X = o => esc(T(o)).replace(/(\d{1,2}|[۰-۹]{1,2}) (\p{L}+) (\d{4}|[۰-۹]{4})/gu, '$1\u00a0$2\u00a0$3');   // a date stays on one line
 const digits = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), num = n => en() ? String(n) : digits(n);
 const list = a => a.filter(Boolean).join(en() ? ', ' : '، ');
 const KIND = { painting: both('نقاشی', 'Painting'), photography: both('عکاسی', 'Photography'), print: both('چاپ دستی', 'Printmaking'), sculpture: both('مجسمه', 'Sculpture'), calligraphy: both('خوشنویسی', 'Calligraphy') };
@@ -25,7 +25,7 @@ const title = w => w.titled ? both(w.title.fa || w.title.en, w.title.en || w.tit
 const by = w => both(w.artist.fa || w.artist.en, w.artist.en || w.artist.fa), heading = w => known(w) ? by(w) : title(w);
 // the work as it is named inside a sentence
 const spoken = w => { const t = title(w); if (!known(w)) return t; const a = by(w); return w.titled ? both(`${t.fa}، اثر ${a.fa}`, `${t.en} by ${a.en}`) : both(`اثر ${a.fa}`, `a work by ${a.en}`) };
-const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `from ${E.name.en}` : `از آثار ${E.name.fa}`;
+const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `from ${whole(E.name.en)}` : `از آثار ${whole(E.name.fa)}`;
 // a message about one work, ready to send
 const WA = $('menu').querySelector('[href*="wa.me"]').href, chat = w => WA + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en} (${E.name.en}).` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa} (${E.name.fa}) بپرسم.`);
 const measure = w => w.w && w.h && (en() ? `${w.w} × ${w.h} cm` : `${digits(w.w)} × ${digits(w.h)} سانتی‌متر`);
@@ -44,7 +44,7 @@ const told = w => X(w.alt || spoken(w));
 const lite = (f, k) => f && /\/i\/[^/]+\.(jpe?g|png|webp)$/.test(f) ? f.replace(/([^/]+)\.\w+$/, `${k}/$1.webp`) : f;
 const raw = w => w.img || `/site/i/${w.id}.jpg`, tiny = w => w.thumb || lite(raw(w), 't');
 const pic = (f, alt = '', x = '') => `<picture><source media="(max-width:859px)" srcset="${lite(f, 'm')}"><img src="${lite(f, 'l')}" data-full="${f}" alt="${alt}" ${x}></picture>`;
-const frame = (w, x = '') => pic(raw(w), told(w), `${w.cut ? 'class="cut"' : 'class="shadow"'} style="--ar:${w.ratio};aspect-ratio:${w.ratio}${w.cut ? '' : `;background-image:url(${tiny(w)})`}" ${x}`);
+const frame = (w, x = '') => pic(raw(w), told(w), `${w.cut ? 'class="cut"' : 'class="shadow"'} style="--ar:${w.ratio};aspect-ratio:${w.ratio}${w.px ? `;--px:${w.px}px` : ''}${w.cut ? '' : `;background-image:url(${tiny(w)})`}" ${x}`);
 // a picture that does not arrive is asked for again, twice; then the original is tried, and names that were drawn are written out
 document.addEventListener('error', e => {
   const i = e.target; if (i.tagName !== 'IMG' || !i.getAttribute('src')) return; const d = i.dataset, n = d.again = (+d.again || 0) + 1, f = d.full;
@@ -60,8 +60,9 @@ const to = (w, e = E) => `#evening-${e.id}${w ? '/' + w.id : ''}`;
 const held = (e, o) => Date.now() > Date.parse(e.iso + 'T23:59:59+03:30') ? both(`${o.fa} برگزار شد`, `Held on ${o.en}`) : o;
 const last = s => s.split(' ').pop(), roster = e => { const a = [...(e.artists || [])]; return en() ? a.sort((x, y) => last(x.en).localeCompare(last(y.en))) : a };
 // the colour of an evening's walls, of the light on them, and the bare wall itself
-const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:${e.wall || '#17256f'} url(${e.plaster}) 50% 0/100% 100%` : ''}`;
-const paintOn = (n, e) => { n.style.setProperty('--wall', e.wall || '#17256f'); n.style.setProperty('--glow', e.glow || '150,160,190') };
+const dusk = h => `rgb(${[5, 9, 26].map((n, i) => Math.round(parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) * .4 + n * .6))})`;   // the wall where a light ends: six parts of the night's colour in ten
+const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--dusk:${dusk(e.wall || '#17256f')};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:url(${e.plaster}) 50% 0/100% 100% no-repeat border-box,${e.wall || '#17256f'} padding-box` : ''}`;
+const paintOn = (n, e) => paint(e).split(';').forEach(x => n.style.setProperty(...x.split(':')));
 const sign = e => e.letters?.sign ? `<img class="sign" src="${e.letters.sign}" alt="" width="350" height="122" loading="lazy">` : '';
 
 function names() {
@@ -78,7 +79,7 @@ function alone(w, away, more = '') {
   const s = E.scenes?.[w.id], wall = `style="${paint(E)}"`; if (!s) return `<section class="wall" ${wall}>${hang(w, away)}${more && `<div class="label facts">${more}</div>`}</section>`;
   const text = `<div class="face label">${label(w, away)}${more}</div>`, a = `<a${spot(w, away)} href="${to(w)}">`;
   return shape(w) === 'stand'
-    ? `<section class="on dim"><div class="mv">${a}<picture><source media="(min-width:600px)" srcset="${s.wide}"><img class="bg" src="${s.tall}" alt="${told(w)}" loading="lazy"></picture></a>${text}</div></section>`
+    ? `<section class="on dim"><div class="mv">${a}<picture><source media="(min-width:600px),(min-width:500px) and (max-height:500px)" srcset="${s.wide}"><img class="bg" src="${s.tall}" alt="${told(w)}" loading="lazy"></picture></a>${text}</div></section>`
     : `<section class="on onwall wallside dim" ${wall}><div class="mv">${a}<img class="bg" src="${s.tall}" alt="${told(w)}" loading="lazy"><img class="framed shadow" src="${s.framed}" alt="${told(w)}" loading="lazy" style="aspect-ratio:${s.ratio || w.ratio}"></a>${text}</div></section>`;
 }
 
@@ -144,8 +145,8 @@ function viewing(quick) {
   quick ? set() : (box.firstElementChild?.classList.add('swap'), setTimeout(set, still ? 0 : 260));
 }
 // the chosen work stands in the middle of the row
-function inRow() { const p = $('pick'), a = p.querySelector(':checked')?.parentNode.getBoundingClientRect(), b = p.getBoundingClientRect(); if (a) p.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2 }
-$('pick').addEventListener('change', e => { const at = $('pick').scrollLeft, id = e.target.value; want = [want[0], want[0].works.find(w => w.id === id)]; viewing(); $('pick').scrollLeft = at; $('pick').querySelector(':checked').focus({ preventScroll: true }); if (pg === 'visit') E = want[0] });
+function inRow(soft) { const p = $('pick'), a = p.querySelector(':checked')?.parentNode.getBoundingClientRect(), b = p.getBoundingClientRect(); if (a) p.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: soft && !still ? 'smooth' : 'auto' }) }
+$('pick').addEventListener('change', e => { const at = $('pick').scrollLeft, id = e.target.value; want = [want[0], want[0].works.find(w => w.id === id)]; viewing(); $('pick').scrollLeft = at; $('pick').querySelector(':checked').focus({ preventScroll: true }); inRow(true); if (pg === 'visit') E = want[0] });
 
 /* ---------- films: nothing loads before it is pressed, and one plays at a time ---------- */
 function reel(f, main) {
@@ -186,7 +187,7 @@ function step() {
   P.style.transformOrigin = `${at[0]}% ${at[1]}%`; P.style.transform = q ? `translate3d(${(q * (W / 2 - x0)).toFixed(2)}px,${(q * (yc - y0)).toFixed(2)}px,0) scale(${(1 + (z - 1) * q).toFixed(4)})` : '';
   $('court').classList.toggle('moving', q > 0 && q < 1); $('court').style.setProperty('--sides', clamp(q * 8).toFixed(2));
   const show = (n, o) => { o = clamp(o); n.style.opacity = o.toFixed(3); n.style.visibility = o ? 'visible' : 'hidden' }, foot = yc + tw / ratio / 2;
-  show($('say'), 1 - q * 3); if (near) show(near, near.ready ? q * 2.4 - 1.1 : 0);
+  show($('say'), 1 - q * 3); if (near) show(near, near.ready && q > .66 ? 1 : 0);   // the glass clears by itself in a moment (see .near-by): whoever stops half way never sees its posts shine through the painting
   shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
 }
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; bar(); step(); if (scrollY + innerHeight > root.scrollHeight - 8) all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(n => n.classList.add('lit-up')) }) } };
@@ -224,7 +225,7 @@ function show(r) {
   if (pg === 'visit') inRow();
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
 }
-const jump = y => { scrollTo({ top: y, behavior: 'instant' }); lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); bar(); step() };
+const settle = () => { lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
 $('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.contains('keys')) jump($('walk').offsetTop + far() * .84) });   // whoever walks with keys arrives before the glass at once
 let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
@@ -249,7 +250,7 @@ const M = $('menu'), N = $('near'); $('burger').onclick = () => lay(M, true); $(
 let now = null, atHome = false;
 const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
 function look(w) {
-  now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
+  now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room'); $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
   $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`;
   $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
@@ -259,8 +260,8 @@ const leave = () => { if (busy) return; if (atHome) return house(); inside ? his
 const turn = d => { if (busy) return; const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
   atHome = !atHome; const w = now, A = $('n-art'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
-  A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
-  $('n-d').textContent = en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست';
+  N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
+  $('n-d').innerHTML = `<span class="thin">${en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست'}</span>`;   // as high as the link it stands in for, so that nothing moves
 }
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = false; leave() } });   // closed by the phone's own back gesture
@@ -273,8 +274,8 @@ $('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) re
 /* ---------- writing to us. Every form goes to the site's own inbox (/api/submit), which the admin page lists ---------- */
 const latin = s => s.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 const wrong = (i, fa, e) => { const n = $(i.id + '-err'); Object.assign(n.dataset, { fa, en: e }); n.textContent = en() ? e : fa; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', i.id + '-err') }, right = i => { const n = $(i.id + '-err'); i.removeAttribute('aria-invalid'); n.textContent = ''; delete n.dataset.en };
-// an Iranian mobile number has eleven digits: with one missing or one too many, nobody could call the guest back
-function good(name, tel) { let bad = null; const d = latin(tel.value).replace(/\D/g, '').replace(/^(00)?980?(?=9)/, '0'); if (d.length < 8 || /^09(\d{0,8}|\d{10})$/.test(d)) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
+// an Iranian mobile number has eleven digits: with one missing or one too many, nobody could call the guest back. Words beside the number ("after 5") do not count
+function good(name, tel) { let bad = null; const d = (latin(tel.value).split(/\p{L}+/u).find(x => x.replace(/\D/g, '').length > 7) || '').replace(/\D/g, '').replace(/^(00)?980?(?=9)/, '0'); if (d.length < 8 || /^09(\d{0,8}|\d{10})$/.test(d)) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
 for (const k of ['a', 'v', 'i']) for (const i of ['who', 'tel']) $(`${k}-${i}`).addEventListener('input', e => right(e.target));
 async function post(form, data) {
   if (form.busy) return; form.busy = true; const b = form.querySelector('.gold'), out = form.querySelector('.done'), wa = t => `<a class="thin" href="${WA}">${t}</a>`, say = (fa, e) => Object.assign(out.dataset, { fa, en: e });   // in both languages, so that it follows the language button
@@ -320,8 +321,10 @@ all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
   speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); step();
 });
-speak(); root.classList.add('here'); show(where()); jump(0); if (where().w) look(where().w);
+// whoever has begun to read the first page before this script came is left where they are
+const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(0) : settle(); if (where().w) look(where().w);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
 if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html
 land.addEventListener?.('change', () => { const e = E; home(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); step() });
 }

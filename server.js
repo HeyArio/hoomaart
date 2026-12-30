@@ -98,8 +98,8 @@ function body(req, limit) {
       if (n > limit) { no(413, 'too large'); req.destroy(); } else if (held > 24e6 && n > 3e4) no(503, 'busy'); else parts.push(c); });
     req.on('end', () => { if (!parts) return; const all = Buffer.concat(parts); free();
       try { ok(JSON.parse(all.toString('utf8') || '{}')); } catch { bad(Object.assign(new Error('bad json'), { code: 400 })); } });
-    req.on('error', (e) => { if (parts) free(); bad(e); });
-    req.on('close', () => { if (parts) { free(); bad(Object.assign(new Error('left'), { code: 400 })); } });
+    const left = () => { if (parts) no(400, 'left'); };
+    req.on('error', left); req.on('close', left);
   });
 }
 const ip = (req) => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
@@ -121,12 +121,13 @@ function authed(req) {
 const safeEq = (a, b) => { const x = crypto.createHash('sha256').update(a).digest(), y = crypto.createHash('sha256').update(b).digest(); return crypto.timingSafeEqual(x, y); };
 
 // ---- helpers
-const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
+const str = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '');
 function saveImage(dataUrl, maxBytes) {
   const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl || ''); if (!m) return null;
   const buf = Buffer.from(m[2], 'base64'); if (!buf.length || buf.length > maxBytes) return null;
   const name = crypto.randomBytes(9).toString('hex') + '.' + (m[1] === 'jpeg' ? 'jpg' : m[1]);
-  fs.writeFileSync(path.join(UP, name), buf); return '/uploads/' + name;
+  const at = path.join(UP, name); try { fs.writeFileSync(at, buf); } catch (e) { fs.rmSync(at, { force: true }); throw e; }   // on a full disk, half a photograph would stay for good
+  return '/uploads/' + name;
 }
 const slug = (s) => str(s, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const ROLES = ['artist', 'space', 'sponsor', 'collector', 'viewing', 'other'];
@@ -187,7 +188,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST' && p === '/api/submit') {
         // On the evening all guests share the house's Wi-Fi, and a mobile network hides many people behind one address.
         // So the limit is wide for words, and narrow only for photographs, which are large: they are counted before they are read.
-        if (limited('s' + ip(req), 60, 3600e3) || (+req.headers['content-length'] > 3e4 && limited('p' + ip(req), 12, 3600e3))) return send(res, 429, { error: 'rate' });
+        if (limited('s' + ip(req), 60, 3600e3) || (!(+req.headers['content-length'] <= 3e4) && limited('p' + ip(req), 12, 3600e3))) return send(res, 429, { error: 'rate' });
         const b = await body(req, 6e6);
         if (b.website) return send(res, 200, { ok: true }); // honeypot
         const rec = { id: crypto.randomBytes(6).toString('hex'), at: new Date().toISOString(), role: ROLES.includes(b.role) ? b.role : 'other',
@@ -282,8 +283,9 @@ const server = http.createServer(async (req, res) => {
     if (/^\/site\/v\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
     return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|v|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
-    if (!res.headersSent) send(res, [400, 413, 503].includes(e.code) ? e.code : 500, { error: e.code ? e.message : 'server' });
-    if (!e.code) console.error(e);
+    const own = [400, 413, 503].includes(e.code);   // what this file itself refuses. Anything else, a full disk for example, is told to the log and not to a stranger
+    if (!res.headersSent) send(res, own ? e.code : 500, { error: own ? e.message : 'server' });
+    if (!own) console.error(e);
   }
 });
 server.listen(PORT, HOST, () => console.log(`Hooma Art on http://${HOST}:${PORT}${ADMIN_PASSWORD ? '' : '  (admin disabled: set ADMIN_PASSWORD)'}`));
