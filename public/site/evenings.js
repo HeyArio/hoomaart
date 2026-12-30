@@ -41,7 +41,7 @@ window.EVENINGS=[
    tall:{lit:s+'court.webp',dark:s+'court-dark.webp',near:s+'shore-near.webp',box:[35.286,45.297,38.157,0],at:[54.364,54.851]},
    wide:{lit:s+'court-wide.webp',dark:s+'court-wide-dark.webp',near:s+'shore-near.webp',box:[35.278,27.192,38.167,0],at:[54.19,45.89]}},
   letters:{names:'/site/i/names-first.svg',sign:'/site/i/sign-first.svg'},
-  lines:[t('آثار دوازده هنرمند، به ترتیب نام خانوادگی.','Works by twelve artists, in order of family name.'),t('حدود پنجاه مهمان هم بودند؛ نامشان نزد ما می‌ماند.','There were about fifty guests too. Their names stay with us.'),t('جمعه، چهارم دی‌ماه ۱۴۰۵، تهران','Friday, 25 December 2026, Tehran')],
+  lines:[t('آثار دوازده هنرمند، به ترتیب نام خانوادگی.','Works by twelve artists, in order of family name.'),t('حدود پنجاه مهمان هم بودند؛ نامشان نزد ما می‌ماند.','About fifty guests came. Their names stay with us.'),t('جمعه، چهارم دی‌ماه ۱۴۰۵، تهران','Friday, 25 December 2026, Tehran')],
   film:{id:'first-hall',ratio:.5625,length:'1:48',silent:true,one:true,name:t('سالن، پیش از آمدن مهمانان','The hall, before the guests came')},
   views:{name:t('نماهایی از سالن','Views of the hall'),list:[
    {img:'/site/i/view-mirror.jpg',ratio:1.3333,alt:t('دیواری روشن با یک اثر آینه‌ای در قاب سیاه. بازتاب نورش روی کف خاکستری افتاده است.','A lit wall with one work of mirror glass in a black frame. Its reflections lie across the grey floor.')},
@@ -68,7 +68,7 @@ window.EVENINGS=[
    {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013,
     alt:t('سیاه و سفید: شکلی مثل صخره یا تنهٔ درختی کهن با لبه‌های شکافته، از خط‌های نازک.','Black and white: a form like rock or the trunk of an old tree, its edges splintered, made of fine lines.')},
    {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.6516,img:'/site/i/bust-alone.webp',thumb:'/site/i/p-bust.webp',cut:true,
-    alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. روی سرش شیرها در نبردند.','A gold-coloured metal bust without eyes. Lions fight on a plate on its head.')},
+    alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. نام سلسله‌های تاریخ ایران روی سینه‌اش نوشته شده است و روی سرش، بر صفحه‌ای گرد، شیرها در نبردند.','A gold-coloured metal bust without eyes. The names of dynasties from Iran’s history are written across its chest, and lions fight on a round plate on its head.')},
    {id:'arm',title:t('اثر آویخته','The hanging work'),category:'other',ratio:.818,room:false,
     alt:t('برگی بلند، بالا صورتی و پایین زرد، آویخته در قابی سرخ و باز. پیکرهایی در هم پیچیده‌اند و بازویی سرخ با نخ‌های رنگی از قاب بیرون آمده است.','A tall sheet, pink above and yellow below, hanging in an open red frame. Figures are wound together, and a red arm with coloured threads reaches out of the frame.')},
    {id:'second-sheet',title:t('برگ دوم','The second sheet'),category:'other',year:'2025',ratio:1.384,
