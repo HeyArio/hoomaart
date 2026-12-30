@@ -220,7 +220,8 @@ function wish(s) {
 // the number that is dialled when a guest's number is pressed. It is written in many ways: with strokes or long dashes, the code of the city apart from it, the (0) of +44 (0)20, a second number or an extension behind the first
 const tel = p => {
   const s = latin(p).replace(/\p{Cf}/gu, '').replace(/\[/g, '(').replace(/\]/g, ')').replace(/^[^\d+]*\+?00(?=\D*[1-9])/, '+')
-    .replace(/^[^\d+]*([2-8]\d{3}[\s.-]?\d{4})(?:(?!داخل|ext)\D)+(0[1-8]\d)(?!\d|[\s().-]*[2-8](?:[\s.-]?\d){7}(?!\d))/i, '$2$1')   // 32000000 (026)
+    .replace(/^[^\d+]*([2-8](?:[\s.-]?\d){7})(?:(?!داخل|ext)\D)+021(?!\d)/i, '021$1')   // 22 33 44 55 (021)
+    .replace(/^[^\d+]*([2-8]\d(?:[\s.-]?\d\d){3})(?:(?:[\s.(]+|-)(0[1-8]\d)(?!\d|\)?[\s.-]?[2-8](?:[\s.-]?\d){7}(?!\d))|(?:(?!داخل|ext)\D)+(0[1-8]\d)(?!\d|(?:[\s().-]*|[\/_–—ـ])[2-8](?:[\s.-]?\d){7}(?!\d)))/i, '$2$3$1')   // 32000000 (026)
     .replace(/^(\D*0[1-8]\d)\D+(?=[2-8](?:[\s.-]?\d){7}(?!\d))/, '$1');   // 026، 32000000
   // a stroke, a dash or a second plus parts two numbers, or only the groups of one: the next number begins once the first can be whole
   const whole = /^\D*98/.test(s) ? 12 : /^\D*0/.test(s) ? 11 : /^\D*(\+|9)/.test(s) ? 10 : 8; let n = 0, k = 0;   // digits since the last stroke or dash, and in all
@@ -231,7 +232,7 @@ const tel = p => {
   }).split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || s)
     .replace(/^[^\d+]*(\+\s*(?:[17]|(?!39|22[569]|24[12]|378)[2-689]\d\d?))(?:[\s).-]*\(\s*0\s*\)|[\s).(-]+0(?=[\s.-]*[1-9]))/, '$1')   // behind the code of a country the zero falls away, but not in Italy and a few others
     .replace(/[^\d+]/g, '').replace(/^(\d{1,3})\+/, '+$1').replace(/(?!^)\+/g, '')
-    .replace(/^(\+?[1-9]\d{7,13})(?:0098|0)[1-9]\d{9}$/, '$1');   // no number has more than fifteen digits: the rest is a second one
+    .replace(/^(?!\+?98|9\d{19}$)(\+?[1-9]\d{7,13})(?:0098|0)[1-9]\d{9}$/, '$1');   // no number has more than fifteen digits: the rest is a second one
   for (const [r, to] of [
     [/^\+?(?:0?980?|0)([1-9]\d{9}).*$/, '+98$1'], [/^(9\d{9})(?:9\d{9}|[2-8]\d{7})?$/, '+98$1'],   // Iran; whatever follows is an extension or the next number
     [/^([2-8]\d{7})(?:9\d{9}|[2-8]\d{7})?$/, '+9821$1'],   // Tehran without its code
@@ -241,7 +242,7 @@ const tel = p => {
   return d;
 };
 // whoever gives a landline and a mobile is reached on WhatsApp at the mobile
-const wa = p => { const t = tel(p), m = /^\+98[1-8]/.test(t) && latin(p).match(/(?:^|\D)((?:\+?98[\s-]?0?|0)9(?:[\s.\/_–—ـ-]?\d){9})(?!\d)/); return (m ? tel(m[1]) : t).replace(/\D/g, '') };
+const wa = p => { const t = tel(p), m = /^\+98[1-8]/.test(t) && latin(p).replace(RegExp([...t.slice(5)].join('\\D*')), ';').match(/(?:^|\D)((?:\+?98[\s-]?0?|0)9(?:[\s.\/_–—ـ-]?\d){9})(?!\d)/); return (m ? tel(m[1]) : t).replace(/\D/g, '') };
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -299,6 +300,7 @@ $('#subs').addEventListener('click', async e => {
 // a letter that is no longer there leaves its place, the last of its group with the heading. The others are not sorted anew
 function drop(id) {
   gone.add(id); subs = subs.filter(s => s.id !== id); const c = $(`[data-id="${id}"]`); if (!c) return count();
+  if (!c.hidden) { c.style.visibility = 'hidden'; return count() }   // deleted on the other phone: its place stays empty until the next look, so that nothing slides under a finger
   const box = c.parentNode, done = c.closest('details'), next = c.nextElementSibling || c.previousElementSibling; c.remove();
   if (!next) { (done || box.previousElementSibling)?.remove(); box.remove() } else if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`;
   count(); if (next && document.activeElement === document.body) next.querySelector('input:checked')?.focus({ preventScroll: true });

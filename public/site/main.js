@@ -46,13 +46,15 @@ const raw = w => w.img || `/site/i/${w.id}.jpg`, tiny = w => w.thumb || lite(raw
 const pic = (f, alt = '', x = '') => `<picture><source media="(max-width:859px)" srcset="${lite(f, 'm')}"><img src="${lite(f, 'l')}" data-full="${f}" alt="${alt}" ${x}></picture>`;
 const frame = (w, x = '') => pic(raw(w), told(w), `${w.cut ? 'class="cut"' : 'class="shadow"'} style="--ar:${w.ratio};aspect-ratio:${w.ratio}${w.px ? `;--px:${w.px}px` : ''}${w.cut ? '' : `;background-image:url(${tiny(w)})`}" ${x}`);
 // a picture that does not arrive is asked for again, twice; then the original is tried, and names that were drawn are written out
-document.addEventListener('error', e => {
-  const i = e.target; if (i.tagName !== 'IMG' || !i.getAttribute('src')) return; const d = i.dataset, n = d.again = (+d.again || 0) + 1, f = d.full;
-  if (n < 3) setTimeout(() => { i.src = i.getAttribute('src') }, n * 1200);
+const retry = (i, n) => { if (i.naturalWidth || !i.isConnected) return; const q = u => u.split('?')[0] + '?' + n; if (i.parentNode?.tagName === 'PICTURE') i.parentNode.querySelectorAll('source').forEach(s => { s.srcset = q(s.srcset) }); i.src = q(i.getAttribute('src')) };   // Safari 26 asks again only for a new address
+const missing = i => {
+  if (i.tagName !== 'IMG' || !i.getAttribute('src')) return; const d = i.dataset, n = d.again = (+d.again || 0) + 1, f = d.full;
+  if (n < 3) setTimeout(retry, n * 1200, i, n);
   else if (f) { delete d.full; i.parentNode.querySelectorAll('source').forEach(s => s.remove()); i.src = f }
   else if (i.className === 'k') { i.previousElementSibling.className = 'plain'; i.remove() }
-  else i.classList.add('lost');   // now its description may be read in its place
-}, true);
+  else { i.classList.add('lost'); setTimeout(retry, n * 1200, i, n) }   // now its description may be read in its place; it is asked for now and then until the line is back
+};
+document.addEventListener('error', e => missing(e.target), true); for (const i of document.images) if (i.complete && !i.naturalWidth) missing(i);   // and those that failed before this script was here
 
 /* ---------- the parts of the pages that come from evenings.js ---------- */
 const to = (w, e = E) => `#evening-${e.id}${w ? '/' + w.id : ''}`;
@@ -61,7 +63,7 @@ const held = (e, o) => Date.now() > Date.parse(e.iso + 'T23:59:59+03:30') ? both
 const last = s => s.split(' ').pop(), roster = e => { const a = [...(e.artists || [])]; return en() ? a.sort((x, y) => last(x.en).localeCompare(last(y.en))) : a };
 // the colour of an evening's walls, of the light on them, and the bare wall itself
 const dusk = h => `rgb(${[5, 9, 26].map((n, i) => Math.round(parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) * .4 + n * .6))})`;   // the wall where a light ends: six parts of the night's colour in ten
-const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--dusk:${dusk(e.wall || '#17256f')};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:url(${e.plaster}) 50% 0/100% 100% no-repeat border-box,${e.wall || '#17256f'} padding-box` : ''}`;
+const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--dusk:${dusk(e.wall || '#17256f')};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:url(${e.plaster}) 50% 0/100% 100% no-repeat border-box,linear-gradient(#0000 35%,var(--night)) padding-box,${e.wall || '#17256f'} padding-box` : ''}`;
 const paintOn = (n, e) => paint(e).split(';').forEach(x => n.style.setProperty(...x.split(':')));
 const sign = e => e.letters?.sign ? `<img class="sign" src="${e.letters.sign}" alt="" width="350" height="122" loading="lazy">` : '';
 
@@ -83,18 +85,18 @@ function alone(w, away, more = '') {
     : `<section class="on onwall wallside dim" ${wall}><div class="mv">${a}<img class="bg" src="${s.tall}" alt="${told(w)}" loading="lazy"><img class="framed shadow" src="${s.framed}" alt="${told(w)}" loading="lazy" style="aspect-ratio:${s.ratio || w.ratio}"></a>${text}</div></section>`;
 }
 
-// the first page: the way in, the names, a few works alone, and the person who invites
+// the first page: the way in, the names, a few works alone, and the people behind it
 function home() {
   E = LEAD; laid = land.matches; const p = E.photo, v = p && (p[land.matches ? 'wide' : 'tall'] || p.tall || p.wide), w = p && E.works.find(x => x.id === p.work);
-  if (p) $('lit').alt = T(p.alt); if (p) all('#pic picture').forEach((n, i) => { const k = i ? 'lit' : 'dark', a = p.tall || p.wide, b = p.wide || p.tall; n.firstElementChild.srcset = b[k] || b.lit; const m = n.lastElementChild; if (m.getAttribute('src') !== (a[k] || a.lit)) m.src = a[k] || a.lit });
+  if (p) $('lit').alt = T(p.alt); if (p) all('#pic picture').forEach((n, i) => { const k = i ? 'lit' : 'dark', a = p.tall || p.wide, b = p.wide || p.tall; const m = n.lastElementChild; if (m.getAttribute('src').split('?')[0] !== (a[k] || a.lit)) { n.firstElementChild.srcset = b[k] || b.lit; m.src = a[k] || a.lit } });
   $('credit').textContent = w && known(w) ? `${en() ? 'Painting' : 'نقاشی'}: ${T(by(w))}` : '';
   const other = both('پشت این شیشه، <br>آثار دیگری هم بود.', 'Behind this glass, <br>there were other works.');
   $('glass').innerHTML = !w ? `<h2 class="mid">${T(other)}</h2>` : known(w) ? `<div class="label">${label(w, true)}</div><p class="more">${T(other).replace('<br>', '')}</p>`
     : `<h2 class="mid">${T(other)}</h2><a class="thin" href="${to(w)}">${esc(T(nth(w)))}${en() ? ', ' : '، '}${esc(shownAt())}</a>`;
   const show = (E.show?.home || []).map(id => E.works.find(x => x.id === id)).filter(Boolean), every = `<a class="thin" href="${to()}">${en() ? `More works from ${E.name.en}` : `آثار دیگر ${E.name.fa}`}</a>`;
   $('latest').innerHTML = names() + show.map((x, i) => alone(x, true, i === show.length - 1 ? every : '')).join('');
-  const o = window.WHO || {}, full = ['words', 'name', 'role'].every(k => o[k]?.fa && o[k].en); $('who').hidden = !full;
-  if (full) $('who').innerHTML = `<svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><blockquote>${T(o.line) ? `<p class="big">${X(o.line)}</p>` : ''}<p>${X(o.words)}</p></blockquote>${o.sign ? `<img src="${esc(o.sign)}" alt="" loading="lazy">` : ''}<p class="who">${X(o.name)}<br>${X(o.role)}</p>`;
+  const o = window.WHO || {}, us = (o.people || []).filter(x => x.name?.fa && x.name.en); $('who').hidden = !us.length;
+  $('who').innerHTML = `<svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><h2 class="sr">${en() ? 'The founders of Hooma Art' : 'بنیان‌گذاران هوما آرت'}</h2>${T(o.line) ? `<p>${X(o.line)}</p>` : ''}<ul>${us.map(x => `<li><b class="big">${X(x.name)}</b>${T(x.role) ? `<span>${X(x.role)}</span>` : ''}</li>`).join('')}</ul>`;
   placeNear(v, w);
 }
 
@@ -287,14 +289,14 @@ let now = null, atHome = false;
 const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
 // under a tablet's work stand the name with the longest link, and the kind with the others (form 0). A name too long for that has the shorter ones beside it (1), or the line to itself (2), or everything stands one below the other (3): the first that fits
 let form = 0; const share = () => { const l = N.lastElementChild; if (!atHome) form = 0; do N.dataset.form = form; while (form < 3 && l.scrollWidth > l.clientWidth && ++form) }, shared = () => up(N) && share();
-addEventListener('resize', shared); new ResizeObserver(() => requestAnimationFrame(shared)).observe($('n-t'));   // the letters may come after the work
+addEventListener('resize', shared); new ResizeObserver(() => requestAnimationFrame(shared)).observe($('n-t')); document.fonts?.forEach(f => f.loaded.then(shared, () => {}));   // the letters may come after the work
 function look(w) {
   now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
   $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
   $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
-function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
+function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = opener?.hash === to(w) && opener.getClientRects().length ? opener : $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
 const leave = () => { if (busy) return; if (atHome) return house(); ours = true; inside ? history.back() : location.replace(to()) };
 const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
@@ -328,7 +330,7 @@ async function post(form, data) {
     else throw 0;
   } catch { say(`ارسال نشد. لطفاً دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `It could not be sent. Please try again, or ${wa('message us on WhatsApp')}.`) }
   clearTimeout(late); form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
-  out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); if (form.id !== 'aform' && form.classList.contains('sent-off')) scrollTo({ top: 0, behavior: 'instant' }); out.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the answer is always in view, with the letter or the chosen work above it, and a phone's keyboard closes
+  out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); if (form.id !== 'aform' && form.classList.contains('sent-off')) scrollTo({ top: 0, behavior: 'instant' }); if (form.id === 'aform') $('top').classList.add('gone'); out.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the answer is always in view, with the letter or the chosen work above it, and a phone's keyboard closes
 }
 // Enter on the phone's keyboard goes to the next empty line first, and sends after the last one
 addEventListener('keydown', e => { const i = e.target; if (e.key !== 'Enter' || e.isComposing || i.tagName !== 'INPUT' || !i.form) return; const L = [...i.form.querySelectorAll('input:not(.hp,[type=radio],[type=file])')], n = L.slice(L.indexOf(i) + 1).find(x => !x.value.trim()); if (n) { e.preventDefault(); n.focus() } });
@@ -367,7 +369,10 @@ all('.lang').forEach(b => b.onclick = () => {
   speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); grow(); put = null; stand(); step();
 });
 // whoever has begun to read the first page before this script came is left where they are
-const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(0) : settle(); if (where().w) look(where().w);
+// a phone that let the page sleep, or comes back from WhatsApp, loads it again: one stands where one stood
+let left = {}; try { if (performance.getEntriesByType('navigation')[0].type !== 'navigate') left = JSON.parse(sessionStorage.getItem('hooma-left')) || {} } catch {}
+for (const t of ['pagehide', 'visibilitychange']) addEventListener(t, () => { try { sessionStorage.setItem('hooma-left', JSON.stringify({ [here]: Math.round(scrollY) })) } catch {} });
+const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(left[here] || 0) : settle(); if (where().w) look(where().w);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
 land.addEventListener?.('change', () => { const e = E, s = stood; home(); watch(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });

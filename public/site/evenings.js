@@ -85,9 +85,10 @@ window.EVENINGS=[
     alt:t('پارچه‌ای بلند و سفید با ردیفی از پیکرها از نخ رنگی، بیشترشان نشسته، روی تکه‌های پارچهٔ سرخ، خاکستری و سبز.','A long white cloth with a row of figures in coloured thread, most of them seated, over pieces of red, grey and green fabric.')}],
   // a Persian title is not translated
   artists:[['محمد احصایی','Mohammad Ehsaei','بدون عنوان','Untitled'],['حمید پازوکی','Hamid Pazouki','از یک مجموعهٔ خصوصی','From a private collection'],['محبوبه خان‌بابایی','Mahboobeh Khanbabaei','بدون عنوان','Untitled'],['پارمیس خوشنویس','Parmis Khoshnevis','دو اثر بدون عنوان','Two untitled works'],['سوده داود','Soudeh Davoud','از یک مجموعهٔ خصوصی','From a private collection'],['بابک سلیمانی','Babak Soleimani','منظومه شمسی','Solar System'],['قدرت‌الله عاقلی','Ghodratollah Agheli','از یک مجموعهٔ خصوصی','From a private collection'],['مهسا عرب‌زاده','Mahsa Arabzadeh','سرخی من از تو'],['احسان گرمسیری','Ehsan Garmsiri','از مجموعهٔ «تبر»','From the Tabar series'],['پیمان مهدی‌زاده','Peyman Mehdizadeh','بدون عنوان، اکریلیک روی بوم','Untitled, acrylic on canvas'],['شیرین میرجمالی','Shirin Mirjamali','سرخی من از تو'],['هیچا','Hicha','بدون عنوان','Untitled']].map(a=>({...t(a[0],a[1]),work:t(a[2],a[3]||a[2])}))}];
-// Who is behind Hooma Art: a page of its own on the first page, just before the artists. It stays hidden until name, role and words
-// are all filled in, in both languages, by the person themselves. line is one large sentence above the words, sign a picture of the signature.
-window.WHO={line:t('',''),words:t('',''),name:t('',''),role:t('',''),sign:''};
+// Who is behind Hooma Art: a page of its own on the first page, just before the artists. people are named with their role, in both
+// languages; without a name the page is hidden. line is the one sentence above the names, in the voice of the house: never words put into somebody's mouth.
+window.WHO={line:t('نام شما نزد ما می‌ماند. این هم نام ما.','Your name stays with us. Here are ours.'),
+ people:[{name:t('نیوشا نیکزاد','Niusha Nikzad'),role:t('بنیان‌گذار','Founder')},{name:t('سامان سالور','Saman Salour'),role:t('هم‌بنیان‌گذار','Co-founder')}]};
 // the evening still to come: no date is shown until there is one
 window.NEXT={name:t('شب بعدی','the next evening')};
 // the evening the first page opens on to
