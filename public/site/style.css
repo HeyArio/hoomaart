@@ -10,10 +10,12 @@
 @media(min-width:860px) and (min-height:501px){:root{--u:clamp(.9px,var(--h)/820,1.35px);--side:clamp(40px,5vw,96px)}}
 
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:rgba(208,168,87,.16)}
+a,button{touch-action:manipulation}   /* two quick taps do not enlarge the page; two fingers still do, and so do two taps on a work seen close by */
 html{background:var(--night);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--night);color:var(--text);font:400 calc(17*var(--u))/1.8 Sahel,'Sahel Latin',Tahoma,sans-serif;overflow-x:clip}
 :root[lang=en] body{line-height:1.6}
 img{display:block;max-width:none}ul,ol{list-style:none}
+.shadow,.cut,.placed{color:transparent}.lost{color:inherit}   /* the description of a work is not shown while its picture is on the way */
 button,a,input{color:inherit;font:inherit}button{background:none;border:0;cursor:pointer}a{text-decoration:none}
 :focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:6px}.gold,.skip{--ring:var(--text)}.card .gold{--ring:#14322a}.js:not(.keys) :focus-visible,#main:focus{outline-color:transparent}
 [hidden]{display:none!important}
@@ -43,7 +45,7 @@ small{font-size:calc(15*var(--u))}
 .two{display:flex;flex-wrap:wrap;gap:0 calc(30*var(--u))}
 /* the one button that is gold: it stands only where a guest writes to us */
 .gold{display:flex;align-items:center;justify-content:center;width:100%;min-height:calc(56*var(--u));padding:calc(8*var(--u)) calc(20*var(--u));background:var(--gold);color:#0b1026;font-weight:500;font-size:calc(18*var(--u));line-height:1.5;text-align:center;transition:background .3s}
-@media(hover:hover){.gold:hover{background:#dfbd74}}.gold:disabled{opacity:.6;cursor:default}
+@media(hover:hover){.gold:hover{background:#dfbd74}}.gold:disabled{opacity:.6;cursor:default}@media(forced-colors:active){.gold{border:1px solid}}
 
 /* the light. A room is dim until it is reached, then its light comes on, once. .on is set in main.js */
 .dim::after{content:"";position:absolute;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s .1s var(--ease)}
@@ -57,9 +59,11 @@ small{font-size:calc(15*var(--u))}
 .tools{display:flex;align-items:center;gap:calc(20*var(--u))}
 .tools button,.bar button{min-height:44px;font-size:calc(17*var(--u))}
 .lang{font-size:calc(15*var(--u))!important;opacity:.85}
+/* a finger needs more room than two letters: the button answers around its words as well */
+.lang,.bar button{position:relative}.lang::after,.bar button::after{content:"";position:absolute;inset:calc(-3*var(--u)) calc(-17*var(--u))}.bar button::after{inset:0 calc(-9*var(--u))}
 /* on the way back up it returns on a strip of night */
 .top.back{position:fixed;min-height:calc(62*var(--u));padding-block:calc(6*var(--u));background:rgba(5,9,26,.975);transform:none;transition:transform .35s var(--ease)}
-.top.back.gone{transform:translateY(-101%)}
+.top.back.gone{transform:translateY(-101%)}.keys .top.back.gone:focus-within{transform:none}
 @media(min-width:1000px){.top nav{display:flex;gap:clamp(18px,2.4vw,44px);margin-inline-start:auto;font-size:calc(16*var(--u))}.top nav a{padding:10px 0;white-space:nowrap}.top nav [aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u))}#burger{display:none}}
 
 .page{animation:in .5s var(--ease)}@keyframes in{from{opacity:0}}
@@ -159,7 +163,7 @@ main{transition:opacity .2s}.leaving main{opacity:0}
 /* a card on marbled paper. The paper is for invitations only */
 .letter{position:relative;display:grid;place-items:center;min-height:min(var(--h),calc(844*var(--u)));padding:calc(48*var(--u)) calc(24*var(--u));background:#062a22 url(i/m/marble-emerald.webp) 50% 50%/cover}
 .letter::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 35%,rgba(0,0,0,.55))}
-.card{position:relative;z-index:1;width:100%;max-width:calc(400*var(--u));padding:calc(34*var(--u)) calc(24*var(--u)) calc(30*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(20*var(--u));background:var(--sheet);color:#14322a;text-align:center;box-shadow:0 calc(26*var(--u)) calc(60*var(--u)) rgba(0,0,0,.66),0 2px 6px rgba(0,0,0,.4)}
+.card{position:relative;z-index:1;color-scheme:light;width:100%;max-width:calc(400*var(--u));padding:calc(34*var(--u)) calc(24*var(--u)) calc(30*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(20*var(--u));background:var(--sheet);color:#14322a;text-align:center;box-shadow:0 calc(26*var(--u)) calc(60*var(--u)) rgba(0,0,0,.66),0 2px 6px rgba(0,0,0,.4)}
 [data-pg=invitation] .top .crown{display:none}   /* one crown is enough: the card has it */
 .card .crown{width:calc(43*var(--u));height:calc(19*var(--u));fill:var(--brass)}
 .card :is(h1,h2){font-weight:300;font-size:calc(29*var(--u));line-height:1.5;text-wrap:balance}
@@ -180,7 +184,7 @@ input:not([type=radio],[type=file]):focus{border-bottom-width:2px;padding-bottom
 input[aria-invalid]{border-color:#ff9c8f}
 .err{color:#ffb4a9;font-size:calc(15*var(--u));line-height:1.6}.err:empty,.done:empty{display:none}
 .send{margin-top:calc(26*var(--u));width:100%}.send p{margin-top:calc(12*var(--u));font-size:calc(15*var(--u));line-height:1.75}
-.done{font-size:calc(19*var(--u))}
+.done{margin-top:calc(16*var(--u));font-size:calc(19*var(--u))}.done:focus{outline:0}.done .thin{display:inline;padding-block:calc(8*var(--u))}.card .thin{text-decoration-color:rgba(20,50,42,.45)}
 .sent-off :is(.fld,.err,.send,fieldset,.sent,.lines){display:none}
 .card form{width:100%;display:grid;gap:calc(14*var(--u))}.card .lines{text-align:start}
 .card label.fld>span{color:#33524a}.card input[aria-invalid]{border-color:#a3261a}.card .err{color:#a3261a}
@@ -279,6 +283,7 @@ figcaption{display:flex;justify-content:space-between;margin-top:calc(10*var(--u
 .hall{position:relative;height:clamp(calc(560*var(--u)),var(--h),calc(844*var(--u)));overflow:hidden}
 .hall picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hall::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(rgba(5,9,26,.62),rgba(5,9,26,0) 22%,rgba(5,9,26,0) 45%,rgba(5,9,26,.86) 84%,var(--night))}
+@media(min-width:860px){.hall::before{background:linear-gradient(rgba(5,9,26,.92),rgba(5,9,26,0) 24%,rgba(5,9,26,0) 45%,rgba(5,9,26,.86) 84%,var(--night))}}   /* the menu's words lie on the lamp there */
 .hall h1{position:absolute;z-index:2;inset:auto var(--side) calc(34*var(--u))}
 @media(min-width:860px){.hall{height:var(--h)}.hall .big{font-size:calc(58*var(--u))}.hall .big br{display:none}.hall h1{max-width:calc(620*var(--u))}}
 
@@ -352,4 +357,15 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .near.wide{display:block}.near.wide .bar{padding-inline:var(--side)}.near .cloth{position:static;height:auto;padding:0}.near .cloth img{height:calc(var(--h) - 100*var(--u))}.near .cloth+.label{padding:calc(10*var(--u)) var(--side) calc(20*var(--u))}
 }
 
-@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* a window under 320 is a phone whose guest has enlarged the page: there the words really grow. The opening, the hall and the bars, whose words lie on a picture, keep their size */
+@media(max-width:319px){
+ :root{--u:1px;--side:16px}
+ .top,.court,.hall,.bar{--u:calc(100vw/390);--side:calc(26*var(--u));font-size:calc(17*var(--u))}
+ .names{--v:calc(100vw/390)}html[lang=fa] .names .about p{white-space:normal}.sign{max-width:100%;height:auto!important}
+ .on{height:auto}.mv{position:relative;inset:auto;transform:none;padding-top:132vw}.onwall .mv{padding-top:119vw}.bg{left:0;width:100%;height:calc(100vw*844/390)}
+ .face,.onwall .face{position:relative;top:auto;left:auto;width:auto;margin:0 var(--side) 40px}
+ .hung img{max-width:100%;height:auto}.near .hung img,.near .home .room{max-height:none}.near .cloth img{height:44vw;max-width:none}
+ .letter{padding-inline:8px}.card{padding-inline:14px}.card :is(h1,h2){font-size:min(29px,10vw)}
+}
+
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.dim::after{display:none}.court .lit{opacity:1!important}}

@@ -27,7 +27,7 @@ const by = w => both(w.artist.fa || w.artist.en, w.artist.en || w.artist.fa), he
 const spoken = w => { const t = title(w); if (!known(w)) return t; const a = by(w); return w.titled ? both(`${t.fa}، اثر ${a.fa}`, `${t.en} by ${a.en}`) : both(`اثر ${a.fa}`, `a work by ${a.en}`) };
 const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `shown at ${E.name.en}` : `از آثار ${E.name.fa}`;
 // a message about one work, ready to send
-const chat = w => $('menu').querySelector('[href*="wa.me"]').href + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en} (${E.name.en}).` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa} (${E.name.fa}) بپرسم.`);
+const WA = $('menu').querySelector('[href*="wa.me"]').href, chat = w => WA + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en} (${E.name.en}).` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa} (${E.name.fa}) بپرسم.`);
 const measure = w => w.w && w.h && (en() ? `${w.w} × ${w.h} cm` : `${digits(w.w)} × ${digits(w.h)} سانتی‌متر`);
 const capital = s => s && s[0].toUpperCase() + s.slice(1);
 // the lines under the name. away: the work is shown outside its own evening's page, so the evening is named too
@@ -50,6 +50,7 @@ document.addEventListener('error', e => {
   if (n < 3) setTimeout(() => { i.src = i.getAttribute('src') }, n * 1200);
   else if (f) { delete d.full; i.parentNode.querySelectorAll('source').forEach(s => s.remove()); i.src = f }
   else if (i.className === 'k') { i.previousElementSibling.className = 'plain'; i.remove() }
+  else i.classList.add('lost');   // now its description may be read in its place
 }, true);
 
 /* ---------- the parts of the pages that come from evenings.js ---------- */
@@ -58,7 +59,7 @@ const to = (w, e = E) => `#evening-${e.id}${w ? '/' + w.id : ''}`;
 const held = (e, o) => Date.now() > Date.parse(e.iso + 'T23:59:59+03:30') ? both(`${o.fa} برگزار شد`, `Held on ${o.en}`) : o;
 const last = s => s.split(' ').pop(), roster = e => { const a = [...(e.artists || [])]; return en() ? a.sort((x, y) => last(x.en).localeCompare(last(y.en))) : a };
 // the colour of an evening's walls, of the light on them, and the bare wall itself
-const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:var(--wall) url(${e.plaster}) 50% 0/100% 100%` : ''}`;
+const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:${e.wall || '#17256f'} url(${e.plaster}) 50% 0/100% 100%` : ''}`;
 const paintOn = (n, e) => { n.style.setProperty('--wall', e.wall || '#17256f'); n.style.setProperty('--glow', e.glow || '150,160,190') };
 const sign = e => e.letters?.sign ? `<img class="sign" src="${e.letters.sign}" alt="" width="350" height="122" loading="lazy">` : '';
 
@@ -206,25 +207,25 @@ let pg = where().p, here = where().k, fwd = false, inside = false, then = null; 
 
 function show(r) {
   pg = r.p; here = r.k; E = r.e || (pg === 'visit' && want ? want[0] : LEAD); named(r); if (pg === 'evening' && $('eve').dataset.id !== E.id) { $('eve').dataset.id = E.id; evening() }
-  all('.page').forEach(n => n.hidden = n.dataset.p !== pg); root.dataset.pg = pg; all('.sent-off').forEach(n => { n.classList.remove('sent-off'); n.querySelector('.done').textContent = '' });
+  all('.page').forEach(n => n.hidden = n.dataset.p !== pg); root.dataset.pg = pg; all('.sent-off').forEach(n => n.classList.remove('sent-off')); all('.done').forEach(n => { n.textContent = ''; delete n.dataset.en });
   const n = pg === 'evening' ? 'evenings' : pg; all('nav a[href^="#"]').forEach(a => a.hash === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(x => reach.observe(x));
   if (pg === 'visit') inRow();
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
 }
 const jump = y => { scrollTo({ top: y, behavior: 'instant' }); lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); bar(); step() };
-let busy = false;
+let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
   own(); const r = where(); if (busy) return; if (r.k === here) { fwd = false; if (r.w) look(r.w); else { inside = false; away() } named(r); return }
   busy = true; if (!fwd || !r.w) inside = false; up(M) && lay(M, false); up(N) && away(true); been[here] = scrollY; const y = fwd ? 0 : been[r.k] || 0; fwd = false;
   if (!still) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
-  show(r); jump(y); root.classList.remove('leaving'); $('main').focus({ preventScroll: true }); if (r.w) look(r.w); then?.(); then = null; busy = false; if (where().k !== here) route();
+  show(r); jump(y); root.classList.remove('leaving'); (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; then?.(); then = null; busy = false; if (where().k !== here) route();
 }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.id === 'skip') return; const k = a.hash.slice(1); fwd = true;
   if (a.id === 'a-peers') then = () => $('who-hung')?.scrollIntoView();
-  if (k.includes('/')) inside = true; else if (k === here) { e.preventDefault(); fwd = false; up(M) && lay(M, false); scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' }) }
+  if (k.includes('/')) { inside = true; opener = a } else if (k === here) { e.preventDefault(); fwd = false; up(M) && lay(M, false); scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' }) }
 });
 $('skip').onclick = e => { e.preventDefault(); $('main').focus() };
 $('to-meet').onclick = () => { $('meet').scrollIntoView({ behavior: still ? 'instant' : 'smooth' }) };
@@ -261,15 +262,17 @@ const wrong = (i, fa, e) => { $(i.id + '-err').textContent = en() ? e : fa; i.se
 function good(name, tel) { let bad = null; if (latin(tel.value).replace(/\D/g, '').length < 8) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
 for (const k of ['a', 'v', 'i']) for (const i of ['who', 'tel']) $(`${k}-${i}`).addEventListener('input', e => right(e.target));
 async function post(form, data) {
-  if (form.busy) return; form.busy = true; const b = form.querySelector('.gold'), out = form.querySelector('.done'), say = (fa, e) => out.textContent = en() ? e : fa; b.disabled = true; say('در حال ارسال…', 'Sending…');
+  if (form.busy) return; form.busy = true; const b = form.querySelector('.gold'), out = form.querySelector('.done'), wa = t => `<a class="thin" href="${WA}">${t}</a>`, say = (fa, e) => Object.assign(out.dataset, { fa, en: e });   // in both languages, so that it follows the language button
+  b.disabled = true; b.textContent = en() ? 'Sending…' : 'در حال ارسال…'; out.textContent = '';
   try {
     const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data(), website: form.website.value, lang: en() ? 'en' : 'fa' }) });
-    if (r.ok) { form.reset(); form.classList.add('sent-off'); say('ممنون از شما. به‌زودی با شما تماس می‌گیریم.', 'Thank you. We will call you soon.'); out.scrollIntoView({ block: 'center', behavior: 'instant' }); form.dispatchEvent(new Event('gone')) }
+    if (r.ok) { form.reset(); form.classList.add('sent-off'); say('ممنون از شما. به‌زودی با شما تماس می‌گیریم.', 'Thank you. We will call you soon.'); form.dispatchEvent(new Event('gone')) }
     else if (r.status === 400) say('لطفاً نام و شمارهٔ تماس را کامل بنویسید.', 'Please add your name and phone number.');
-    else if (r.status === 429) say('درخواست‌های زیادی از این‌جا رسیده است. لطفاً کمی بعد دوباره امتحان کنید یا در واتس‌اپ پیام بدهید.', 'There have been many requests from here. Please try again a little later, or message us on WhatsApp.');
+    else if (r.status === 429) say(`درخواست‌های زیادی از این‌جا رسیده است. لطفاً کمی بعد دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `There have been many requests from here. Please try again a little later, or ${wa('message us on WhatsApp')}.`);
     else throw 0;
-  } catch { say('ارسال نشد. لطفاً دوباره امتحان کنید یا در واتس‌اپ پیام بدهید.', 'It could not be sent. Please try again, or message us on WhatsApp.') }
-  form.busy = false; b.disabled = false;
+  } catch { say(`ارسال نشد. لطفاً دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `It could not be sent. Please try again, or ${wa('message us on WhatsApp')}.`) }
+  form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
+  out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); out.scrollIntoView({ block: 'center', behavior: 'instant' });   // the answer is always in view, and a phone's keyboard closes
 }
 const send = (id, k, data) => $(id).addEventListener('submit', e => { e.preventDefault(); if (good($(k + '-who'), $(k + '-tel'))) post(e.target, () => ({ role: 'viewing', name: $(k + '-who').value, phone: latin($(k + '-tel').value), ...data() })) });
 send('iform', 'i', () => ({ message: `درخواست دعوت: ${NEXT.name.fa}${$('i-by').value.trim() ? `، به معرفی ${$('i-by').value.trim()}` : ''}` }));
@@ -282,6 +285,15 @@ const copy = (m, max = 1800) => { const k = Math.min(1, max / Math.max(m.natural
 
 /* ---------- the ring round a link is for people who use a keyboard; a finger does not need it ---------- */
 addEventListener('keydown', () => root.classList.add('keys'), true); addEventListener('pointerdown', () => root.classList.remove('keys'), true);
+
+/* ---------- some guests tap twice: the second tap must neither undo the first nor open what lies under the finger by then ---------- */
+let tap = [0, 0, 0];
+addEventListener('click', e => {
+  if (!e.detail) return;   // a key was pressed, not the glass
+  const t = Date.now(), b = e.target.closest('a,button'), again = t - tap[0] < 400 && Math.hypot(e.clientX - tap[1], e.clientY - tap[2]) < 40;
+  if (again) { e.preventDefault(); e.stopPropagation() }
+  if (again || b && !b.matches('#n-next,#n-prev')) tap = [t, e.clientX, e.clientY];   // next and previous may be tapped as fast as one likes
+}, true);
 
 /* ---------- language, and the start ---------- */
 function speak() {
