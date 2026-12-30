@@ -199,21 +199,22 @@ function fit() {
   const over = near ? P.offsetTop + P.offsetHeight * at[1] / 100 + P.offsetWidth * box[2] / 200 / ratio - s.offsetTop - h.offsetTop : 0; h.style.transform = over > 0 ? `scale(${(1 - over / h.offsetHeight).toFixed(3)})` : '';
   all('.on .face').forEach(f => { const n = f.closest('.on'); n.style.minHeight = ''; const r = n.getBoundingClientRect(), more = f.getBoundingClientRect().bottom + f.offsetWidth * .13 - r.bottom; if (r.height && more > 0) n.style.minHeight = r.height + more + 'px' });
 }
+if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html. Before everything else that listens here: what stands in the middle is found again only in a page that has its new height
 const fits = new ResizeObserver(fit), watch = () => { fits.disconnect(); [$('say'), ...all('.on .face')].forEach(n => fits.observe(n)) }; addEventListener('resize', fit);
 // whoever turns the phone stands before the same thing afterwards: the same step of the walk, the same work at the same height, the same line of a text
 let stood = null, laid, wide, put, calm, shaken = false; const rooms = () => [...all('[data-p=home]>:not(#walk):not(#latest)'), ...all('#latest>*'), $('foot')];
 function stand() {
   if (shaken || pg === 'home' && laid !== land.matches || scrollY === put) return;   // turned a moment ago, and not hung anew yet, or nobody has moved since
   put = null; const y = scrollY - $('walk').offsetTop, f = far(), m = innerHeight / 2; if (y < f || scrollY < 2) return stood = [-1, f && y / f];
-  const off = n => { const r = n.getBoundingClientRect(); return r.height < 4 ? 1e6 : Math.max(r.top - m, m - r.bottom, 0) }, next = l => [...l].reduce((a, b) => off(b) < off(a) ? b : a), l = pg === 'home' ? rooms() : [document.querySelector(`[data-p=${pg}]`), $('foot')];
-  let n = next(l); while (pg !== 'home' && n.children.length && !n.matches('.hang,.on,.past,figure,p,h1,h2,li,label')) { const c = next(n.children); if (off(c) > 1e5) break; n = c }
-  const r = n.getBoundingClientRect(), p = Math.min(Math.max(m, r.top), r.bottom); stood = [pg === 'home' ? l.indexOf(n) : n, (p - r.top) / r.height, (m - p) / innerHeight];
+  const off = n => { const r = n.getBoundingClientRect(); return r.height < 4 ? 1e6 : Math.max(r.top - m, m - r.bottom, 0) + Math.max(r.left - innerWidth / 2, innerWidth / 2 - r.right, 0) / 1e3 }, next = l => [...l].reduce((a, b) => off(b) < off(a) ? b : a), l = pg === 'home' ? rooms() : [document.querySelector(`[data-p=${pg}]`), $('foot')];
+  let n = next(l); while (pg !== 'home' && n.children.length && !n.matches('.hang,.on,.past,figure,p,h1,h2,li,label')) { const c = next(n.matches('.strip') ? all('figure', n) : n.children); if (off(c) > 1e5) break; n = c }
+  const r = n.getBoundingClientRect(), p = Math.min(Math.max(m, r.top), r.bottom); stood = [pg === 'home' ? l.indexOf(n) : n, (p - r.top) / r.height, (m - p) / innerHeight, off(document.activeElement) > m];
 }
 function again(s) {
   const [i, k, g] = s, n = i === -1 ? null : i.nodeType ? i : rooms()[i], r = n?.getBoundingClientRect(); if (n && !r.height) return;
   jump(n ? scrollY + r.top + r.height * k + innerHeight * (g - .5) : $('walk').offsetTop + far() * k); stood = s; put = scrollY;
 }
-const writes = () => document.activeElement?.matches('input:not([type=radio],[type=file])');   // a keyboard on the glass changes the window too: whoever writes is left alone
+const writes = () => !stood[3] && document.activeElement?.matches('input:not([type=radio],[type=file])');   // a keyboard on the glass changes the window too: whoever writes, and has the field in sight, is left alone
 const keep = () => { if (stood && !writes() && (wide === root.clientWidth ? scrollY === put : pg !== 'home' || !shaken)) again(stood) };   // the first page is hung anew first, see the end
 addEventListener('resize', () => {
   shaken = true; keep(); requestAnimationFrame(keep); clearTimeout(calm);   // Safari gives the window its new shape before it says how wide it is
@@ -359,12 +360,11 @@ function speak() {
 }
 all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
-  speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); grow(); step();
+  speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); grow(); put = null; stand(); step();
 });
 // whoever has begun to read the first page before this script came is left where they are
 const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(0) : settle(); if (where().w) look(where().w);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
-if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html
 land.addEventListener?.('change', () => { const e = E, s = stood; home(); watch(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });
 }

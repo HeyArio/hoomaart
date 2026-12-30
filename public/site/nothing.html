@@ -19,6 +19,7 @@ body{display:flex;flex-direction:column;min-height:var(--h);position:relative;--
 .none{margin-top:auto;padding:calc(var(--h)*.31 + 200*var(--u)) var(--side) calc(52*var(--u))}
 .none p span{display:inline-block}   /* the line breaks only where the sentence pauses */
 .none p{margin:calc(8*var(--u)) 0 calc(18*var(--u));max-width:calc(420*var(--u))}
+@media(min-width:600px) and (max-width:859px) and (min-height:501px){.nail,.none{--u:clamp(1px,var(--h)/800,1.32px);font-size:calc(17*var(--u))}}   /* half a laptop's screen: all links in one view */
 @media(min-width:860px) and (min-height:501px){
  body{--x:42%;--y:40%}[dir=rtl] body{--x:58%}
  .none{align-self:flex-end;width:calc(330*var(--u));margin-inline-end:max(var(--side),calc(50vw - 560*var(--u)));padding:calc(120*var(--u)) 0 calc(var(--h)*.24)}

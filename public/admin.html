@@ -188,7 +188,7 @@ addEventListener('click', e => {
 }, true);
 
 /* ---------- the door ---------- */
-function door() { $('#login').hidden = false; $('#app').hidden = true; $('#came').textContent = '' }
+function door() { $('#login').hidden = false; $('#app').hidden = true; came('') }
 $('#login form').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, b = f.querySelector('button'), say = t => { $('#wrong').textContent = t }, rest = on => { b.disabled = on; b.textContent = on ? 'در حال ورود…' : 'ورود' }; if (b.disabled) return; say('');
   if (!f.password.value) { say('لطفاً رمز را بنویسید.'); return f.password.focus() }
@@ -217,8 +217,22 @@ function wish(s) {
   if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: SHOWN.find(w => w.id === x.slice(i + 1, -1)) };
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
-// whoever writes two numbers is called at the first one, and the (0) of +44 (0)20 is not dialled
-const tel = p => (latin(p).replace(/((?:\+|00)(?!\s*39)[\d\s)-]{1,6})\(0\)/, '$1').split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)(?:9\d{9}|[1-8]\d{9}(?=\d{8})))\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+// the number that is dialled when a guest's number is pressed. It is written in many ways: a stroke or a long dash after the city code, the (0) of +44 (0)20, a second number or an extension behind the first
+const tel = p => {
+  let n = 0;   // the digits so far: after eight of them a stroke, a long dash or a new plus begins the next number
+  const s = latin(p).replace(/\p{Cf}/gu, '').replace(/\[/g, '(').replace(/\]/g, ')').replace(/\d|[+\/_–—ـ]|\s-\s(?=(?:\D*\d){8})/g, c => /\d/.test(c) ? (n++, c) : n > 7 ? ';' + c : c === '+' ? c : '-');
+  const d = (s.split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || s)
+    .replace(/^[^\d+]*((?:\+|00)\s*(?:[17]|(?!39|225|24[12]|378)[2-689]\d\d?))(?:[\s).-]*\(\s*0\s*\)|[\s).(-]+0(?=[\s.-]*[1-9]))/, '$1')   // behind the code of a country the zero falls away, but not in Italy
+    .replace(/[^\d+]/g, '').replace(/^(\d{1,3})\+/, '+$1').replace(/(?!^)\+/g, '').replace(/^00/, '+');
+  for (const [r, to] of [
+    [/^(?:\+?980?|0)([1-9]\d{9}).*$/, '+98$1'], [/^(9\d{9})(?:0?9\d{9})?$/, '+98$1'],                                // Iran; whatever follows is an extension or the next number
+    [/^([2-8]\d{7})(?:0\d{10}|[2-8]\d{7})?$/, '+9821$1'], [/^([2-8]\d{7})0([1-8]\d)$/, '+98$2$1'],                       // Tehran without its code, or with it behind
+    [/^\+390(3\d{9})$/, '+39$1'], [/^[1-9]\d{10,14}$/, '+$&']                                                       // an Italian mobile with (0); a foreign number without its plus
+  ]) if (r.test(d)) return d.replace(r, to);
+  return d;
+};
+// whoever gives a landline and a mobile is reached on WhatsApp at the mobile
+const wa = p => { const t = tel(p), m = /^\+98[1-8]/.test(t) && latin(p).match(/(?:^|\D)((?:\+?98[\s-]?0?|0)9(?:[\s.-]?\d){9})(?!\d)/); return (m ? tel(m[1]) : t).replace(/\D/g, '') };
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -247,40 +261,48 @@ function letters() {
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
   count();
 }
-// whoever looks at the page may be aiming at a number by now, even without touching it. So new letters come in only at once and at the top; otherwise the list stays as it is, and only says that new ones have come
+// whoever looks at the page may be aiming at a number by now, even without touching it. So the list is drawn anew only at once and at the top; otherwise it stays as it is, and only says that new letters have come
 let touched = false; for (const k of ['pointerdown', 'wheel', 'scroll', 'keydown']) addEventListener(k, () => { touched = true }, { capture: true, passive: true });
+let fresh = []; const gone = new Set();   // new letters not shown yet; and letters deleted here, which a slower answer must not bring back
 async function loadSubs(back) {
-  const l = await (await api('GET', '/api/admin/submissions')).json(), still = back && (touched || scrollY > 200 || Date.now() - back > 600);
-  if (still && (tell(l) || touched)) return; subs = l; $('#came').textContent = ''; letters();
+  const at = Date.now(), r = await api('GET', '/api/admin/submissions'); if (!r.ok) throw new Error(r.status); const l = await r.json();
+  if (back && (touched || scrollY > 200 || Date.now() - back > 600)) return tell(l, at); subs = l.filter(s => !gone.has(s.id)); fresh = []; came(''); letters();
 }
 // a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
   const n = s.n = (s.n || 0) + 1; s.open = (s.open || 0) + 1; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`) && n > (s.kept || 0)) { s.kept = n; s.status = i.value }
-  if (--s.open) return;   // marked twice in a hurry: once every answer is here, in whatever order, the letter shows the last mark that arrived
-  const l = $(`[data-id="${id}"]`); if (l) { l.dataset.st = s.status; all('[type=radio]', l).forEach(r => { r.checked = r.value === s.status }) } count();
+  s.when = Date.now(); if (!--s.open) mark(s);   // marked twice in a hurry: once every answer is here, in whatever order, the letter shows the last mark that arrived
 });
+function mark(s) { const l = $(`[data-id="${s.id}"]`); if (l) { l.dataset.st = s.status; all('[type=radio]', l).forEach(r => { r.checked = r.value === s.status }) } count() }
 // a letter is gone for good once it is deleted, so the question is asked where the finger is
 $('#subs').addEventListener('click', async e => {
   const b = e.target.closest('.end button'); if (!b) return; const c = b.closest('[data-id]'), end = b.parentNode, id = c.dataset.id;
   if ('del' in b.dataset) { end.innerHTML = '<p>برای همیشه حذف شود؟</p><button type="button" data-yes>بله، حذف شود</button><button type="button" data-no>نه</button>'; return end.lastChild.focus() }
   if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
-  b.disabled = true; if (!await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) b.disabled = false; else {
-    subs = subs.filter(s => s.id !== id); const box = c.parentNode, done = c.closest('details'), next = c.nextElementSibling || c.previousElementSibling; c.remove();
+  // it leaves at once, the last of its group with the heading, and not when the answer comes: by then the finger is on the way to the next number
+  const box = c.parentNode, done = c.closest('details'), leave = on => { b.disabled = c.hidden = on; if (!all('[data-id]:not([hidden])', box).length || !on) for (const n of [box, done || box.previousElementSibling]) if (n) n.hidden = on };
+  leave(true); if (!await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) leave(false); else {
+    gone.add(id); subs = subs.filter(s => s.id !== id); const next = c.nextElementSibling || c.previousElementSibling; c.remove();
     if (!next) return letters(); if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`; count(); next.querySelector('input:checked')?.focus({ preventScroll: true });
   }
 });
 // the page may lie open for days. Looked at again, it fetches new letters at once. While it is in sight it asks every minute, and
 // only says that one has come: a list that moves by itself would make a finger call the wrong guest. The same when the owner comes
-// back from a call: the guest who was just called is still under the finger, to be marked
-let out = false; $('#subs').addEventListener('click', e => { if (e.target.closest('a')) out = true });
-document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; if (out) news(); else { letters(); loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }) } out = false });
+// back from a call, also the second or third time: for half an hour the guest who was just called is still under the finger, to be marked
+let out = 0; $('#subs').addEventListener('click', e => { if (e.target.closest('a')) out = Infinity });
+document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; if (Date.now() - out < 18e5 || subs.some(s => s.open)) { out = Math.min(out, Date.now()); return news() } letters(); loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }) });
 setInterval(() => { if (!document.hidden && !$('#app').hidden) news() }, 60000);
 async function news() {
-  try { const r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json()); else if (r.status === 401) $('#came').innerHTML = `<button type="button">${OVER}<u>ورود دوباره</u></button>` } catch { }
+  try { const at = Date.now(), r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json(), at); else if (r.status === 401) { fresh = []; came(`${OVER}<u>ورود دوباره</u>`) } } catch { }
 }
-function tell(l) { const n = l.filter(s => !subs.some(x => x.id === s.id)).length; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>`; return n }
-$('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); loadSubs().catch(e => { if (e.message !== 'auth') note(LOST) }) });
+// what was asked for at a certain moment: marks set on another phone are shown in their place, except on a letter that was marked here since; new letters wait to be looked at
+function tell(l, at) {
+  for (const s of subs) { const x = l.find(x => x.id === s.id); if (x && x.status !== s.status && !s.open && !(s.when > at)) { s.status = x.status; mark(s) } }
+  fresh = l.filter(s => !gone.has(s.id) && !subs.some(x => x.id === s.id)); const n = fresh.length; came(n ? `${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u>` : '');
+}
+function came(t) { const c = $('#came'), b = t && `<button type="button">${t}</button>`; if (c.innerHTML !== b) c.innerHTML = b }   // written only when it changes, or a finger on it would press nothing
+$('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); if (fresh.length) { subs = [...fresh, ...subs]; fresh = []; came(''); return letters() } loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
 /* ---------- what is left of the first gallery ---------- */
 function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ data: c.toDataURL('image/jpeg', .9), ratio: c.width / c.height }) }; i.onerror = bad; i.src = u }) }
