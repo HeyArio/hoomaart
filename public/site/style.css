@@ -15,7 +15,7 @@ html{background:var(--night);-webkit-text-size-adjust:100%;text-size-adjust:100%
 body{background:var(--night);color:var(--text);font:400 calc(17*var(--u))/1.8 Sahel,'Sahel Latin',Tahoma,sans-serif;overflow-x:clip}
 :root[lang=en] body{line-height:1.6}
 img{display:block;max-width:none}ul,ol{list-style:none}
-.shadow,.cut,.placed{color:transparent}.lost{color:inherit}   /* the description of a work is not shown while its picture is on the way */
+.shadow,.cut,.placed{color:transparent;background-size:100% 100%}.lost{color:inherit}   /* while a picture is on the way its small copy fills the place, and its description is not shown */
 button,a,input{color:inherit;font:inherit}button{background:none;border:0;cursor:pointer}a{text-decoration:none}
 :focus-visible{outline:2px solid var(--ring,currentColor);outline-offset:6px}.gold,.skip{--ring:var(--text)}.card .gold{--ring:#14322a}.js:not(.keys) :focus-visible,#main:focus{outline-color:transparent}
 [hidden]{display:none!important}
@@ -38,7 +38,7 @@ small{font-size:calc(15*var(--u))}
 :root[lang=en] .big{font-size:calc(38*var(--u))}
 :root[lang=en] .mid{font-size:calc(27*var(--u))}
 /* a quiet link: a thin line under the words, and room for a finger */
-.thin{display:inline-block;color:inherit;padding:calc(6*var(--u)) 0;text-align:start;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u));text-decoration-color:rgba(200,200,205,.5);transition:text-decoration-color .3s}
+.thin{display:inline-block;text-wrap:balance;color:inherit;padding:calc(6*var(--u)) 0;text-align:start;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u));text-decoration-color:rgba(200,200,205,.5);transition:text-decoration-color .3s}
 @media(hover:hover){.thin:hover,nav a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u));text-decoration-color:currentColor}}
 :root[lang=en] .thin{text-underline-offset:calc(6*var(--u))}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:calc(18*var(--u))}
@@ -147,7 +147,8 @@ main,#menu>:not(.bar),#near{transition:opacity .2s}.leaving :is(main,#menu>:not(
 .wallside{position:relative;background:#0b1238;background:radial-gradient(70% 78% at 50% 30%,rgba(var(--glow),.4),rgba(var(--glow),0)),linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.5)),var(--wall,#17256f)}
 .shadow{box-shadow:0 calc(3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.66),0 calc(22*var(--u)) calc(34*var(--u)) rgba(0,0,0,.6)}
 @media(min-width:600px){
- .on.onwall{height:auto;min-height:var(--h);display:grid;place-items:center;padding:calc(90*var(--u)) var(--side)}
+ /* on a phone its picture brings the dark at both ends with it; here the wall is drawn, between two dark rooms */
+ .on.onwall{height:auto;min-height:var(--h);display:grid;place-items:center;padding:calc(90*var(--u)) var(--side);background:linear-gradient(#020203,rgba(2,2,3,0) calc(170*var(--u))),linear-gradient(rgba(2,2,3,0) calc(100% - 150*var(--u)),#020203),radial-gradient(70% 78% at 50% 34%,rgba(var(--glow),.4),rgba(var(--glow),0)),var(--wall,#17256f)}
  .onwall .mv{position:static;display:grid;gap:calc(40*var(--u));justify-items:center}
  .onwall .mv>a{position:static}.onwall .mv>a::after{display:none}.onwall .bg{display:none}.onwall .framed{display:block;width:min(calc(var(--h)*.76),86vw);height:auto}
  .onwall .face{position:static;width:auto}
@@ -224,7 +225,7 @@ input[aria-invalid]{border-color:#ff9c8f}
 .on+.wall{background:linear-gradient(#020203,rgba(2,2,3,0) calc(260*var(--u))),linear-gradient(rgba(5,9,26,0) calc(100% - 250*var(--u)),var(--night)),var(--wall,#17256f)}.film+.wall{background:linear-gradient(var(--night),rgba(5,9,26,0) calc(260*var(--u))),linear-gradient(rgba(5,9,26,0) calc(100% - 250*var(--u)),var(--night)),var(--wall,#17256f)}:is(.on,.film)+.wall>:first-child{--pool:radial-gradient(88% 42% at var(--at) 42%,rgba(var(--glow),.46),rgba(var(--glow),.34) 30%,rgba(var(--glow),.12) 68%,rgba(var(--glow),0)),linear-gradient(rgba(5,9,26,0) 26%,rgba(5,9,26,.12) 56%,rgba(5,9,26,.6))}
 .hang{position:relative;display:block;padding:calc(74*var(--u)) calc(24*var(--u)) calc(66*var(--u));--at:50%;background:var(--pool)}
 .hang{--pool:radial-gradient(88% 42% at var(--at) 42%,rgba(var(--glow),.46),rgba(var(--glow),.34) 30%,rgba(var(--glow),.12) 68%,rgba(var(--glow),0)),linear-gradient(rgba(5,9,26,.6),rgba(5,9,26,.12) 26%,rgba(5,9,26,.12) 56%,rgba(5,9,26,.6))}
-.hang .shadow{display:block;width:100%;height:auto;background-size:100% 100%}
+.hang .shadow{display:block;width:100%;height:auto}
 .hang .label{margin-top:calc(26*var(--u))}
 .hang.long{padding-inline:0;padding-block:calc(60*var(--u)) calc(50*var(--u))}.hang.long .label{padding-inline:calc(24*var(--u))}
 .hang:focus-visible{outline-offset:-6px}
@@ -246,7 +247,7 @@ input[aria-invalid]{border-color:#ff9c8f}
 .facts dl div{padding:calc(9*var(--u)) 0}
 .facts dt{color:var(--soft);font-size:calc(15*var(--u));line-height:1.6}
 .dark{background:var(--night)}
-@media(min-width:860px),(min-width:600px) and (max-height:500px){.list ul{columns:4;column-gap:calc(24*var(--u))}.list li{break-inside:avoid}.facts dl{display:grid;grid-template-columns:repeat(4,1fr);gap:0 calc(24*var(--u))}}
+@media(min-width:860px),(min-width:600px) and (max-height:500px){.list ul{columns:4;column-gap:calc(24*var(--u))}.list li{break-inside:avoid}.facts dl{display:grid;grid-template-columns:1.35fr 1.35fr 1fr 1fr;gap:0 calc(24*var(--u))}}
 /* films: nothing loads before it is pressed */
 .film,.clips{padding:calc(50*var(--u)) var(--side)}
 figure+figure{margin-top:calc(34*var(--u))}
@@ -262,7 +263,7 @@ figcaption .no{width:0;min-width:100%;margin:0}
 .film.upright{position:relative;padding:0;overflow:clip}
 .film.upright figure{position:relative}
 .film.upright .reel{background:none}
-.film.upright .reel button::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(rgba(5,9,26,0),rgba(5,9,26,.8) 66%,var(--night))}
+.film.upright .reel button::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--night),rgba(5,9,26,.55) calc(46*var(--u)),rgba(5,9,26,0) calc(120*var(--u))),linear-gradient(rgba(5,9,26,0) 50%,rgba(5,9,26,.8) 83%,var(--night))}   /* the hall comes out of the dark and ends in it */
 .film.upright .reel i{z-index:1;top:auto;left:auto;bottom:calc(34*var(--u));inset-inline-end:var(--side);width:calc(62*var(--u));height:calc(62*var(--u));margin:0;background:none}
 .film h2{color:var(--text)}
 .film.upright figcaption{position:absolute;inset:auto var(--side) calc(28*var(--u));margin:0;display:block;padding-inline-end:calc(90*var(--u));pointer-events:none}
@@ -347,7 +348,7 @@ fieldset{border:0}
 .foot small{display:block;max-width:calc(480*var(--u));font-size:calc(14*var(--u));line-height:1.75;opacity:.8}
 @media(min-width:860px),(min-width:600px) and (max-height:500px){.foot nav{display:flex;flex-wrap:wrap;gap:0 calc(36*var(--u))}}
 /* no lonely word on a last line */
-@media(min-width:600px){.terms :is(p,li),.facts dd,.foot small,.visit .send p,.meet p.fld{text-wrap:balance}:root[lang=en] .list li b{font-size:calc(21*var(--u))}}
+@media(min-width:600px){.terms :is(p,li),.facts dd,.foot small,.visit .send p,.meet p.fld,.label p,.near p{text-wrap:balance}:root[lang=en] .list li b{font-size:calc(21*var(--u))}}
 /* a tablet held upright */
 @media(min-width:600px) and (max-width:859px) and (min-height:501px){.onwall .face{width:min(calc(var(--h)*.76),86vw)}.list ul{columns:2;column-gap:calc(40*var(--u))}.list li{break-inside:avoid}.facts dl{display:grid;grid-template-columns:1fr 1fr;gap:0 calc(40*var(--u))}.foot nav{display:flex;flex-wrap:wrap;gap:0 calc(30*var(--u))}}
 
