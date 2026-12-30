@@ -32,8 +32,9 @@ const readWorks = () => JSON.parse(fs.readFileSync(WORKS, 'utf8'));
 const writeWorks = (w) => { fs.writeFileSync(WORKS + '.tmp', JSON.stringify(w, null, 2)); fs.renameSync(WORKS + '.tmp', WORKS); };
 const readArtists = () => (fs.existsSync(ARTISTS) ? JSON.parse(fs.readFileSync(ARTISTS, 'utf8')) : []);
 const writeArtists = (a) => { fs.writeFileSync(ARTISTS + '.tmp', JSON.stringify(a, null, 2)); fs.renameSync(ARTISTS + '.tmp', ARTISTS); };
-const readSubs = () => fs.existsSync(SUBS) ? fs.readFileSync(SUBS, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
-const writeSubs = (a) => fs.writeFileSync(SUBS, a.map((x) => JSON.stringify(x)).join('\n') + (a.length ? '\n' : ''));
+// one damaged line (a full disk, a power cut) never hides the other letters
+const readSubs = () => fs.existsSync(SUBS) ? fs.readFileSync(SUBS, 'utf8').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : [];
+const writeSubs = (a) => { fs.writeFileSync(SUBS + '.tmp', a.map((x) => JSON.stringify(x) + '\n').join('')); fs.renameSync(SUBS + '.tmp', SUBS); };
 
 function send(res, code, body, headers = {}) {
   const isObj = typeof body === 'object' && !Buffer.isBuffer(body);
@@ -175,13 +176,16 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (req.method === 'POST' && p === '/api/submit') {
-        if (limited('s' + ip(req), 8, 3600e3)) return send(res, 429, { error: 'rate' });
+        // On the evening all guests share the house's Wi-Fi, and a mobile network hides many people behind one address.
+        // So the limit is wide for words, and narrow only for photographs, which fill the disk.
+        if (limited('s' + ip(req), 60, 3600e3)) return send(res, 429, { error: 'rate' });
         const b = await body(req, 6e6);
         if (b.website) return send(res, 200, { ok: true }); // honeypot
         const rec = { id: crypto.randomBytes(6).toString('hex'), at: new Date().toISOString(), role: ROLES.includes(b.role) ? b.role : 'other',
           name: str(b.name, 120), phone: str(b.phone, 40), email: str(b.email, 160), city: str(b.city, 80), link: str(b.link, 300),
           message: str(b.message, 3000), work: str(b.work, 80), lang: b.lang === 'en' ? 'en' : 'fa', status: 'new' };
         if (!rec.name || !(rec.phone || rec.email)) return send(res, 400, { error: 'missing' });
+        if (b.image && limited('p' + ip(req), 12, 3600e3)) return send(res, 429, { error: 'rate' });
         if (b.image) rec.image = saveImage(b.image, 4e6) || undefined;
         fs.appendFileSync(SUBS, JSON.stringify(rec) + '\n');
         return send(res, 200, { ok: true });
@@ -221,18 +225,22 @@ const server = http.createServer(async (req, res) => {
           a.id = id; all.push(a); writeArtists(all); return send(res, 200, a);
         }
         if ((m = /^\/api\/admin\/artists\/([a-z0-9-]+)$/.exec(p))) {
+          const b = req.method === 'PUT' && await body(req, 9e6);   // here and below: first everything that is sent, then the list, so nothing that arrives in between is lost
           const all = readArtists(); const i = all.findIndex((x) => x.id === m[1]); if (i < 0) return send(res, 404, { error: 'nf' });
           if (req.method === 'DELETE') all.splice(i, 1);
-          else if (req.method === 'PUT') all[i] = cleanArtist(await body(req, 9e6), all[i]);
+          else if (b) all[i] = cleanArtist(b, all[i]);
           else return send(res, 405, { error: 'method' });
           writeArtists(all); return send(res, 200, { ok: true });
         }
         if ((m = /^\/api\/admin\/submissions\/([a-f0-9]+)$/.exec(p))) {
+          const b = req.method === 'PUT' && await body(req, 2000);
           const all = readSubs(); const i = all.findIndex((x) => x.id === m[1]); if (i < 0) return send(res, 404, { error: 'nf' });
-          if (req.method === 'DELETE') all.splice(i, 1);
-          else if (req.method === 'PUT') { const b = await body(req, 2000); all[i].status = ['new', 'contacted', 'done'].includes(b.status) ? b.status : all[i].status; all[i].note = str(b.note, 1000); }
+          let photo;
+          if (req.method === 'DELETE') photo = all.splice(i, 1)[0].image;
+          else if (b) { all[i].status = ['new', 'contacted', 'done'].includes(b.status) ? b.status : all[i].status; all[i].note = str(b.note, 1000); }
           else return send(res, 405, { error: 'method' });
-          writeSubs(all); return send(res, 200, { ok: true });
+          writeSubs(all); if (photo) fs.unlink(path.join(UP, path.basename(photo)), () => {});   // "for ever" means the photograph too
+          return send(res, 200, { ok: true });
         }
         if (req.method === 'POST' && p === '/api/admin/works') {
           const b = await body(req, 9e6); const works = readWorks(); const w = cleanWork(b);
@@ -241,9 +249,10 @@ const server = http.createServer(async (req, res) => {
           w.id = id; works.push(w); writeWorks(works); return send(res, 200, w);
         }
         if ((m = /^\/api\/admin\/works\/([a-z0-9-]+)$/.exec(p))) {
+          const b = req.method === 'PUT' && await body(req, 9e6);
           const works = readWorks(); const i = works.findIndex((x) => x.id === m[1]); if (i < 0) return send(res, 404, { error: 'nf' });
           if (req.method === 'DELETE') works.splice(i, 1);
-          else if (req.method === 'PUT') works[i] = cleanWork(await body(req, 9e6), works[i]);
+          else if (b) works[i] = cleanWork(b, works[i]);
           else return send(res, 405, { error: 'method' });
           writeWorks(works); return send(res, 200, { ok: true });
         }
