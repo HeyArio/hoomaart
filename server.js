@@ -42,11 +42,16 @@ function send(res, code, body, headers = {}) {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', ...headers });
   res.end(buf);
 }
+// An address that is not there. A person gets the bare wall (public/site/nothing.html); a picture, a file or a program gets two words.
+function nothing(res) {
+  if (!/\btext\/html\b/.test(res.req.headers.accept || '')) return send(res, 404, 'Not found', { Vary: 'Accept' });
+  fs.readFile(path.join(PUB, 'site', 'nothing.html'), (e, page) => send(res, 404, e ? 'Not found' : page, { Vary: 'Accept', 'Cache-Control': 'no-store', ...(e ? {} : { 'Content-Type': MIME['.html'] }) }));
+}
 // text files are sent compressed; the compressed copy is kept until the file changes
 const zipped = new Map();
 function serveFile(res, file, cache) {
   fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) return send(res, 404, 'Not found');
+    if (err || !st.isFile()) return nothing(res);
     const ext = path.extname(file).toLowerCase(), h = res.req.headers, text = ['.html', '.css', '.js', '.json', '.svg', '.webmanifest'].includes(ext);
     const tag = `W/"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`;
     const head = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff', 'Permissions-Policy': 'camera=(self)',
@@ -67,7 +72,7 @@ function serveFile(res, file, cache) {
 }
 function serveVideo(req, res, file) {
   fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) return send(res, 404, 'Not found');
+    if (err || !st.isFile()) return nothing(res);
     const h = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=2592000', 'X-Content-Type-Options': 'nosniff' };
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     if (!m || (m[1] === '' && m[2] === '')) { res.writeHead(200, { ...h, 'Content-Length': st.size }); return req.method === 'HEAD' ? res.end() : fs.createReadStream(file).pipe(res); }
@@ -138,19 +143,20 @@ function cleanWork(b, prev) {
 }
 
 // ---- closed pages
-// The first entrance, the pages for collectors, artists and investors, and the first gallery are closed: an old address leads
-// to the new site. Keep the no-cache on that answer: browsers remember a plain 301, and a page opened again would stay shut for them.
-const CLOSED = /^\/(gate|gallery|wall|scan|join|overview|present|for\/(artists|collectors|investors)|[wa]\/.*|(index|gate|audience|present|event|admin)\.html)$/;
-// Every other closed address leads to the first page.
-const NOW_AT = { '/for/artists': '/#artists', '/join': '/#invitation', '/join?role=artist': '/#artists', '/join?role=collector': '/#visit', '/event.html': '/event', '/admin.html': '/admin' };
+// The first entrance, the pages for collectors, artists and investors, the first gallery, and the first evening's old page are
+// closed: an old address leads to the new site. Keep the no-cache on that answer: browsers remember a plain 301, and a page opened
+// again would stay shut for them.
+const CLOSED = /^\/(gate|gallery|wall|scan|join|overview|present|event|for\/(artists|collectors|investors)|[wa](\/.*)?|(index|gate|audience|present|event|admin)\.html)$/;
+// Every other closed address leads to the first page. The first evening's page has the film and the pictures of the hall now.
+const NOW_AT = { '/for/artists': '/#artists', '/join': '/#invitation', '/join?role=artist': '/#artists', '/join?role=collector': '/#visit', '/event': '/#evening-first', '/event.html': '/#evening-first', '/admin.html': '/admin' };
 // Their files are still in public/, and on the server too, because an update never deletes a file there. So a file is sent
 // only if it is listed here. A new folder in public/, or a new file directly in it, has to be added.
-// Only /admin needs fonts, img/works, app.css and qrcode.js. A certificate renewal may leave its file in .well-known.
-const OPEN = /^\/(site|event|icons|fonts|img\/works|\.well-known)\/|^\/(favicon\.ico|robots\.txt|css\/app\.css|vendor\/qrcode\.js)$/;
+// Only /admin needs img/works and qrcode.js. A certificate renewal may leave its file in .well-known.
+const OPEN = /^\/(site|icons|img\/works|\.well-known)\/|^\/(favicon\.ico|robots\.txt|vendor\/qrcode\.js)$/;
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, 'http://x'); const p = decodeURIComponent(url.pathname);
+    let url, p; try { url = new URL(req.url, 'http://x'); p = decodeURIComponent(url.pathname); } catch { return nothing(res); }   // letters that are no address at all
 
     if (p.startsWith('/api/')) {
       // The first gallery is closed, so its lists are for the signed-in owner only. Anyone else gets an empty list, not
@@ -249,15 +255,14 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/uploads/')) {
       const f = path.join(UP, path.basename(p)); return serveFile(res, f, 'public, max-age=31536000, immutable');
     }
-    if (p === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
-    if (p === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
-    if (p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
-    if (p === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
-    if (CLOSED.test(p)) { res.writeHead(301, { Location: NOW_AT[p + '?role=' + url.searchParams.get('role')] || NOW_AT[p] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }
+    const page = p.toLowerCase().replace(/(?!^)\/+$/, '');   // /Admin and /event/ are the same pages to a person
+    if (page === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
+    if (page === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
+    if (page === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
+    if (CLOSED.test(page)) { res.writeHead(301, { Location: NOW_AT[page + '?role=' + url.searchParams.get('role')] || NOW_AT[page] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
-    if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
-    if (!OPEN.test(f.slice(PUB.length))) return send(res, 404, 'Not found');
-    if (/^\/(event\/video|site\/v)\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
+    if (!f.startsWith(PUB + path.sep) || !OPEN.test(f.slice(PUB.length))) return nothing(res);
+    if (/^\/site\/v\/[\w-]+\.mp4$/.test(p)) return serveVideo(req, res, f);
     return serveFile(res, f, /\/(fonts|img|vendor)\/|^\/site\/(i|v|lib)\//.test(p) ? 'public, max-age=2592000' : 'no-cache');
   } catch (e) {
     if (!res.headersSent) send(res, e.code === 413 ? 413 : e.code === 400 ? 400 : 500, { error: e.code ? e.message : 'server' });

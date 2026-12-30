@@ -3,12 +3,13 @@
      python3 tools/pictures.py public/site/i
    i/m = for phones, i/l = for computers, i/t = thumbnails, which show first and fill the row of works on the visit page.
    A picture without light copies still works: the page falls back to the original.
+   Only pictures without copies are touched. To make one again, give it a new name: browsers keep the old one for a month.
    i/scene holds whole screens (the garden, a work under its own light, the picture a shared link shows). They are used as they are."""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 D = sys.argv[1]
-SKIP = ('p-',)
+SKIP = ('p-', 'marble-', 'nail')  # used as they are
 SCENE = {'day': 1500, 'hall-empty': 1650}  # these fill a whole screen
 def one(f):
     n = os.path.splitext(f)[0]; im = ImageOps.exif_transpose(Image.open(os.path.join(D, f)))
@@ -24,6 +25,8 @@ def one(f):
     wide = im.width / im.height > 2.6
     return n, os.path.getsize(os.path.join(D, f)) // 1024, out('m', SCENE.get(n, 1500 if wide else 1000), 68, 120), out('l', 0, 82), 0 if n in SCENE else out('t', 180, 50)
 for k in 'mlt': os.makedirs(os.path.join(D, k), exist_ok=True)
-F = [f for f in sorted(os.listdir(D)) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) and not f.startswith(SKIP)]
+new = lambda f: not any(os.path.exists(os.path.join(D, k, os.path.splitext(f)[0] + '.webp')) for k in 'ml')
+F = [f for f in sorted(os.listdir(D)) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) and not f.startswith(SKIP) and new(f)]
+if not F: print('Every picture has its light copies.')
 with ThreadPoolExecutor(4) as x:
     for r in x.map(one, F): print('%-18s %4d KB -> phone %3d, computer %3d, thumbnail %d' % r)

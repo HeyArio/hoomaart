@@ -25,10 +25,11 @@ const title = w => w.titled ? both(w.title.fa || w.title.en, w.title.en || w.tit
 const by = w => both(w.artist.fa || w.artist.en, w.artist.en || w.artist.fa), heading = w => known(w) ? by(w) : title(w);
 // the work as it is named inside a sentence
 const spoken = w => { const t = title(w); if (!known(w)) return t; const a = by(w); return w.titled ? both(`${t.fa}، اثر ${a.fa}`, `${t.en} by ${a.en}`) : both(`اثر ${a.fa}`, `a work by ${a.en}`) };
-const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `shown at ${E.name.en}` : `از آثار ${E.name.fa}`;
+const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `from ${E.name.en}` : `از آثار ${E.name.fa}`;
 // a message about one work, ready to send
 const WA = $('menu').querySelector('[href*="wa.me"]').href, chat = w => WA + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en} (${E.name.en}).` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa} (${E.name.fa}) بپرسم.`);
 const measure = w => w.w && w.h && (en() ? `${w.w} × ${w.h} cm` : `${digits(w.w)} × ${digits(w.h)} سانتی‌متر`);
+const whole = s => s.replace(/ /g, '\u00a0');   // a name is never broken in two
 const capital = s => s && s[0].toUpperCase() + s.slice(1);
 // the lines under the name. away: the work is shown outside its own evening's page, so the evening is named too
 const lines = (w, away) => [
@@ -71,7 +72,7 @@ function names() {
 }
 // a work on the long wall
 const spot = (w, away) => away ? '' : ` id="at-${w.id}"`;   // only on its evening's page: closing a work leads back to it
-const hang = (w, away) => `<a class="hang ${shape(w)}${w.ratio < .9 ? ' slim' : ''}"${spot(w, away)} href="${to(w)}">${frame(w, 'loading="lazy"')}<div class="label">${label(w, away)}</div></a>`;
+const hang = (w, away) => `<a class="hang ${shape(w)}"${spot(w, away)} href="${to(w)}">${frame(w, 'loading="lazy"')}<div class="label">${label(w, away)}</div></a>`;
 // a work that has a screen of its own, under its own light
 function alone(w, away, more = '') {
   const s = E.scenes?.[w.id], wall = `style="${paint(E)}"`; if (!s) return `<section class="wall" ${wall}>${hang(w, away)}${more && `<div class="label facts">${more}</div>`}</section>`;
@@ -96,37 +97,40 @@ function home() {
   placeNear(v, w);
 }
 
-// one evening: its name, its works one after the other, its artists, and what there is to know about it
+// the room itself, in photographs, never cut. A phone draws them sideways in one row; on a computer they hang two and two
+const pairs = a => a.map((v, i) => (i % 2 ? '' : '<div class="pair">') + `<figure style="--ar:${v.ratio}">${pic(v.img, X(v.alt), `loading="lazy" style="aspect-ratio:${v.ratio}"`)}</figure>` + (i % 2 || i === a.length - 1 ? '</div>' : '')).join('');
+
+// one evening: its name, its film, its works one after the other, its artists, and what there is to know about it
 function evening() {
   const fact = k => E.facts?.find(f => f[0].en === k)?.[1], where = fact('Where'), a = roster(E), sg = sign(E);
-  const waits = E.works.some(w => !known(w)) ? `<p class="aside">${en() ? 'A selection of the works shown. Each artist’s name will stand beside the work.' : 'گزیده‌ای از آثار آن شب. نام هنرمند هر اثر کنار آن خواهد آمد.'}</p>` : '';
+  const waits = E.works.some(w => !known(w)) ? `<p class="aside">${en() ? 'A selection of the works shown.<br>Each artist’s name will stand beside the work.' : 'گزیده‌ای از آثار آن شب.<br>نام هنرمند هر اثر کنار آن خواهد آمد.'}</p>` : '';
   paintOn($('eve'), E);
   $('eve').innerHTML = `<section class="cover dim" style="${paint(E, true)}">${sg}<h1 class="${sg && !en() ? 'sr' : 'big'}">${X(E.name)}</h1><p>${X(held(E, fact('When') || E.date))}</p>${where ? `<p>${X(where)}</p>` : ''}${waits}</section>`
-    + (E.film ? `<section class="film dark">${reel(E.film)}</section>` : '')
+    + (E.film ? `<section class="film dark dim${E.film.ratio < 1 ? ' upright' : ''}">${reel(E.film, true)}</section>` : '')
     + `<div class="wall">${E.works.map(w => shape(w) === 'stand' ? '</div>' + alone(w) + '<div class="wall">' : hang(w)).join('')}</div>`.replace('<div class="wall"></div>', '')
-    + (E.clips?.length ? `<section class="clips dark"><h2 class="mid">${en() ? `Moments from ${E.name.en}` : `چند لحظه از ${E.name.fa}`}</h2><div class="strip">${E.clips.map(reel).join('')}</div></section>` : '')
+    + (E.views ? `<section class="views dark"><h2 class="mid">${X(E.views.name)}</h2><div class="strip"${small.matches ? ` tabindex="0" role="group" aria-label="${X(E.views.name)}"` : ''}>${pairs(E.views.list)}</div></section>` : '')
+    + (E.clips?.length ? `<section class="clips dark"><h2 class="mid">${en() ? `Moments from ${E.name.en}` : `چند لحظه از ${E.name.fa}`}</h2><div class="strip">${E.clips.map(f => reel(f)).join('')}</div></section>` : '')
     + (a.length ? `<section class="list dark" id="who-hung"><h2 class="mid">${en() ? `Artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`}</h2><ul>${a.map(x => { const w = E.works.find(w => known(w) && (w.artist.fa === x.fa || w.artist.en === x.en)); return `<li>${w ? `<a href="${to(w)}">` : ''}<b>${X(x)}</b>${x.work ? `<span${en() && /[\u0600-\u06ff]/.test(x.work.en) ? ' lang="fa" dir="rtl"' : ''}>${X(x.work)}</span>` : ''}${w ? '</a>' : ''}</li>` }).join('')}</ul></section>` : '')
-    + `<section class="facts dark"><h2 class="mid">${en() ? 'About this evening' : 'دربارهٔ این شب'}</h2><dl>${(E.facts || []).map(([k, v]) => `<div><dt>${X(k)}</dt><dd>${X(v)}</dd></div>`).join('')}</dl><div class="two"><a class="thin" href="#visit">${en() ? 'See a work in person' : 'دیدن یک اثر از نزدیک'}</a><a class="thin" href="#evenings">${en() ? 'All evenings' : 'همهٔ شب‌ها'}</a></div></section>`;
+    + `<section class="facts dark"><h2 class="mid">${en() ? 'About this evening' : 'دربارهٔ این شب'}</h2><dl>${(E.facts || []).map(([k, v]) => `<div><dt>${X(k)}</dt><dd>${X(v)}</dd></div>`).join('')}</dl><div class="two"><a class="thin" href="#visit">${en() ? 'A private viewing' : 'بازدید خصوصی'}</a><a class="thin" href="#evenings">${en() ? 'All evenings' : 'همهٔ شب‌ها'}</a></div></section>`;
 }
 
 // every evening so far, newest first, and the one to come
 function archive() {
   const was = E;
   $('shelf').innerHTML = [...EVENINGS].sort((a, b) => a.iso < b.iso ? 1 : -1).map(e => {
-    E = e; const n = (e.artists || []).length, k = [...new Set(e.works.map(w => T(KIND[w.category])).filter(Boolean))], b = e.photo?.wide || e.photo?.tall;
+    E = e; const n = (e.artists || []).length, k = e.works.every(w => KIND[w.category]) ? [...new Set(e.works.map(w => T(KIND[w.category])))] : [], b = e.photo?.wide || e.photo?.tall;
     const kinds = k.length > 1 ? k.slice(0, -1).join(en() ? ', ' : '، ') + (en() ? ' and ' : ' و ') + k[k.length - 1] : k[0], what = capital((kinds || '').toLowerCase());
-    return `<a class="past${b ? '' : ' bare'}" href="${to()}" style="${paint(e)}">${b ? `<img src="${b.lit}" alt="${X(e.photo.alt)}" loading="lazy">` : ''}<div class="tx"><div>${sign(e)}<h2 class="${sign(e) && !en() ? 'sr' : 'mid'}">${X(e.name)}</h2></div><div><p>${X(held(e, e.date))}</p><p>${esc(list([what, n && (en() ? `${n} artists` : `${digits(n)} هنرمند`), e.film && (en() ? 'with film' : 'همراه با فیلم')]))}</p><span class="thin">${en() ? 'See this evening' : 'دیدن این شب'}</span></div></div></a>`;
-  }).join('') + `<section class="next-wall wallside dim"><h2 class="mid">${en() ? 'The next&nbsp;evening is&nbsp;coming.' : 'شب بعدی در راه است.'}</h2><p>${en() ? 'Guests are invited personally.' : 'مهمانان شخصاً دعوت می‌شوند.'}</p><a class="thin" href="#invitation">${X(NEXT_ONE)}</a></section>`;
+    return `<a class="past${b ? '' : ' bare'}" href="${to()}" style="${paint(e)}">${b ? `<img src="${b.lit}" alt="${X(e.photo.alt)}" loading="lazy">` : ''}<div class="tx"><div>${sign(e)}<h2 class="${sign(e) && !en() ? 'sr' : 'mid'}">${X(e.name)}</h2></div><div><p>${X(held(e, e.date))}</p><p>${esc(list([what, n && (en() ? `${what ? '' : 'Works by '}${n} artists` : `${what ? '' : 'آثار '}${digits(n)} هنرمند`), e.film && (en() ? 'with film' : 'همراه با فیلم')]))}</p><span class="thin">${en() ? 'See this evening' : 'دیدن این شب'}</span></div></div></a>`;
+  }).join('') + `<section class="next-wall wallside dim"><img class="nail" src="/site/i/nail.webp" alt="" width="360" height="660" loading="lazy"><h2 class="mid">${en() ? 'The next&nbsp;evening is&nbsp;coming.' : 'شب بعدی در راه است.'}</h2><p>${en() ? 'We invite each guest by name.' : 'هر مهمان را با نام دعوت می‌کنیم.'}</p><a class="thin" href="#invitation">${X(NEXT_ONE)}</a></section>`;
   E = was;
 }
 
 // the pages for artists and for hosts name the latest evening
 function others() {
   E = LEAD; const w = E.works.find(x => known(x) && E.scenes?.[x.id]?.framed) || E.works.find(x => known(x) && shape(x) === 'wall') || E.works.find(x => shape(x) === 'wall'), s = E.scenes?.[w.id], sp = E.sponsor;
-  $('a-art').innerHTML = s?.framed ? `<img class="shadow" src="${s.framed}" alt="${told(w)}" loading="lazy" style="aspect-ratio:${s.ratio || w.ratio}">` : frame(w, 'loading="lazy"');
-  $('a-name').innerHTML = known(w) ? `<p class="n">${X(by(w))}</p>` : '';
+  $('a-art').innerHTML = (s?.framed ? `<img class="shadow" src="${s.framed}" alt="${told(w)}" loading="lazy" style="aspect-ratio:${s.ratio || w.ratio};background-image:url(${s.framed.replace('/scene/', '/t/')})">` : frame(w, 'loading="lazy"')) + (known(w) ? `<p class="n">${X(by(w))}</p>` : '');
   $('a-peers').textContent = en() ? `The artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`; $('a-peers').href = to(); $('a-peers').hidden = !E.artists?.length;
-  $('sponsor').textContent = en() ? `Your name stands beside that evening${sp ? `, as ${sp.en}’s did beside ${E.name.en}` : ''}.` : `نام شما کنار همان شب می‌آید${sp ? `، مثل ${sp.fa} کنار ${E.name.fa}` : ''}.`;
+  $('sponsor').textContent = en() ? `Your name is written on that evening’s page${sp ? `, as ${sp.en}’s is on the page of ${whole(E.name.en)}` : ''}.` : `نام شما در صفحهٔ همان شب نوشته می‌شود${sp ? `، مثل ${sp.fa} در صفحهٔ ${whole(E.name.fa)}` : ''}.`;
   $('h-eve').textContent = en() ? `See ${E.name.en}` : `${E.name.fa} را ببینید`; $('h-eve').href = to();
 }
 
@@ -144,15 +148,20 @@ function inRow() { const p = $('pick'), a = p.querySelector(':checked')?.parentN
 $('pick').addEventListener('change', e => { const at = $('pick').scrollLeft, id = e.target.value; want = [want[0], want[0].works.find(w => w.id === id)]; viewing(); $('pick').scrollLeft = at; $('pick').querySelector(':checked').focus({ preventScroll: true }); if (pg === 'visit') E = want[0] });
 
 /* ---------- films: nothing loads before it is pressed, and one plays at a time ---------- */
-const reel = f => { const n = T(f.name) || (en() ? `${E.name.en} on film` : `فیلم ${E.name.fa}`); return `<figure style="--ar:${f.ratio || 1.778}"><div class="reel" data-film="${f.id}"><button type="button" aria-label="${en() ? 'Play' : 'پخش'}: ${esc(n)}"><img src="/site/v/${f.id}.jpg" alt="" loading="lazy"><i></i></button></div><figcaption><span>${esc(n)}</span>${f.length ? `<span>${num(f.length)}</span>` : ''}</figcaption></figure>` };
+function reel(f, main) {
+  const n = T(f.name) || (en() ? `${E.name.en} on film` : `فیلم ${E.name.fa}`), about = list([f.silent && (en() ? 'Silent film' : 'فیلم بی‌صدا'), f.length && num(f.length)]);
+  return `<figure style="--ar:${f.ratio || 1.778}"><div class="reel" data-film="${f.id}"${f.one ? ' data-one' : ''}><button type="button" aria-label="${en() ? 'Play' : 'پخش'}: ${esc(n)}"><img src="/site/v/${f.id}.jpg" alt="" loading="lazy"><i></i></button></div><figcaption>${main ? `<h2 class="mid">${esc(n)}</h2>` : `<span>${esc(n)}</span>`}${about && `<span>${esc(about)}</span>`}</figcaption></figure>`;
+}
 const offstage = new IntersectionObserver(l => l.forEach(e => e.isIntersecting || e.target.pause()));
 document.addEventListener('click', e => {
   const b = e.target.closest('.reel button'); if (!b) return;
-  const r = b.parentNode, v = document.createElement('video'), id = r.dataset.film, o = [`/site/v/${id}.mp4`, `/site/v/${id}-m.mp4`]; if (small.matches || navigator.connection?.saveData) o.reverse();
+  const r = b.parentNode, g = r.parentNode, v = document.createElement('video'), id = r.dataset.film, o = [`/site/v/${id}.mp4`, `/site/v/${id}-m.mp4`]; if ('one' in r.dataset) o.pop(); if (small.matches || navigator.connection?.saveData) o.reverse();
   const go = () => { v.src = o.shift(); v.play().catch(() => {}) }; v.controls = v.playsInline = true;   // phones allow sound only when play is asked for by the tap itself
   v.poster = b.firstChild.src; v.setAttribute('aria-label', b.getAttribute('aria-label')); v.onplay = () => all('.reel video').forEach(x => x === v || x.pause());
-  v.onerror = () => { if (o.length) return go(); offstage.unobserve(v); r.innerHTML = `<p>${en() ? 'This film would not open. Please try again a little later.' : 'این فیلم باز نشد. لطفاً کمی بعد دوباره امتحان کنید.'}</p>` };
-  r.replaceChildren(v); go(); offstage.observe(v); v.focus();
+  const back = () => { const had = document.activeElement === v; offstage.unobserve(v); r.replaceChildren(b); g.classList.remove('playing'); if (had) b.focus({ preventScroll: true }) };   // the still picture returns, and the film can be seen again
+  v.onended = () => { if (!v.webkitDisplayingFullscreen) return back(); v.addEventListener('webkitendfullscreen', back, { once: true }); v.webkitExitFullscreen() };
+  v.onerror = () => { if (o.length) return go(); back(); const m = document.createElement('p'); m.className = 'no'; m.setAttribute('role', 'alert'); g.lastElementChild.append(m); m.textContent = en() ? 'This film would not open. Please try again a little later.' : 'این فیلم باز نشد. لطفاً کمی بعد دوباره امتحان کنید.' };
+  g.querySelector('.no')?.remove(); r.replaceChildren(v); g.classList.add('playing'); go(); offstage.observe(v); v.focus({ preventScroll: true }); r.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
 });
 
 /* ---------- the walk from the garden to the glass ---------- */
@@ -189,7 +198,8 @@ const reach = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersectin
 /* ---------- the bar: it leaves with the page, and returns on a strip of night on the way back up ---------- */
 let lastY = 0, turnY = 0;
 function bar() {
-  const t = $('top'), y = scrollY, c = t.classList, f = still ? 0 : far(), down = y > lastY; if (down !== bar.down) { bar.down = down; turnY = lastY } lastY = y;
+  const t = $('top'), y = scrollY, c = t.classList, f = still ? 0 : far(), tall = root.scrollHeight; if (!(Math.abs(tall - bar.tall) < 5)) { bar.tall = tall; lastY = turnY = y }   // the page grew or shrank under the guest (another language): that is not scrolling
+  const down = y > lastY; if (down !== bar.down) { bar.down = down; turnY = lastY } lastY = y;
   if (y <= f + 2) { c.remove('back', 'gone'); t.style.cssText = f ? 'position:fixed' : '' }
   else if (!c.contains('back')) { t.style.cssText = f ? `top:${f}px` : ''; if (y > f + t.offsetHeight) { t.style.cssText = 'transition:none'; c.add('back', 'gone'); t.offsetWidth; t.style.cssText = '' } }
   else if (down ? y > turnY + 8 : y < turnY - 24) c.toggle('gone', down);
@@ -217,9 +227,10 @@ const jump = y => { scrollTo({ top: y, behavior: 'instant' }); lastY = turnY = s
 let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
   own(); const r = where(); if (busy) return; if (r.k === here) { fwd = false; if (r.w) look(r.w); else { inside = false; away() } named(r); return }
-  busy = true; if (!fwd || !r.w) inside = false; up(M) && lay(M, false); up(N) && away(true); been[here] = scrollY; const y = fwd ? 0 : been[r.k] || 0; fwd = false;
+  busy = true; if (!fwd || !r.w) inside = false; been[here] = scrollY; const y = fwd ? 0 : been[r.k] || 0; fwd = false;
   if (!still) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
-  show(r); jump(y); root.classList.remove('leaving'); (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; then?.(); then = null; busy = false; if (where().k !== here) route();
+  show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); root.classList.remove('leaving');   // the menu or the work sinks as a whole: the page under it is not seen again
+  (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; then?.(); then = null; busy = false; if (where().k !== here) route();
 }
 addEventListener('hashchange', route);
 document.addEventListener('click', e => {
@@ -237,16 +248,17 @@ let now = null, atHome = false;
 const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
 function look(w) {
   now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
-  $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request' : 'جزئیات اثر را با کمال میل برایتان می‌گوییم'}</a>`;
-  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'Hang it in a home' : 'در یک خانه ببینید'; if (!up(N)) lay(N, true); N.scrollTop = 0;
+  $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`;
+  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
-const leave = () => { if (atHome) return house(); inside ? history.back() : location.replace(to()) };
-const turn = d => { const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
+const leave = () => { if (busy) return; if (atHome) return house(); inside ? history.back() : location.replace(to()) };
+const turn = d => { if (busy) return; const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
   atHome = !atHome; const w = now, A = $('n-art'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
   A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
+  $('n-d').textContent = en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست';
 }
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = false; leave() } });   // closed by the phone's own back gesture
@@ -258,7 +270,7 @@ $('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) re
 
 /* ---------- writing to us. Every form goes to the site's own inbox (/api/submit), which the admin page lists ---------- */
 const latin = s => s.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-const wrong = (i, fa, e) => { $(i.id + '-err').textContent = en() ? e : fa; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', i.id + '-err') }, right = i => { i.removeAttribute('aria-invalid'); $(i.id + '-err').textContent = '' };
+const wrong = (i, fa, e) => { const n = $(i.id + '-err'); Object.assign(n.dataset, { fa, en: e }); n.textContent = en() ? e : fa; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', i.id + '-err') }, right = i => { const n = $(i.id + '-err'); i.removeAttribute('aria-invalid'); n.textContent = ''; delete n.dataset.en };
 function good(name, tel) { let bad = null; if (latin(tel.value).replace(/\D/g, '').length < 8) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
 for (const k of ['a', 'v', 'i']) for (const i of ['who', 'tel']) $(`${k}-${i}`).addEventListener('input', e => right(e.target));
 async function post(form, data) {
@@ -266,13 +278,13 @@ async function post(form, data) {
   b.disabled = true; b.textContent = en() ? 'Sending…' : 'در حال ارسال…'; out.textContent = '';
   try {
     const r = await fetch('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data(), website: form.website.value, lang: en() ? 'en' : 'fa' }) });
-    if (r.ok) { form.reset(); form.classList.add('sent-off'); say('ممنون از شما. به‌زودی با شما تماس می‌گیریم.', 'Thank you. We will call you soon.'); form.dispatchEvent(new Event('gone')) }
+    if (r.ok) { form.reset(); form.classList.add('sent-off'); say('سپاسگزاریم.<br>پیام شما رسید.<br>با شما تماس می‌گیریم.', 'Thank you.<br>We have your message.<br>We will call you.'); form.dispatchEvent(new Event('gone')) }
     else if (r.status === 400) say('لطفاً نام و شمارهٔ تماس را کامل بنویسید.', 'Please add your name and phone number.');
     else if (r.status === 429) say(`درخواست‌های زیادی از این‌جا رسیده است. لطفاً کمی بعد دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `There have been many requests from here. Please try again a little later, or ${wa('message us on WhatsApp')}.`);
     else throw 0;
   } catch { say(`ارسال نشد. لطفاً دوباره امتحان کنید یا ${wa('در واتس‌اپ پیام بدهید')}.`, `It could not be sent. Please try again, or ${wa('message us on WhatsApp')}.`) }
   form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
-  out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); out.scrollIntoView({ block: 'center', behavior: 'instant' });   // the answer is always in view, and a phone's keyboard closes
+  out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); if (form.id !== 'aform' && form.classList.contains('sent-off')) scrollTo({ top: 0, behavior: 'instant' }); out.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the answer is always in view, with the letter or the chosen work above it, and a phone's keyboard closes
 }
 const send = (id, k, data) => $(id).addEventListener('submit', e => { e.preventDefault(); if (good($(k + '-who'), $(k + '-tel'))) post(e.target, () => ({ role: 'viewing', name: $(k + '-who').value, phone: latin($(k + '-tel').value), ...data() })) });
 send('iform', 'i', () => ({ message: `درخواست دعوت: ${NEXT.name.fa}${$('i-by').value.trim() ? `، به معرفی ${$('i-by').value.trim()}` : ''}` }));
@@ -299,13 +311,13 @@ addEventListener('click', e => {
 function speak() {
   all('[data-en]').forEach(n => { n.dataset.fa ??= n.innerHTML; n.innerHTML = en() ? n.dataset.en : n.dataset.fa }); all('[data-at]').forEach(n => n.setAttribute(n.dataset.at, en() ? n.dataset.atEn : n.dataset.atFa));
   all('.lang').forEach(b => { b.textContent = en() ? 'فا' : 'EN'; b.lang = en() ? 'fa' : 'en'; b.setAttribute('aria-label', en() ? 'فارسی' : 'English') });
-  all('.err').forEach(n => n.textContent = ''); const e = E; home(); others(); archive(); viewing(true); E = e; if ($('eve').dataset.id) evening(); ofPhoto();
+  const e = E; home(); others(); archive(); viewing(true); E = e; if ($('eve').dataset.id) evening(); ofPhoto();
 }
 all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
   speak(); all('.dim').forEach(n => n.classList.add('now', 'lit-up')); named(where()); inRow(); step();
 });
-speak(); show(where()); jump(0); root.classList.add('here'); if (where().w) look(where().w);
+speak(); root.classList.add('here'); show(where()); jump(0); if (where().w) look(where().w);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html
 land.addEventListener?.('change', () => { const e = E; home(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); step() });

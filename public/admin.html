@@ -1,223 +1,317 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<meta charset="utf-8">
 <title>مدیریت هوما آرت</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05091a">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/icons/site.webmanifest">
-<link rel="stylesheet" href="/css/app.css">
+<link rel="preload" href="/site/lib/Sahel-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/style.css">
 <style>
-html,body{background:var(--paper);color:var(--ink)}
-.adm{max-width:1100px;margin:0 auto;padding:24px var(--gut) 80px}
-.adm h1{font-size:1.9rem;margin-bottom:.4em}
-.adm form{grid-column:auto;gap:16px}
-.adm .f>span{color:var(--mist);font-size:.875rem}
-.adm .f input:not([type=file]),.adm .f textarea,.adm .f select{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:1rem}
-.adm .f input:focus,.adm .f textarea:focus,.adm .f select:focus{border-color:var(--ink);outline:none}
-.adm .f input[type=file]{position:static;opacity:1;width:auto;height:auto;color:var(--ink);font-size:.875rem;padding:8px 0}
-.adm .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.adm .btn.primary:hover{background:#2c2c2e;border-color:#2c2c2e;color:#fff}
-.adm .form-msg{color:var(--ink)}.adm .form-msg.bad{color:var(--bad)}
-.tabs{display:flex;gap:8px;margin:18px 0 24px;flex-wrap:wrap}
-.tabs button{min-height:44px;padding:6px 20px;border-radius:999px;border:1px solid var(--ink);background:none;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
-.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:12px;display:grid;gap:6px}
-.card header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
-.card b{font-size:1.1rem}.card small{color:var(--mist)}
-.tag{font-size:.8rem;padding:2px 10px;border-radius:999px;background:var(--wall-2)}
-.tag.new{background:var(--ink);color:#fff}
-.card p{white-space:pre-wrap;max-width:none}.card{overflow-wrap:anywhere}
-.card img.thumb{max-height:150px;width:auto;border:1px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row button,.row select,.row a{min-height:40px;padding:4px 14px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;text-decoration:none;color:var(--ink);font-size:.9rem}
-.row .danger{color:var(--bad);border-color:var(--bad)}
-.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.wgrid .card img{width:100%;aspect-ratio:3/2;object-fit:cover}
-.wgrid .card img.face{aspect-ratio:1;filter:grayscale(1)}
-form.edit{grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:20px}
-form.edit .wide{grid-column:1/-1}
-form.edit h2{font-size:1.25rem}
-.fnote{font-size:.8125rem;color:var(--mist);max-width:none;display:block}
-@media(max-width:640px){form.edit{grid-template-columns:1fr}}
-.empty{color:var(--mist);padding:30px 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:22px}
-.tiles>div{background:#fff;padding:18px 18px 16px}
-.tiles b{display:block;font-family:var(--display);font-weight:800;font-size:2.2rem;line-height:1.3}
-.tiles span{font-size:.8125rem;color:var(--mist)}
-.panel2{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:22px;overflow-x:auto}
-.panel2 h2{font-size:1.2rem;margin-bottom:4px}.panel2>p{font-size:.8125rem;color:var(--mist);margin-bottom:14px;max-width:none}
-.days{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;align-items:end;height:110px;border-bottom:1px solid var(--line)}
-.days i{background:var(--ink);min-height:1px;border-radius:2px 2px 0 0}
-.days i.zero{background:var(--line)}
-.axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mist);margin-top:6px}
-table.st{width:100%;border-collapse:collapse;font-size:.9375rem}
-table.st th{font-weight:500;font-size:.8125rem;color:var(--mist);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
-table.st td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-table.st td.n,table.st th.n{text-align:center;font-variant-numeric:tabular-nums}
-table.st .wk{display:flex;align-items:center;gap:12px}table.st .wk img{width:54px;height:38px;object-fit:cover;flex:none;max-width:none}
-.bar{height:6px;background:var(--wall-2);border-radius:3px;min-width:90px}.bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
-.roles2{display:flex;flex-wrap:wrap;gap:8px}
-@media print{body *{visibility:hidden}#labels,#labels *{visibility:visible}#labels{position:absolute;inset:0;display:grid!important;grid-template-columns:1fr 1fr;gap:10mm;padding:10mm}}
+/* the owner's own page. It wears the site's clothes (site/style.css); here is only what it has to itself */
+#app{min-height:var(--h);padding:calc(92*var(--u)) max(var(--side),calc(50vw - 590*var(--u))) calc(70*var(--u))}
+#app .top{padding-inline:max(var(--side),calc(50vw - 590*var(--u)))}
+.ways{display:flex;flex-wrap:wrap;gap:0 calc(24*var(--u));font-size:calc(17*var(--u));color:var(--soft)}
+.ways a{padding:calc(9*var(--u)) 0}
+.ways [aria-current]{color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u))}
+#app .thin{padding-block:max(calc(6*var(--u)),calc(22px - .875em))}
+.ways a{min-height:44px}.paper :is(input,select,textarea){min-height:44px!important}
+.lead{margin:calc(26*var(--u)) 0 calc(22*var(--u))}
+.lead p{margin-top:calc(4*var(--u));max-width:calc(560*var(--u))}
+.again{margin:calc(44*var(--u)) 0 calc(18*var(--u))}
+summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px - .72em));list-style:none;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(244,243,238,.5);text-underline-offset:calc(9*var(--u))}summary.again::-webkit-details-marker{display:none}
+
+/* one letter: who wrote, what they wish, how to answer. A new one still has its marbled edge */
+.post{display:grid;gap:calc(18*var(--u));grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(350*var(--u))),1fr));align-items:start}
+@media(max-width:699px){.post{margin-inline:calc(-10*var(--u))}}
+.ltr{position:relative;color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(20*var(--u)) calc(24*var(--u)) calc(12*var(--u));overflow-wrap:anywhere;box-shadow:0 calc(14*var(--u)) calc(34*var(--u)) rgba(0,0,0,.5)}
+.ltr[data-st=new]{padding-inline-start:calc(38*var(--u))}
+.ltr[data-st=new]::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:calc(14*var(--u));background:#062a22 url(/site/i/m/marble-emerald.webp) 40% 30%/calc(420*var(--u)) auto}
+.ltr[data-st=done]{background:#e4e2da}
+.ltr p,.ltr small{color:#3b4570}
+.ltr .kind{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 calc(16*var(--u));font-size:calc(15*var(--u));line-height:1.7}
+.ltr h3{font-weight:300;font-size:calc(31*var(--u));line-height:1.45;margin:calc(2*var(--u)) 0 calc(4*var(--u))}
+.ltr .said{white-space:pre-wrap;line-height:1.75}
+.ltr .of{display:grid;grid-template-columns:auto 1fr;gap:calc(16*var(--u));align-items:center;margin-top:calc(8*var(--u))}
+.ltr .of img{width:auto;height:auto;max-width:calc(130*var(--u));max-height:calc(110*var(--u));box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ltr .shot{display:block;margin-top:calc(12*var(--u))}.ltr .shot img{width:auto;height:auto;max-width:100%;max-height:calc(280*var(--u))}
+.ltr .more{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(20*var(--u));margin-top:calc(6*var(--u));font-size:calc(16*var(--u))}
+.ltr .thin{text-decoration-color:rgba(16,28,77,.4)}
+.reach{display:grid;grid-template-columns:minmax(max-content,1fr) 1fr;gap:calc(10*var(--u));margin:calc(16*var(--u)) 0 calc(8*var(--u))}
+.reach a{display:flex;align-items:center;justify-content:center;min-height:max(46px,calc(50*var(--u)));padding:calc(4*var(--u)) calc(6*var(--u));border:1px solid var(--ink);text-align:center;font-size:calc(17*var(--u));line-height:1.4;white-space:nowrap}
+.reach a:first-child{background:var(--ink);color:#fff}
+.where{border:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 calc(16*var(--u));margin-top:calc(6*var(--u));border-top:1px solid rgba(16,28,77,.2);font-size:calc(15.5*var(--u))}
+.where label{position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer;color:#3b4570}
+.where input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.where input:checked+span{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:calc(7*var(--u))}
+.where input:focus-visible+span{outline:2px solid;outline-offset:5px}
+.end{display:flex;flex-wrap:wrap;gap:0 calc(20*var(--u));align-items:center;font-size:calc(15.5*var(--u));color:#8d2418}
+.end p{color:#8d2418}.end button{min-height:44px}.end button+button{color:var(--ink)}
+
+/* a word about what just happened */
+#note{position:fixed;z-index:12;inset:auto 0 calc(20*var(--u));width:fit-content;max-width:calc(100vw - 32px);margin-inline:auto;padding:calc(10*var(--u)) calc(22*var(--u));background:var(--sheet);color:var(--ink);box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.6);transition:opacity .4s}#note:empty{opacity:0;pointer-events:none;transition:none}
+
+/* what is left of the first gallery */
+.old .thin{color:var(--text)}
+.do{display:flex;flex-wrap:wrap;gap:0 calc(28*var(--u));margin-bottom:calc(22*var(--u))}
+.hung-old{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(150*var(--u)),1fr));gap:calc(34*var(--u)) calc(24*var(--u));align-items:end}
+@media(min-width:700px){.hung-old{grid-template-columns:repeat(auto-fill,minmax(calc(240*var(--u)),1fr))}}
+.hung-old img{width:100%;height:auto;margin-bottom:calc(12*var(--u));box-shadow:0 calc(3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.6),0 calc(14*var(--u)) calc(26*var(--u)) rgba(0,0,0,.5)}
+#artistList img{aspect-ratio:1;object-fit:contain;object-position:100% 100%;box-shadow:none}   /* its shape is not known before it is here, so its place is kept */
+.hung-old h3{font-weight:400;font-size:calc(18*var(--u));line-height:1.6}.hung-old small{display:block;line-height:1.7}
+.hung-old .do{margin:0;gap:0 calc(20*var(--u));font-size:calc(16*var(--u))}
+.paper{color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(26*var(--u)) calc(24*var(--u));margin-bottom:calc(36*var(--u));display:grid;gap:calc(18*var(--u)) calc(34*var(--u));scroll-margin-top:16px}
+.paper label.fld{margin:0}.paper label.fld>span,.paper small{color:#3b4570}
+.paper :is(textarea,select){display:block;width:100%;min-height:calc(46*var(--u));padding:calc(5*var(--u)) 0;border:0;border-bottom:1px solid;border-radius:0;outline:0;background:none;color:inherit;font:inherit;font-size:max(16px,calc(18*var(--u)));line-height:1.7}
+.paper select{-webkit-appearance:none;appearance:none;padding-inline-end:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23101c4d' stroke-width='1.3'/%3E%3C/svg%3E") 2px 50%/12px 8px no-repeat}
+.paper textarea{resize:vertical}.paper :is(textarea,select):focus{border-bottom-width:2px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:calc(6*var(--u)) calc(22*var(--u))}.pick img{width:auto;height:auto;max-width:calc(200*var(--u));max-height:calc(150*var(--u));box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.pick label{position:relative;cursor:pointer}.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.pick input:focus-visible+span{outline:2px solid;outline-offset:5px}.pick small{flex-basis:100%}
+.paper h2,.paper .wide{grid-column:1/-1}
+.paper .do{margin:calc(6*var(--u)) 0 0;align-items:center}.paper .thin{color:var(--ink);text-decoration-color:rgba(16,28,77,.4)}
+.paper .keep{min-height:max(46px,calc(50*var(--u)));padding:calc(4*var(--u)) calc(30*var(--u));background:var(--ink);color:#fff}
+.paper .err{color:#8d2418;flex-basis:100%}
+@media(min-width:700px){.paper{grid-template-columns:1fr 1fr;padding:calc(34*var(--u)) calc(38*var(--u))}}
+.count{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(150*var(--u)),1fr));gap:calc(22*var(--u))}
+.count b{display:block;font-weight:300;font-size:calc(42*var(--u));line-height:1.3}.count span{color:var(--soft);font-size:calc(15*var(--u))}
+.days{display:grid;grid-template-columns:repeat(30,1fr);gap:calc(3*var(--u));align-items:end;height:calc(110*var(--u));margin-top:calc(14*var(--u));border-bottom:1px solid rgba(255,255,255,.35)}
+.days i{background:var(--text);min-height:1px}.days i.zero{background:rgba(255,255,255,.3)}
+.axis{display:flex;justify-content:space-between;margin-top:calc(6*var(--u))}
+.liked{display:grid;gap:calc(20*var(--u));margin-top:calc(16*var(--u))}
+.liked li{display:grid;grid-template-columns:calc(74*var(--u)) 1fr;gap:calc(16*var(--u));align-items:center}
+.liked img{width:100%;height:auto}.liked small{display:block}
+.meter{display:block;height:2px;margin-top:calc(6*var(--u));background:rgba(255,255,255,.18)}.meter i{display:block;height:100%;background:var(--text)}
+
+/* the QR labels are only for paper */
 #labels{display:none}
-.qr{border:1px solid #999;padding:6mm;display:grid;grid-template-columns:32mm 1fr;gap:5mm;align-items:center;break-inside:avoid;font-family:var(--body);color:#111}
-.qr svg{width:32mm;height:32mm}.qr b{font-family:var(--display);font-size:16pt;display:block;line-height:1.3}.qr span{font-size:9pt;color:#444}
+@media print{html,body{background:#fff}body>*:not(#labels){display:none!important}#labels{display:grid;grid-template-columns:1fr 1fr;gap:10mm;padding:10mm}}
+.qr{border:1px solid #999;padding:6mm;display:grid;grid-template-columns:32mm 1fr;gap:5mm;align-items:center;break-inside:avoid;color:#111;font-size:9pt;line-height:1.7}
+.qr svg{width:32mm;height:32mm}.qr b{display:block;font-weight:400;font-size:16pt;line-height:1.4}.qr span{color:#444}
 </style>
+<script>if(!window.CSS||!CSS.supports('height','100svh'))document.documentElement.style.setProperty('--h',innerHeight+'px')</script>
 </head>
 <body>
-<div class="adm">
-  <h1>مدیریت هوما آرت</h1>
-  <form id="login" hidden>
-    <label class="f"><span>رمز مدیریت</span><input type="password" name="password" autocomplete="current-password" required dir="ltr"></label>
-    <button class="btn primary" type="submit">ورود</button><p class="form-msg bad" id="loginMsg"></p>
-  </form>
-  <div id="app" hidden>
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="studio" aria-selected="true">استودیو</button>
-      <button role="tab" data-tab="subs" aria-selected="false">درخواست‌ها <span id="newCount"></span></button>
-      <button role="tab" data-tab="works" aria-selected="false">آثار</button>
-      <button role="tab" data-tab="artists" aria-selected="false">هنرمندان</button>
-      <button id="logout" style="margin-inline-start:auto">خروج</button>
-    </div>
-    <p class="fnote" id="old" style="margin-bottom:18px">گالری قدیمی سایت بسته شده است. فهرست آثار و هنرمندان در سایت دیده نمی‌شود و فقط برای شما اینجا مانده است. در استودیو، بازدیدهای سایت تازه شمرده نمی‌شوند، ولی درخواست‌ها مثل قبل شمرده می‌شوند. نشانه‌های QR هم صفحهٔ اول سایت را باز می‌کنند.</p>
-    <section id="studio"></section>
-    <section id="subs" hidden></section>
+<svg class="defs" aria-hidden="true"><symbol id="crown" viewBox="0 0 261 116"><path d="M49.8 113.5C50.7 113.1 53.3 112.2 55 111.4C56.7 110.6 58.3 109.7 59.9 108.8C61.6 108 63.2 107.1 64.8 106.2C66.5 105.4 68 104.6 69.8 103.8C71.6 103 73.6 102.3 75.5 101.6C77.3 100.9 78.9 100.2 80.7 99.6C82.4 99 84.1 98.6 85.8 98.1C87.5 97.6 89.2 97 90.9 96.6C92.7 96.1 94.4 95.6 96.2 95.3C98 94.9 99.8 94.6 101.6 94.2C103.4 93.9 105.2 93.4 107 93.1C108.8 92.8 110.6 92.6 112.4 92.4C114.2 92.3 116 92.1 117.8 92C119.6 91.8 121.4 91.8 123.3 91.8C125.1 91.8 126.8 91.8 128.7 91.8C130.6 91.8 132.8 91.8 134.7 91.9C136.6 92 138.3 92.1 140.1 92.3C141.9 92.5 143.7 92.6 145.5 92.8C147.3 93.1 149.2 93.4 151 93.7C152.8 94 154.6 94.3 156.4 94.7C158.2 95 160.1 95.5 161.9 95.9C163.7 96.3 165.5 96.7 167.2 97.2C169 97.7 170.7 98.3 172.4 98.9C174.2 99.4 175.9 99.9 177.8 100.5C179.6 101.1 181.7 101.9 183.5 102.5C185.3 103.2 186.9 103.6 188.6 104.3C190.2 104.9 191.9 105.8 193.6 106.5C195.3 107.3 197 108 198.7 108.7C200.3 109.5 201.9 110.3 203.6 111C205.2 111.7 207.7 112.7 208.5 113.1C209 112.4 210.4 110.2 211.2 108.6C212.1 107.1 212.8 105.3 213.6 103.7C214.3 102.1 215 100.8 215.8 99.3C216.6 97.8 217.5 96.1 218.4 94.5C219.3 93 220.2 91.4 221.1 89.8C222 88.3 223 86.7 224 85.2C225 83.7 226.1 82.1 227.2 80.7C228.2 79.3 229.1 78.1 230.2 76.7C231.3 75.3 232.5 73.8 233.8 72.5C235 71.1 236.2 69.8 237.5 68.5C238.8 67.2 240 65.9 241.4 64.7C242.8 63.5 244.3 62.3 245.7 61.3C247 60.3 248.3 59.4 249.7 58.5C251.2 57.6 252.8 56.7 254.3 55.9C255.9 55 258.1 53.9 258.9 53.5C258 53.4 255 52.9 253.2 52.9C251.4 52.8 249.9 52.9 248.2 53.1C246.4 53.2 244.5 53.5 242.8 54C241 54.4 239.2 55.1 237.6 55.8C236 56.5 234.7 57.3 233.1 58.1C231.5 59 229.8 60.1 228.2 60.6C226.6 61.2 225 61.4 223.3 61.4C221.6 61.4 219.8 60.9 218.1 60.4C216.4 59.9 214.8 58.9 213.2 58.3C211.6 57.6 210.3 57 208.6 56.6C206.9 56.1 204 55.8 203.1 55.6C203.5 56.3 204.6 58.4 205.5 59.9C206.3 61.4 207.5 62.8 208.3 64.4C209 66.1 209.5 67.8 209.7 69.5C209.9 71.3 209.8 73.2 209.3 74.8C208.8 76.4 207.9 77.8 206.9 79.1C205.8 80.5 204.4 81.9 202.9 82.9C201.5 83.9 199.8 84.6 198.1 85.1C196.4 85.5 194.6 85.5 192.8 85.5C191.1 85.5 189.2 85.2 187.4 85C185.6 84.8 183.7 84.6 181.8 84.4C180 84.2 178.2 84 176.3 83.7C174.5 83.4 172.6 83.1 170.8 82.7C169 82.3 167 82 165.3 81.5C163.6 81.1 162.2 80.7 160.5 80.2C158.9 79.8 157.1 79.3 155.4 78.6C153.7 78 151.9 77.3 150.4 76.4C148.8 75.5 147.2 74.4 145.9 73.1C144.7 71.8 143.6 70.4 142.8 68.9C142 67.3 141.3 65.6 140.9 63.9C140.5 62.2 140.4 60.4 140.4 58.6C140.3 56.9 140.5 55.2 140.8 53.5C141.1 51.8 141.5 50.1 142.2 48.4C142.9 46.8 143.9 45.1 144.9 43.8C145.9 42.4 147 41.4 148.3 40.4C149.7 39.3 151.3 38.4 153 37.6C154.6 36.8 156.4 36.2 158.1 35.7C159.8 35.1 161.8 34.8 163.4 34.2C165 33.7 167 32.5 167.7 32.2C166.9 31.8 164.4 30.6 162.7 30.1C160.9 29.6 159.1 29.5 157.3 29.4C155.4 29.3 153.6 29.4 151.7 29.3C149.9 29.1 148 29.2 146.4 28.5C144.8 27.8 143.3 26.4 142.1 25.1C141 23.7 140.2 22 139.3 20.4C138.5 18.8 137.9 17.1 137.1 15.5C136.4 13.8 135.7 12.1 134.9 10.5C134.1 8.9 133.5 7.2 132.4 5.9C131.4 4.6 129.2 3.2 128.5 2.7C127.9 3.3 125.9 5.1 125 6.5C124 7.9 123.5 9.3 122.7 10.9C122 12.5 121.2 14.3 120.5 15.9C119.8 17.5 119.3 19 118.5 20.6C117.7 22.2 116.8 24.1 115.6 25.4C114.3 26.7 112.8 27.8 111.2 28.4C109.7 29 108.1 29 106.4 29.2C104.6 29.4 102.6 29.4 100.8 29.6C99.1 29.7 97.5 29.7 95.8 30.2C94.1 30.6 91.5 31.9 90.6 32.2C91.3 32.5 93.3 33.7 94.9 34.3C96.4 34.9 98.3 35.2 100 35.8C101.7 36.4 103.4 37.1 105 37.9C106.6 38.7 108.3 39.6 109.7 40.7C111 41.7 112.1 42.8 113.2 44.1C114.3 45.5 115.4 47.1 116.2 48.8C117 50.4 117.7 52.1 118.1 53.9C118.4 55.6 118.5 57.4 118.4 59.3C118.4 61.1 118.2 63 117.6 64.8C117.1 66.6 116.3 68.4 115.3 70C114.3 71.5 113 72.8 111.6 74C110.2 75.2 108.6 76.2 107 77C105.5 77.9 103.7 78.6 102.1 79.2C100.5 79.8 99.1 80.2 97.4 80.5C95.7 80.9 93.9 81.2 92.1 81.5C90.4 81.8 88.6 82 86.8 82.3C85 82.6 83.2 83.1 81.5 83.5C79.7 83.9 77.9 84.4 76.1 84.8C74.3 85.1 72.5 85.5 70.8 85.6C69 85.8 67.2 85.9 65.4 85.8C63.6 85.7 61.8 85.6 60.1 85.2C58.4 84.7 56.7 84 55.3 83.1C53.8 82.1 52.5 80.8 51.5 79.5C50.5 78.1 49.7 76.8 49.3 75.2C48.8 73.6 48.6 71.7 48.6 69.9C48.7 68.2 49.2 66.6 49.8 65C50.4 63.4 51.3 61.9 52.2 60.4C53 58.8 54.4 56.4 54.8 55.6C53.9 55.8 51.2 56.1 49.4 56.8C47.6 57.4 45.7 58.7 43.9 59.4C42.2 60.2 40.6 61 38.9 61.3C37.1 61.6 35.3 61.6 33.5 61.3C31.8 61.1 30.2 60.4 28.5 59.7C26.8 59 25 58 23.3 57.3C21.6 56.5 20.1 55.8 18.4 55.2C16.7 54.6 15.1 54.1 13.2 53.8C11.3 53.5 9 53.1 7 53.2C5.1 53.2 2.3 53.8 1.4 53.9C2.1 54.4 4.1 55.8 5.5 56.8C7 57.7 8.7 58.6 10.2 59.7C11.7 60.7 13.1 61.8 14.5 63C16 64.1 17.7 65.5 19.1 66.8C20.5 68.1 21.7 69.5 22.9 70.8C24.2 72.2 25.4 73.5 26.6 74.9C27.8 76.4 29 77.8 30.1 79.3C31.2 80.8 32.3 82.4 33.3 84C34.4 85.5 35.4 87.1 36.3 88.7C37.3 90.3 38.2 91.8 39.2 93.5C40.1 95.2 41.1 97.2 42 98.9C42.9 100.6 43.8 102.1 44.6 103.7C45.5 105.4 46.3 107 47.2 108.6C48.1 110.2 49.4 112.7 49.8 113.5Z"/></symbol></svg>
+<noscript><p style="padding:40px 26px">این صفحه بدون جاوااسکریپت باز نمی‌شود.</p></noscript>
 
-    <section id="works" hidden>
-      <div class="row" style="margin-bottom:16px"><button id="addWork" class="btn primary">افزودن اثر</button><button id="printLabels">چاپ نشانه‌های اسکن (QR)</button></div>
-      <form class="edit" id="workForm" hidden>
-        <label class="f"><span>عنوان (فارسی)</span><input name="title_fa" required></label>
-        <label class="f"><span>Title (English)</span><input name="title_en" dir="ltr" required></label>
-        <label class="f"><span>هنرمند</span><select name="artistId"></select></label>
-        <label class="f"><span>دسته</span><select name="category">
-          <option value="painting">نقاشی</option><option value="photography">عکاسی</option><option value="print">چاپ دستی</option>
-          <option value="sculpture">مجسمه</option><option value="calligraphy">خوشنویسی</option><option value="other">دیگر</option></select></label>
-        <label class="f"><span>تکنیک (فارسی)</span><input name="medium_fa"></label>
-        <label class="f"><span>Medium (English)</span><input name="medium_en" dir="ltr"></label>
-        <label class="f"><span>سال</span><input name="year" dir="ltr"></label>
-        <label class="f"><span>وضعیت</span><select name="available"><option value="1">موجود</option><option value="0">فروخته‌شده</option></select></label>
-        <label class="f"><span>عرض (سانتی‌متر)</span><input name="w" type="number" min="0" dir="ltr"></label>
-        <label class="f"><span>ارتفاع (سانتی‌متر)</span><input name="h" type="number" min="0" dir="ltr"></label>
-        <label class="f"><span>نسخه (فارسی)، مثلاً «۳ از ۱۰»</span><input name="edition_fa"></label>
-        <label class="f"><span>Edition (English)</span><input name="edition_en" dir="ltr"></label>
-        <label class="f"><span>قاب (فارسی)</span><input name="frame_fa"></label>
-        <label class="f"><span>Framing (English)</span><input name="frame_en" dir="ltr"></label>
-        <label class="f wide"><span>قیمت (خصوصی)</span><input name="price_fa">
-          <span class="fnote">قیمت فقط در همین صفحهٔ مدیریت دیده می‌شود.</span></label>
-        <label class="f wide"><span>داستان اثر (فارسی)</span><textarea name="story_fa" rows="3"></textarea></label>
-        <label class="f wide"><span>Story (English)</span><textarea name="story_en" rows="3" dir="ltr"></textarea></label>
-        <label class="f wide"><span>عکس اثر</span><input name="image" type="file" accept="image/*">
-          <span class="fnote">بزرگ‌ترین و باکیفیت‌ترین فایل را انتخاب کنید. سایت آن را تا ۲۰۰۰ پیکسل کوچک می‌کند.</span></label>
-        <div class="row wide"><button class="btn primary" type="submit">ذخیرهٔ اثر</button><button type="button" id="cancelWork">انصراف</button><span class="form-msg" id="workMsg"></span></div>
-      </form>
-      <div class="wgrid" id="workList"></div>
-    </section>
+<section class="letter tall" id="login" hidden><div class="card"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><h1>صفحهٔ میزبان</h1>
+<form novalidate><div class="lines"><label class="fld"><span>رمز</span><input type="password" name="password" autocomplete="current-password" dir="ltr" required></label><p class="err" id="wrong" role="alert"></p></div>
+<div class="send"><button class="gold">ورود</button></div></form></div></section>
 
-    <section id="artists" hidden>
-      <div class="row" style="margin-bottom:16px"><button id="addArtist" class="btn primary">افزودن هنرمند</button></div>
-      <form class="edit" id="artistForm" hidden>
-        <label class="f"><span>نام (فارسی)</span><input name="name_fa" required></label>
-        <label class="f"><span>Name (English)</span><input name="name_en" dir="ltr" required></label>
-        <label class="f"><span>شهر (فارسی)</span><input name="city_fa"></label>
-        <label class="f"><span>City (English)</span><input name="city_en" dir="ltr"></label>
-        <label class="f wide"><span>زندگی‌نامه (فارسی)</span><textarea name="bio_fa" rows="4"></textarea></label>
-        <label class="f wide"><span>Biography (English)</span><textarea name="bio_en" rows="4" dir="ltr"></textarea></label>
-        <label class="f"><span>اینستاگرام یا وب‌سایت</span><input name="link" dir="ltr"></label>
-        <label class="f"><span>عکس هنرمند (اختیاری)</span><input name="image" type="file" accept="image/*"></label>
-        <p class="fnote wide">فقط هنرمندانی را اضافه کنید که با انتشار نام و تصویرشان موافقت کرده‌اند. این فهرست فعلاً در سایت دیده نمی‌شود.</p>
-        <div class="row wide"><button class="btn primary" type="submit">ذخیرهٔ هنرمند</button><button type="button" id="cancelArtist">انصراف</button><span class="form-msg" id="artistMsg"></span></div>
-      </form>
-      <div class="wgrid" id="artistList"></div>
-    </section>
-  </div>
+<div id="app" hidden>
+<header class="top"><a class="brand" href="/"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span>هوما آرت</span></a><div class="tools"><button type="button" id="logout">خروج</button></div></header>
+<main>
+<nav class="ways" aria-label="بخش‌ها"><a href="#requests">درخواست‌ها</a><a href="#works">گالری قدیمی</a></nav>
+
+<section id="requests"><div class="lead"><h1 class="big">درخواست‌ها</h1><p id="fresh"></p></div><div id="subs"></div></section>
+
+<div class="old" id="old" hidden>
+<div class="lead"><h1 class="big">گالری قدیمی</h1><p>این گالری در سایت بسته است و فقط شما آن را می‌بینید. نشانه‌های QR هم صفحهٔ اول سایت را باز می‌کنند.</p></div>
+<nav class="ways" aria-label="گالری قدیمی" style="margin-bottom:calc(26*var(--u))"><a href="#works">آثار</a><a href="#artists">هنرمندان</a><a href="#studio">آمار</a></nav>
+
+<section id="works" hidden>
+<div class="do"><button type="button" class="thin" id="addWork">افزودن اثر</button><button type="button" class="thin" id="printLabels">چاپ نشانه‌های QR</button></div>
+<form class="paper" id="workForm" hidden novalidate><h2 class="mid"></h2>
+<label class="fld"><span>عنوان (فارسی)</span><input name="title_fa"></label>
+<label class="fld"><span>عنوان (انگلیسی)</span><input name="title_en" dir="ltr"></label>
+<label class="fld"><span>هنرمند</span><select name="artistId"></select></label>
+<label class="fld"><span>دسته</span><select name="category"><option value="painting">نقاشی</option><option value="photography">عکاسی</option><option value="print">چاپ دستی</option><option value="sculpture">مجسمه</option><option value="calligraphy">خوشنویسی</option><option value="other">دیگر</option></select></label>
+<label class="fld"><span>تکنیک (فارسی)</span><input name="medium_fa"></label>
+<label class="fld"><span>تکنیک (انگلیسی)</span><input name="medium_en" dir="ltr"></label>
+<label class="fld"><span>سال</span><input name="year" dir="ltr"></label>
+<label class="fld"><span>وضعیت</span><select name="available"><option value="1">موجود</option><option value="0">فروخته‌شده</option></select></label>
+<label class="fld"><span>عرض (سانتی‌متر)</span><input name="w" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>
+<label class="fld"><span>ارتفاع (سانتی‌متر)</span><input name="h" type="number" inputmode="decimal" min="0" step="any" dir="ltr"></label>
+<label class="fld"><span>نسخه (فارسی)، مثلاً «۳ از ۱۰»</span><input name="edition_fa"></label>
+<label class="fld"><span>نسخه (انگلیسی)</span><input name="edition_en" dir="ltr"></label>
+<label class="fld"><span>قاب (فارسی)</span><input name="frame_fa"></label>
+<label class="fld"><span>قاب (انگلیسی)</span><input name="frame_en" dir="ltr"></label>
+<label class="fld wide"><span>قیمت. فقط شما آن را می‌بینید.</span><input name="price_fa"></label>
+<label class="fld wide"><span>داستان اثر (فارسی)</span><textarea name="story_fa" rows="3"></textarea></label>
+<label class="fld wide"><span>داستان اثر (انگلیسی)</span><textarea name="story_en" rows="3" dir="ltr"></textarea></label>
+<div class="pick wide"><img alt="" hidden><label><input name="image" type="file" accept="image/*"><span class="thin"></span></label><small>بزرگ‌ترین و بهترین فایل را انتخاب کنید. سایت آن را تا ۲۰۰۰ پیکسل کوچک می‌کند.</small></div>
+<div class="do wide"><button class="keep">ذخیرهٔ اثر</button><button type="button" class="thin" data-no>انصراف</button><p class="err" role="alert"></p></div></form>
+<div class="hung-old" id="workList"></div></section>
+
+<section id="artists" hidden>
+<div class="do"><button type="button" class="thin" id="addArtist">افزودن هنرمند</button></div>
+<form class="paper" id="artistForm" hidden novalidate><h2 class="mid"></h2>
+<label class="fld"><span>نام (فارسی)</span><input name="name_fa"></label>
+<label class="fld"><span>نام (انگلیسی)</span><input name="name_en" dir="ltr"></label>
+<label class="fld"><span>شهر (فارسی)</span><input name="city_fa"></label>
+<label class="fld"><span>شهر (انگلیسی)</span><input name="city_en" dir="ltr"></label>
+<label class="fld wide"><span>زندگی‌نامه (فارسی)</span><textarea name="bio_fa" rows="4"></textarea></label>
+<label class="fld wide"><span>زندگی‌نامه (انگلیسی)</span><textarea name="bio_en" rows="4" dir="ltr"></textarea></label>
+<label class="fld wide"><span>اینستاگرام یا وب‌سایت</span><input name="link" dir="ltr"></label>
+<div class="pick wide"><img alt="" hidden><label><input name="image" type="file" accept="image/*"><span class="thin"></span></label></div>
+<small class="wide">فقط هنرمندانی را اضافه کنید که با انتشار نام و تصویرشان موافقت کرده‌اند.</small>
+<div class="do wide"><button class="keep">ذخیرهٔ هنرمند</button><button type="button" class="thin" data-no>انصراف</button><p class="err" role="alert"></p></div></form>
+<div class="hung-old" id="artistList"></div></section>
+
+<section id="studio" hidden></section>
 </div>
+</main></div>
+<p id="note" role="status"></p>
 <div id="labels"></div>
+
 <script src="/vendor/qrcode.js"></script>
+<script src="/site/evenings.js"></script>
 <script>
 'use strict';
-const $=(s,r=document)=>r.querySelector(s);const esc=(s)=>String(s??'').replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:b?{'Content-Type':'application/json'}:{},body:b?JSON.stringify(b):undefined});if(r.status===401&&u!=='/api/admin/login'){showLogin();throw new Error('auth')}return r};
-const ROLE={artist:'هنرمند',space:'صاحب فضا',sponsor:'حامی',collector:'خریدار',viewing:'بازدید',other:'دیگر'};const ST={new:'تازه',contacted:'تماس گرفته شد',done:'بسته شد'};
-const CAT={painting:'نقاشی',photography:'عکاسی',print:'چاپ دستی',sculpture:'مجسمه',calligraphy:'خوشنویسی',other:'دیگر'};
-let works=[],artists=[],editing=null,editingArtist=null;
-const artistName=(id)=>{const a=artists.find((x)=>x.id===id);return a?(a.name.fa||a.name.en):''};
-function showLogin(){$('#login').hidden=false;$('#app').hidden=true}
-$('#login').addEventListener('submit',async(e)=>{e.preventDefault();const r=await api('POST','/api/admin/login',{password:e.target.password.value});
-  if(r.ok){e.target.reset();boot()}else $('#loginMsg').textContent=r.status===429?'چند بار اشتباه وارد شد. یک ربع بعد دوباره امتحان کنید.':'رمز درست نیست.'});
-$('#logout').addEventListener('click',async()=>{await api('POST','/api/admin/logout');showLogin()});
-document.querySelectorAll('[data-tab]').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach((x)=>x.setAttribute('aria-selected',x===b));for(const t of['studio','subs','works','artists'])$('#'+t).hidden=b.dataset.tab!==t;$('#old').hidden=b.dataset.tab==='subs'}));
+{
+const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), latin = s => String(s ?? '').replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 15);
+const NOPIC = 'این فایل باز نشد. لطفاً عکس دیگری انتخاب کنید.', LOST = 'ارتباط با سایت برقرار نشد. لطفاً کمی بعد دوباره امتحان کنید.';
+const api = async (m, u, b) => { const r = await fetch(u, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); if (r.status === 401 && u !== '/api/admin/login') { door(); throw new Error('auth') } return r };
+let quiet; const note = t => { clearTimeout(quiet); $('#note').textContent = t; quiet = setTimeout(() => { $('#note').textContent = '' }, 5000) };
+// every change goes through here: what did not reach the site is said, never passed over
+const change = async (m, u, b, done) => { try { const r = await api(m, u, b); if (!r.ok) throw new Error(r.status); if (done) note(done); return true } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST); return false } };
 
-async function loadSubs(){const r=await api('GET','/api/admin/submissions');const a=await r.json();
-  $('#newCount').textContent=a.filter((x)=>x.status==='new').length?`(${a.filter((x)=>x.status==='new').length})`:'';
-  $('#subs').innerHTML=a.length?a.map((s)=>`<article class="card" data-id="${s.id}"><header><b>${esc(s.name)}</b><span class="row"><span class="tag ${s.status}">${ST[s.status]||s.status}</span><span class="tag">${ROLE[s.role]||s.role}</span><small dir="ltr">${new Date(s.at).toLocaleString('fa-IR')}</small></span></header>
-   <div class="row">${s.phone?`<a dir="ltr" href="tel:${esc(s.phone)}">${esc(s.phone)}</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(s.phone.replace(/\D/g,'').replace(/^0/,'98'))}">واتس‌اپ</a>`:''}${s.email?`<a dir="ltr" href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:''}${s.link?`<span dir="ltr">${esc(s.link)}</span>`:''}${s.city?`<span>${esc(s.city)}</span>`:''}${s.work?`<span>اثر: ${esc(works.find((w)=>w.id===s.work)?.title.fa||s.work)}</span>`:''}</div>
-   ${s.message?`<p>${esc(s.message)}</p>`:''}${s.image?`<a href="${esc(s.image)}" target="_blank"><img class="thumb" src="${esc(s.image)}" alt=""></a>`:''}
-   <div class="row"><select data-status>${Object.keys(ST).map((k)=>`<option value="${k}" ${k===s.status?'selected':''}>${ST[k]}</option>`).join('')}</select><button class="danger" data-del>حذف</button></div></article>`).join(''):'<p class="empty">هنوز درخواستی نرسیده است. هر فرمی که در سایت پر شود اینجا دیده می‌شود.</p>'}
-$('#subs').addEventListener('change',async(e)=>{if(!e.target.matches('[data-status]'))return;await api('PUT','/api/admin/submissions/'+e.target.closest('[data-id]').dataset.id,{status:e.target.value});loadSubs()});
-$('#subs').addEventListener('click',async(e)=>{if(!e.target.matches('[data-del]'))return;if(!confirm('این درخواست حذف شود؟'))return;await api('DELETE','/api/admin/submissions/'+e.target.closest('[data-id]').dataset.id);loadSubs()});
+const ROLE = { artist: 'هنرمند', space: 'صاحب فضا', sponsor: 'حامی', collector: 'خریدار', viewing: 'بازدید یا دعوت', other: 'دیگر' }, ST = { new: 'تازه', contacted: 'تماس گرفته شد', done: 'بسته شد' };
+const CAT = { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ دستی', sculpture: 'مجسمه', calligraphy: 'خوشنویسی', other: 'دیگر' };
+const SHOWN = (window.EVENINGS || []).flatMap(e => e.works);
+let subs = [], works = [], artists = [], editing = null;
 
-function readImage(file,max=2000){return new Promise((ok,bad)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({data:c.toDataURL('image/jpeg',.9),ratio:c.width/c.height})};i.onerror=bad;i.src=u})}
+/* ---------- the door ---------- */
+function door() { $('#login').hidden = false; $('#app').hidden = true }
+$('#login form').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, say = t => { $('#wrong').textContent = t }; say('');
+  if (!f.password.value) { say('لطفاً رمز را بنویسید.'); return f.password.focus() }
+  try { const r = await api('POST', '/api/admin/login', { password: f.password.value }); if (r.ok) { f.reset(); return open() } say(r.status === 429 ? 'چند بار رمز اشتباه نوشته شد. یک ربع بعد دوباره امتحان کنید.' : 'رمز درست نیست.'); f.password.select() } catch { say(LOST) }
+});
+$('#logout').addEventListener('click', async () => { if (await change('POST', '/api/admin/logout')) door() });
 
-/* studio: real interest data */
-const fa=(n)=>String(n).replace(/\d/g,(d)=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-async function loadStudio(){const s=await (await api('GET','/api/admin/stats')).json();const t=s.total;
-  const ev=t.view+t.scan+t.wall+t.own;
-  const rows=works.map((w)=>({w,x:s.byWork[w.id]||{view:0,scan:0,wall:0,requests:0}})).map((r)=>({...r,score:r.x.view+2*r.x.scan+2*r.x.wall+5*r.x.requests})).sort((a,b)=>b.score-a.score);
-  const top=Math.max(1,...rows.map((r)=>r.score));const peak=Math.max(1,...s.days.map((d)=>d.view+d.scan+d.wall+d.own));
-  $('#studio').innerHTML=`<div class="tiles">
-    <div><b>${fa(t.view)}</b><span>باز شدن صفحهٔ آثار</span></div><div><b>${fa(t.scan)}</b><span>اسکن اثر با دوربین</span></div>
-    <div><b>${fa(t.wall)}</b><span>نمایش روی دیوار</span></div><div><b>${fa(t.own)}</b><span>امتحان با اثر خود (هنرمندان)</span></div>
-    <div><b>${fa(t.requests)}</b><span>درخواست رسیده</span></div></div>
-   <div class="panel2"><h2>۳۰ روز گذشته</h2><p>${s.first?`شمارش از ${new Date(s.first).toLocaleDateString('fa-IR')} شروع شده است. این اعداد واقعی‌اند و بازدیدهای گالری قدیمی را نشان می‌دهند.`:'بازدیدی از گالری قدیمی ثبت نشده است. بازدیدهای سایت تازه اینجا شمرده نمی‌شوند.'}</p>
-    <div class="days">${s.days.map((d)=>{const v=d.view+d.scan+d.wall+d.own;return `<i class="${v?'':'zero'}" style="height:${v?Math.max(4,Math.round(v/peak*100)):1}%" title="${d.d}: ${v}"></i>`}).join('')}</div>
-    <div class="axis"><span>${new Date(s.days[0].d).toLocaleDateString('fa-IR')}</span><span>امروز</span></div></div>
-   <div class="panel2"><h2>علاقه به هر اثر</h2><p>امتیاز علاقه: هر بازدید ۱، هر اسکن یا نمایش روی دیوار ۲، هر درخواست ۵.</p>
-    <table class="st"><thead><tr><th>اثر</th><th class="n">بازدید</th><th class="n">اسکن</th><th class="n">روی دیوار</th><th class="n">درخواست</th><th>علاقه</th></tr></thead><tbody>
-    ${rows.map((r)=>`<tr><td><span class="wk"><img src="${esc(r.w.img)}" alt=""><span>${esc(r.w.title.fa||r.w.title.en)}</span></span></td><td class="n">${fa(r.x.view)}</td><td class="n">${fa(r.x.scan)}</td><td class="n">${fa(r.x.wall)}</td><td class="n">${fa(r.x.requests)}</td><td><div class="bar"><i style="width:${Math.round(r.score/top*100)}%"></i></div></td></tr>`).join('')}
-    </tbody></table></div>
-   <div class="panel2"><h2>درخواست‌ها بر اساس نوع</h2><p>در ۳۰ روز گذشته.</p><div class="roles2">${Object.keys(ROLE).map((k)=>`<span class="tag">${ROLE[k]}: ${fa(s.byRole[k]||0)}</span>`).join('')}</div></div>`}
+/* ---------- the parts of the page: #requests, #works, #artists, #studio ---------- */
+const OLD = ['works', 'artists', 'studio'];
+function part() {
+  const at = OLD.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'requests';
+  $('#requests').hidden = at !== 'requests'; $('#old').hidden = at === 'requests'; OLD.forEach(k => { $('#' + k).hidden = k !== at });
+  all('.ways a').forEach(a => { const h = a.hash.slice(1); (h === at || (a.closest('main>nav') && h === 'works' && at !== 'requests')) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+}
+addEventListener('hashchange', () => { part(); scrollTo(0, 0) });
 
-/* works */
-async function loadWorks(){works=await (await api('GET','/api/admin/works')).json();
-  $('#workList').innerHTML=works.map((w)=>`<article class="card" data-id="${w.id}"><img src="${esc(w.img)}" alt=""><b>${esc(w.title.fa||w.title.en)}</b><small>${esc(artistName(w.artistId)||w.artist.fa||'بدون هنرمند')} · ${CAT[w.category]||''}${w.w?` · ${w.w}×${w.h} cm`:''}</small><small>قیمت: ${esc(w.price?.fa||'ثبت نشده')}${w.available?'':' · فروخته‌شده'}</small><div class="row"><button data-edit>ویرایش</button><button class="danger" data-delw>حذف</button></div></article>`).join('')||'<p class="empty">اثری ثبت نشده است.</p>'}
-const wf=$('#workForm');
-function openForm(w){editing=w?w.id:null;wf.hidden=false;wf.reset();$('#workMsg').textContent='';
-  wf.artistId.innerHTML='<option value="">بدون هنرمند (مجموعهٔ هوما آرت)</option>'+artists.map((a)=>`<option value="${a.id}">${esc(a.name.fa||a.name.en)}</option>`).join('');
-  if(w){for(const k of['title','medium','story','edition','frame'])for(const l of['fa','en'])if(wf[k+'_'+l])wf[k+'_'+l].value=w[k]?.[l]||'';wf.price_fa.value=w.price?.fa||'';wf.year.value=w.year||'';wf.w.value=w.w||'';wf.h.value=w.h||'';wf.available.value=w.available?'1':'0';wf.category.value=w.category||'other';wf.artistId.value=w.artistId||''}
-  wf.scrollIntoView({behavior:'smooth'})}
-$('#addWork').addEventListener('click',()=>openForm(null));$('#cancelWork').addEventListener('click',()=>{wf.hidden=true});
-$('#workList').addEventListener('click',async(e)=>{const c=e.target.closest('[data-id]');if(!c)return;const w=works.find((x)=>x.id===c.dataset.id);
-  if(e.target.matches('[data-edit]'))openForm(w);
-  if(e.target.matches('[data-delw]')&&confirm(`«${w.title.fa||w.title.en}» حذف شود؟`)){await api('DELETE','/api/admin/works/'+w.id);loadWorks()}});
-wf.addEventListener('submit',async(e)=>{e.preventDefault();const two=(k)=>({fa:wf[k+'_fa'].value,en:wf[k+'_en']?wf[k+'_en'].value:''});
-  const prev=works.find((x)=>x.id===editing);
-  const b={title:two('title'),artist:prev?prev.artist:{fa:'',en:''},medium:two('medium'),story:two('story'),edition:two('edition'),frame:two('frame'),price:{fa:wf.price_fa.value,en:wf.price_fa.value},year:wf.year.value,w:+wf.w.value||0,h:+wf.h.value||0,available:wf.available.value==='1',category:wf.category.value,artistId:wf.artistId.value};
-  if(wf.image.files[0]){const im=await readImage(wf.image.files[0]);b.image=im.data;b.ratio=im.ratio}
-  if(!editing&&!b.image){$('#workMsg').textContent='عکس اثر را انتخاب کنید.';return}
-  $('#workMsg').textContent='در حال ذخیره…';const r=await api(editing?'PUT':'POST','/api/admin/works'+(editing?'/'+editing:''),b);
-  if(r.ok){wf.hidden=true;loadWorks()}else $('#workMsg').textContent='ذخیره نشد. عکس کوچک‌تری انتخاب کنید و دوباره امتحان کنید.'});
-$('#printLabels').addEventListener('click',()=>{$('#labels').innerHTML=works.map((w)=>{const q=qrcode(0,'M');q.addData(location.origin+'/w/'+w.id);q.make();return `<div class="qr">${q.createSvgTag({scalable:true,margin:0})}<div><b>${esc(w.title.fa||w.title.en)}</b><span>${esc(artistName(w.artistId)||w.artist.fa||'هوما آرت')}</span><br><span dir="ltr">hoomaart.ir/w/${w.id}</span></div></div>`}).join('');window.print()});
+/* ---------- the letters ---------- */
+// what the site's own forms write (site/main.js) is taken apart again, so that each letter says plainly what is wished
+function wish(s) {
+  const m = s.message || ''; let x;
+  if ((x = /^درخواست دعوت:\s*([^،]*?)\s*(?:،\s*([\s\S]*))?$/.exec(m))) return { kind: `دعوت به ${x[1] || 'شب بعدی'}`, said: x[2] };
+  if ((x = /^درخواست بازدید:\s*([\s\S]*?)\s*\(([a-z0-9-]+)\)$/.exec(m))) return { kind: 'دیدن یک اثر از نزدیک', said: x[1], work: SHOWN.find(w => w.id === x[2]) };
+  return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: m };
+}
+const tel = p => latin(p).replace(/[^\d+]/g, '').replace(/^9\d{9}$/, '0$&'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
+// a date is put together from its parts, because older iPhones turn its order around
+const bit = (x, k, v) => new Intl.DateTimeFormat('fa-IR', { [k]: v }).formatToParts(x).find(p => p.type === k).value, day = d => { const x = new Date(d); return `${bit(x, 'day', 'numeric')} ${bit(x, 'month', 'long')}` };
+const when = d => { const x = new Date(d); return `${Date.now() - x > 2e10 ? `${day(x)} ${bit(x, 'year', 'numeric')}` : `${bit(x, 'weekday', 'long')} ${day(x)}`}، ${x.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}` };
+function letter(s) {
+  const x = wish(s), w = x.work, old = s.work && works.find(o => o.id === s.work), pic = w && (w.img || `/site/i/${w.id}.jpg`).replace(/\/i\/([^/]+)\.\w+$/, '/i/m/$1.webp');
+  return `<article class="ltr" data-st="${esc(s.status)}" data-id="${esc(s.id)}"><p class="kind"><span>${esc(x.kind)}</span><span>${when(s.at)}</span></p><h3 dir="auto">${esc(s.name)}</h3>`
+    + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
+    + (s.work ? `<p>اثر: ${esc(old ? old.title.fa || old.title.en : s.work)}</p>` : '') + (s.image ? `<a class="shot" href="${esc(s.image)}" target="_blank" rel="noopener"><img src="${esc(s.image)}" alt="عکسی که فرستاده شده" loading="lazy"></a>` : '')
+    + (s.link || s.email || s.city || s.lang === 'en' ? `<p class="more">${s.email ? `<a class="thin" dir="ltr" href="mailto:${esc(encodeURI(s.email))}">${esc(s.email)}</a>` : ''}${s.link ? link(s.link) : ''}${s.city ? `<span>${esc(s.city)}</span>` : ''}${s.lang === 'en' ? '<span>از صفحهٔ انگلیسی</span>' : ''}</p>` : '')
+    + (s.phone ? `<div class="reach"><a href="tel:${esc(tel(s.phone))}" aria-label="تماس با ${esc(s.name)}"><bdi dir="ltr">${esc(s.phone)}</bdi></a><a href="https://wa.me/${esc(wa(s.phone))}" target="_blank" rel="noopener">واتس‌اپ</a></div>` : '')
+    + `<fieldset class="where"><legend class="sr">وضعیت این درخواست</legend>${Object.keys(ST).map(k => `<label><input type="radio" name="st-${esc(s.id)}" value="${k}"${k === s.status ? ' checked' : ''}><span>${ST[k]}</span></label>`).join('')}</fieldset>`
+    + `<div class="end"><button type="button" data-del>حذف</button></div></article>`;
+}
+function letters() {
+  const by = k => subs.filter(s => (ST[s.status] ? s.status : 'new') === k), post = a => `<div class="post">${a.map(letter).join('')}</div>`, n = by('new'), c = by('contacted'), d = by('done'), was = $('#subs details')?.open;
+  $('#fresh').textContent = !subs.length ? 'هنوز درخواستی نرسیده است. هر فرمی که در سایت پر شود، همین‌جا می‌آید.' : n.length ? `${fa(n.length)} درخواست تازه` : 'درخواست تازه‌ای نیست.';
+  $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
+  document.title = `${n.length ? `(${fa(n.length)}) ` : ''}مدیریت هوما آرت`;
+}
+async function loadSubs() { subs = await (await api('GET', '/api/admin/submissions')).json(); letters() }
+$('#subs').addEventListener('change', async e => {
+  const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
+  const was = s.status; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`)) s.status = i.value; else s.status = was;
+  letters(); $(`[data-id="${id}"] input:checked`)?.focus({ preventScroll: true });
+});
+// a letter is gone for good once it is deleted, so the question is asked where the finger is
+$('#subs').addEventListener('click', async e => {
+  const b = e.target.closest('.end button'); if (!b) return; const c = b.closest('[data-id]'), end = b.parentNode, id = c.dataset.id;
+  if ('del' in b.dataset) { end.innerHTML = '<p>برای همیشه حذف شود؟</p><button type="button" data-yes>بله، حذف شود</button><button type="button" data-no>نه</button>'; return end.lastChild.focus() }
+  if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
+  if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) { subs = subs.filter(s => s.id !== id); letters() }
+});
+// the page may lie open for days: when it is looked at again, new letters are fetched
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden && !$('#requests').hidden && !$('#subs [data-yes]')) loadSubs().catch(() => {}) });
 
-/* artists */
-async function loadArtists(){artists=await (await api('GET','/api/artists')).json();
-  $('#artistList').innerHTML=artists.map((a)=>`<article class="card" data-id="${a.id}">${a.img?`<img class="face" src="${esc(a.img)}" alt="">`:''}<b>${esc(a.name.fa||a.name.en)}</b><small>${esc(a.city?.fa||'')} · ${works.filter((w)=>w.artistId===a.id).length} اثر</small><div class="row"><button data-edit>ویرایش</button><button class="danger" data-dela>حذف</button></div></article>`).join('')||'<p class="empty">هنوز هنرمندی ثبت نشده است. بعد از افزودن هنرمند، می‌توانید در فرم هر اثر او را انتخاب کنید.</p>'}
-const af=$('#artistForm');
-function openArtist(a){editingArtist=a?a.id:null;af.hidden=false;af.reset();$('#artistMsg').textContent='';
-  if(a){for(const k of['name','city','bio'])for(const l of['fa','en'])af[k+'_'+l].value=a[k]?.[l]||'';af.link.value=a.link||''}
-  af.scrollIntoView({behavior:'smooth'})}
-$('#addArtist').addEventListener('click',()=>openArtist(null));$('#cancelArtist').addEventListener('click',()=>{af.hidden=true});
-$('#artistList').addEventListener('click',async(e)=>{const c=e.target.closest('[data-id]');if(!c)return;const a=artists.find((x)=>x.id===c.dataset.id);
-  if(e.target.matches('[data-edit]'))openArtist(a);
-  if(e.target.matches('[data-dela]')&&confirm(`«${a.name.fa||a.name.en}» حذف شود؟ آثار او باقی می‌مانند و بدون هنرمند نمایش داده می‌شوند.`)){await api('DELETE','/api/admin/artists/'+a.id);await loadArtists();loadWorks()}});
-af.addEventListener('submit',async(e)=>{e.preventDefault();const two=(k)=>({fa:af[k+'_fa'].value,en:af[k+'_en'].value});
-  const b={name:two('name'),city:two('city'),bio:two('bio'),link:af.link.value};
-  if(af.image.files[0]){const im=await readImage(af.image.files[0],1400);b.image=im.data}
-  $('#artistMsg').textContent='در حال ذخیره…';const r=await api(editingArtist?'PUT':'POST','/api/admin/artists'+(editingArtist?'/'+editingArtist:''),b);
-  if(r.ok){af.hidden=true;await loadArtists();loadWorks()}else $('#artistMsg').textContent='ذخیره نشد. نام را وارد کنید یا عکس کوچک‌تری انتخاب کنید.'});
+/* ---------- what is left of the first gallery ---------- */
+function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ data: c.toDataURL('image/jpeg', .9), ratio: c.width / c.height }) }; i.onerror = bad; i.src = u }) }
+const nameOf = id => { const a = artists.find(x => x.id === id); return a ? a.name.fa || a.name.en : '' }, titleOf = w => w.title.fa || w.title.en, join = a => a.filter(Boolean).map(esc).join('، ');
+const EDIT = '<div class="do"><button type="button" class="thin" data-edit>ویرایش</button><button type="button" class="thin" data-gone>حذف</button></div>';
+async function loadOld() {
+  [works, artists] = await Promise.all(['/api/admin/works', '/api/artists'].map(async u => (await api('GET', u)).json()));
+  $('#workList').innerHTML = works.map(w => `<article data-id="${esc(w.id)}"><img src="${esc(w.img)}" alt="" loading="lazy" style="aspect-ratio:auto ${+w.ratio || 1.5}"><h3>${esc(titleOf(w))}</h3><small>${join([nameOf(w.artistId) || w.artist.fa, CAT[w.category], w.w && `${fa(w.w)} × ${fa(w.h)} سانتی‌متر`])}</small><small>${join([w.price?.fa ? `قیمت: ${w.price.fa}` : 'قیمت ثبت نشده', !w.available && 'فروخته‌شده'])}</small>${EDIT}</article>`).join('') || '<p>اثری ثبت نشده است.</p>';
+  $('#artistList').innerHTML = artists.map(a => `<article data-id="${esc(a.id)}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy">` : ''}<h3>${esc(a.name.fa || a.name.en)}</h3><small>${join([a.city?.fa, `${fa(works.filter(w => w.artistId === a.id).length)} اثر`])}</small>${EDIT}</article>`).join('') || '<p>هنوز هنرمندی ثبت نشده است. بعد از افزودن، می‌توانید در فرم هر اثر نامش را انتخاب کنید.</p>';
+}
+// the photo as it is now, or the one just chosen
+function chosen(f, src) { const i = $('.pick img', f), w = f === wf ? 'عکس اثر' : 'عکس هنرمند (اختیاری)'; if (/^blob:/.test(i.src)) URL.revokeObjectURL(i.src); i.hidden = !src; if (src) i.src = src; else i.removeAttribute('src'); $('.pick span', f).textContent = src ? 'انتخاب عکسی دیگر' : `انتخاب ${w}` }
+all('.pick input').forEach(n => n.addEventListener('change', () => { const x = n.files[0]; $('.err', n.form).textContent = ''; if (x) chosen(n.form, URL.createObjectURL(x)) }));
+all('.pick img').forEach(i => { i.onerror = () => { if (!/^blob:/.test(i.src)) return; const f = i.closest('form'); chosen(f); f.image.value = ''; $('.err', f).textContent = NOPIC } });
+function show(f, title, it, keys) {
+  editing = it ? it.id : null; f.hidden = false; f.reset(); chosen(f, it?.img); $('.err', f).textContent = ''; $('h2', f).textContent = title;
+  if (it) for (const k of keys) for (const l of ['fa', 'en']) if (f[`${k}_${l}`]) f[`${k}_${l}`].value = it[k]?.[l] || '';
+}
+const two = (f, k) => ({ fa: f[k + '_fa'].value, en: f[k + '_en'] ? f[k + '_en'].value : '' }), seen = f => { f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('input', f).focus({ preventScroll: true }) };
+all('.paper [data-no]').forEach(b => b.addEventListener('click', () => { b.closest('form').hidden = true }));
+async function keep(f, kind, b, sorry) {
+  const say = t => { $('.err', f).textContent = t }, k = $('.keep', f); say('در حال ذخیره…'); k.disabled = true;
+  try { const r = await api(editing ? 'PUT' : 'POST', `/api/admin/${kind}${editing ? '/' + editing : ''}`, b); if (r.ok) { f.hidden = true; note('ذخیره شد.'); await loadOld() } else say(sorry) } catch (e) { say(LOST) } finally { k.disabled = false }
+}
+// a work or an artist of the old gallery: the browser's own question is enough
+const tidy = (list, kind, of, edit, ask) => $(list).addEventListener('click', async e => {
+  const c = e.target.closest('[data-id]'), it = c && of().find(x => x.id === c.dataset.id); if (!it) return;
+  if (e.target.matches('[data-edit]')) edit(it);
+  if (e.target.matches('[data-gone]') && confirm(ask(it)) && await change('DELETE', `/api/admin/${kind}/${it.id}`, null, 'حذف شد.')) loadOld();
+});
 
-async function boot(){try{const r=await fetch('/api/admin/submissions');if(r.status===401)return showLogin();$('#login').hidden=true;$('#app').hidden=false;await loadWorks();loadSubs();await loadArtists();loadWorks();loadStudio()}catch{showLogin()}}
-boot();
+const wf = $('#workForm'), af = $('#artistForm');
+function editWork(w) {
+  wf.artistId.innerHTML = '<option value="">بدون هنرمند (مجموعهٔ هوما آرت)</option>' + artists.map(a => `<option value="${esc(a.id)}">${esc(a.name.fa || a.name.en)}</option>`).join('');
+  show(wf, w ? titleOf(w) : 'اثر تازه', w, ['title', 'medium', 'story', 'edition', 'frame']);
+  if (w) { wf.price_fa.value = w.price?.fa || ''; wf.year.value = w.year || ''; wf.w.value = w.w || ''; wf.h.value = w.h || ''; wf.available.value = w.available ? '1' : '0'; wf.category.value = w.category || 'other'; wf.artistId.value = w.artistId || '' }
+  seen(wf);
+}
+$('#addWork').addEventListener('click', () => editWork(null)); tidy('#workList', 'works', () => works, editWork, w => `«${titleOf(w)}» حذف شود؟`);
+wf.addEventListener('submit', async e => {
+  e.preventDefault(); const say = t => { $('.err', wf).textContent = t }, prev = works.find(x => x.id === editing); if (!wf.title_fa.value.trim() && !wf.title_en.value.trim()) return say('لطفاً عنوان اثر را بنویسید.');
+  const b = { title: two(wf, 'title'), artist: prev ? prev.artist : { fa: '', en: '' }, medium: two(wf, 'medium'), story: two(wf, 'story'), edition: two(wf, 'edition'), frame: two(wf, 'frame'), price: { fa: wf.price_fa.value, en: wf.price_fa.value }, year: wf.year.value, w: +wf.w.value || 0, h: +wf.h.value || 0, available: wf.available.value === '1', category: wf.category.value, artistId: wf.artistId.value };
+  if (wf.image.files[0]) try { const im = await readImage(wf.image.files[0]); b.image = im.data; b.ratio = im.ratio } catch { return say(NOPIC) }
+  if (!editing && !b.image) return say('لطفاً عکس اثر را انتخاب کنید.');
+  keep(wf, 'works', b, 'ذخیره نشد. لطفاً عکس کوچک‌تری انتخاب کنید و دوباره امتحان کنید.');
+});
+function editArtist(a) { show(af, a ? a.name.fa || a.name.en : 'هنرمند تازه', a, ['name', 'city', 'bio']); if (a) af.link.value = a.link || ''; seen(af) }
+$('#addArtist').addEventListener('click', () => editArtist(null)); tidy('#artistList', 'artists', () => artists, editArtist, a => `«${a.name.fa || a.name.en}» حذف شود؟ آثارش می‌مانند، بدون نام هنرمند.`);
+af.addEventListener('submit', async e => {
+  e.preventDefault(); const say = t => { $('.err', af).textContent = t }; if (!af.name_fa.value.trim() && !af.name_en.value.trim()) return say('لطفاً نام هنرمند را بنویسید.');
+  const b = { name: two(af, 'name'), city: two(af, 'city'), bio: two(af, 'bio'), link: af.link.value };
+  if (af.image.files[0]) try { b.image = (await readImage(af.image.files[0], 1400)).data } catch { return say(NOPIC) }
+  keep(af, 'artists', b, 'ذخیره نشد. لطفاً عکس کوچک‌تری انتخاب کنید و دوباره امتحان کنید.');
+});
+$('#printLabels').addEventListener('click', () => { $('#labels').innerHTML = works.map(w => { const q = qrcode(0, 'M'); q.addData(location.origin + '/w/' + w.id); q.make(); return `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}<div><b>${esc(titleOf(w))}</b><span>${esc(nameOf(w.artistId) || w.artist.fa || 'هوما آرت')}</span><br><span dir="ltr">hoomaart.ir/w/${esc(w.id)}</span></div></div>` }).join(''); print() });
+
+async function loadStudio() {
+  const s = await (await api('GET', '/api/admin/stats')).json(), t = s.total, sum = d => d.view + d.scan + d.wall + d.own;
+  const rows = works.map(w => { const x = { view: 0, scan: 0, wall: 0, requests: 0, ...s.byWork[w.id] }; return { w, x, score: x.view + 2 * x.scan + 2 * x.wall + 5 * x.requests } }).sort((a, b) => b.score - a.score), top = Math.max(1, ...rows.map(r => r.score)), peak = Math.max(1, ...s.days.map(sum));
+  $('#studio').innerHTML = `<div class="count">${[[t.requests, 'درخواست رسیده'], [t.view, 'باز شدن صفحهٔ آثار'], [t.scan, 'اسکن اثر با دوربین'], [t.wall, 'نمایش روی دیوار'], [t.own, 'امتحان با اثر خود']].map(([n, k]) => `<div><b>${fa(n)}</b><span>${k}</span></div>`).join('')}</div>
+   <h2 class="mid again">۳۰ روز گذشته</h2><p>بازدیدهای سایت تازه این‌جا شمرده نمی‌شوند، ولی درخواست‌هایش شمرده می‌شوند. ${s.first ? `این ستون‌ها بازدیدهای گالری قدیمی‌اند. شمارش از ${day(s.first)} شروع شده است.` : 'بازدیدی از گالری قدیمی ثبت نشده است.'}</p>
+   <div class="days">${s.days.map(d => { const v = sum(d); return `<i${v ? '' : ' class="zero"'} style="height:${v ? Math.max(4, Math.round(v / peak * 100)) : 1}%" title="${day(d.d)}: ${fa(v)}"></i>` }).join('')}</div><small class="axis"><span>${day(s.days[0].d)}</span><span>امروز</span></small>
+   ${rows.length ? `<h2 class="mid again">علاقه به هر اثر</h2><p>هر بازدید ۱، هر اسکن یا نمایش روی دیوار ۲ و هر درخواست ۵ امتیاز دارد.</p><ul class="liked">${rows.map(r => `<li><img src="${esc(r.w.img)}" alt="" loading="lazy"><div>${esc(titleOf(r.w))}<small>${fa(r.x.view)} بازدید، ${fa(r.x.scan)} اسکن، ${fa(r.x.wall)} روی دیوار، ${fa(r.x.requests)} درخواست</small><span class="meter"><i style="width:${Math.round(r.score / top * 100)}%"></i></span></div></li>`).join('')}</ul>` : ''}
+   <h2 class="mid again">درخواست‌ها بر اساس نوع</h2><p>${Object.keys(ROLE).filter(k => s.byRole[k]).map(k => `${ROLE[k]}: ${fa(s.byRole[k])}`).join('، ') || 'در ۳۰ روز گذشته درخواستی نرسیده است.'}</p>`;
+}
+
+// signed in already, or not yet
+async function open() {
+  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); await loadOld(); subs = await r.json(); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); loadStudio().catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
+}
+open();
+}
 </script>
 </body>
 </html>
