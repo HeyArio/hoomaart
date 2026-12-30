@@ -109,7 +109,7 @@ function evening() {
   $('eve').innerHTML = `<section class="cover dim" style="${paint(E, true)}">${sg}<h1 class="${sg && !en() ? 'sr' : 'big'}">${X(E.name)}</h1><p>${X(held(E, fact('When') || E.date))}</p>${where ? `<p>${X(where)}</p>` : ''}${waits}</section>`
     + (E.film ? `<section class="film dark dim${E.film.ratio < 1 ? ' upright' : ''}">${reel(E.film, true)}</section>` : '')
     + `<div class="wall">${E.works.map(w => shape(w) === 'stand' ? '</div>' + alone(w) + '<div class="wall">' : hang(w)).join('')}</div>`.replace('<div class="wall"></div>', '')
-    + (E.views ? `<section class="views dark"><h2 class="mid">${X(E.views.name)}</h2><div class="strip"${small.matches ? ` tabindex="0" role="group" aria-label="${X(E.views.name)}"` : ''}>${pairs(E.views.list)}</div></section>` : '')
+    + (E.views ? `<section class="views dark"><h2 class="mid">${X(E.views.name)}</h2><div class="strip"${!matchMedia('(min-width:860px),(min-width:600px) and (min-height:501px)').matches ? ` tabindex="0" role="group" aria-label="${X(E.views.name)}"` : ''}>${pairs(E.views.list)}</div></section>` : '')
     + (E.clips?.length ? `<section class="clips dark"><h2 class="mid">${en() ? `Moments from ${E.name.en}` : `چند لحظه از ${E.name.fa}`}</h2><div class="strip">${E.clips.map(f => reel(f)).join('')}</div></section>` : '')
     + (a.length ? `<section class="list dark" id="who-hung"><h2 class="mid">${en() ? `Artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`}</h2><ul>${a.map(x => { const w = E.works.find(w => known(w) && (w.artist.fa === x.fa || w.artist.en === x.en)); return `<li>${w ? `<a href="${to(w)}">` : ''}<b>${X(x)}</b>${x.work ? `<span${en() && /[\u0600-\u06ff]/.test(x.work.en) ? ' lang="fa" dir="rtl"' : ''}>${X(x.work)}</span>` : ''}${w ? '</a>' : ''}</li>` }).join('')}</ul></section>` : '')
     + `<section class="facts dark"><h2 class="mid">${en() ? 'About this evening' : 'دربارهٔ این شب'}</h2><dl>${(E.facts || []).map(([k, v]) => `<div><dt>${X(k)}</dt><dd>${X(v)}</dd></div>`).join('')}</dl><div class="two"><a class="thin" href="#visit">${en() ? 'A private viewing' : 'بازدید خصوصی'}</a><a class="thin" href="#evenings">${en() ? 'All evenings' : 'همهٔ شب‌ها'}</a></div></section>`;
@@ -200,14 +200,25 @@ function fit() {
   all('.on .face').forEach(f => { const n = f.closest('.on'); n.style.minHeight = ''; const r = n.getBoundingClientRect(), more = f.getBoundingClientRect().bottom + f.offsetWidth * .13 - r.bottom; if (r.height && more > 0) n.style.minHeight = r.height + more + 'px' });
 }
 const fits = new ResizeObserver(fit), watch = () => { fits.disconnect(); [$('say'), ...all('.on .face')].forEach(n => fits.observe(n)) }; addEventListener('resize', fit);
-// whoever turns the phone on the first page stands before the same thing afterwards: the same step of the walk, or the same room at the same height
-let stood = null, laid; const rooms = () => [...all('[data-p=home]>:not(#walk):not(#latest)'), ...all('#latest>*'), $('foot')];
+// whoever turns the phone stands before the same thing afterwards: the same step of the walk, the same work at the same height, the same line of a text
+let stood = null, laid, wide, put, calm, shaken = false; const rooms = () => [...all('[data-p=home]>:not(#walk):not(#latest)'), ...all('#latest>*'), $('foot')];
 function stand() {
-  if (pg !== 'home' || laid !== land.matches) return;   // turned a moment ago, and not hung anew yet
-  const y = scrollY - $('walk').offsetTop, f = far(), m = innerHeight / 2; if (y < f) return stood = [-1, y / f];
-  const l = rooms(), i = l.findIndex(n => { const r = n.getBoundingClientRect(); return r.height && r.top <= m && r.bottom > m }); stood = i < 0 ? null : [i, (m - l[i].getBoundingClientRect().top) / l[i].offsetHeight];
+  if (shaken || pg === 'home' && laid !== land.matches || scrollY === put) return;   // turned a moment ago, and not hung anew yet, or nobody has moved since
+  put = null; const y = scrollY - $('walk').offsetTop, f = far(), m = innerHeight / 2; if (y < f || scrollY < 2) return stood = [-1, f && y / f];
+  const off = n => { const r = n.getBoundingClientRect(); return r.height < 4 ? 1e6 : Math.max(r.top - m, m - r.bottom, 0) }, next = l => [...l].reduce((a, b) => off(b) < off(a) ? b : a), l = pg === 'home' ? rooms() : [document.querySelector(`[data-p=${pg}]`), $('foot')];
+  let n = next(l); while (pg !== 'home' && n.children.length && !n.matches('.hang,.on,.past,figure,p,h1,h2,li,label')) { const c = next(n.children); if (off(c) > 1e5) break; n = c }
+  const r = n.getBoundingClientRect(), p = Math.min(Math.max(m, r.top), r.bottom); stood = [pg === 'home' ? l.indexOf(n) : n, (p - r.top) / r.height, (m - p) / innerHeight];
 }
-function again([i, k]) { const n = rooms()[i]; jump(i < 0 ? $('walk').offsetTop + far() * k : scrollY + n.getBoundingClientRect().top + n.offsetHeight * k - innerHeight / 2) }
+function again(s) {
+  const [i, k, g] = s, n = i === -1 ? null : i.nodeType ? i : rooms()[i], r = n?.getBoundingClientRect(); if (n && !r.height) return;
+  jump(n ? scrollY + r.top + r.height * k + innerHeight * (g - .5) : $('walk').offsetTop + far() * k); stood = s; put = scrollY;
+}
+const writes = () => document.activeElement?.matches('input:not([type=radio],[type=file])');   // a keyboard on the glass changes the window too: whoever writes is left alone
+const keep = () => { if (stood && !writes() && (wide === root.clientWidth ? scrollY === put : pg !== 'home' || !shaken)) again(stood) };   // the first page is hung anew first, see the end
+addEventListener('resize', () => {
+  shaken = true; keep(); requestAnimationFrame(keep); clearTimeout(calm);   // Safari gives the window its new shape before it says how wide it is
+  calm = setTimeout(() => { shaken = false; keep(); wide = root.clientWidth; stand() }, 300);
+});
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; stand(); bar(); step(); if (scrollY + innerHeight > root.scrollHeight - 8) all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(n => n.classList.add('lit-up')) }) } };
 addEventListener('load', () => near && later(near.go));
 // the light over the garden comes on once, as soon as its picture is here
@@ -243,15 +254,15 @@ function show(r) {
   if (pg === 'visit') inRow();
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
 }
-const settle = () => { lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); stand(); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
+const settle = () => { wide = root.clientWidth; put = null; lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); stand(); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
 $('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.contains('keys')) jump($('walk').offsetTop + far() * .84) });   // whoever walks with keys arrives before the glass at once
 let busy = false, swept = false, ours = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
   own(); const r = where(); if (busy) return; const stands = swept, rest = () => stands && document.getAnimations().forEach(a => a.finish());
   if (r.k === here) { fwd = false; if (!r.w) { inside = false; away() } else if (r.w !== now) look(r.w); named(r); return rest() }
-  busy = true; if (!fwd || !r.w) inside = false; been[here] = scrollY; const y = fwd ? 0 : been[r.k] || 0; fwd = false;
+  busy = true; if (!fwd || !r.w) inside = false; been[here] = [scrollY, wide, stood]; const [y, w, s] = !fwd && been[r.k] || [0]; fwd = false;
   if (!still && !stands) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
-  show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); root.classList.remove('leaving'); rest();   // the menu or the work sinks as a whole: the page under it is not seen again
+  show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); if (s && w !== wide) again(s); root.classList.remove('leaving'); rest();   // the menu or the work sinks as a whole: the page under it is not seen again
   (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; rest(); then?.(); then = null; busy = false; if (where().k !== here) route();
 }
 addEventListener('hashchange', route);
@@ -273,23 +284,23 @@ const M = $('menu'), N = $('near'); $('burger').onclick = () => lay(M, true); $(
 let now = null, atHome = false;
 const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
 function look(w) {
-  now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room'); $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
-  $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`;
+  now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
+  $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
   $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
 const leave = () => { if (busy) return; if (atHome) return house(); ours = true; inside ? history.back() : location.replace(to()) };
-const turn = d => { if (busy) return; ours = true; const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
+const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
-  atHome = !atHome; const w = now, A = $('n-art'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
+  atHome = !atHome; const w = now, A = $('n-art'); A.setAttribute('aria-live', 'off'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
   N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
   $('n-d').innerHTML = `<span class="thin">${en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست'}</span>`;   // as high as the link it stands in for, so that nothing moves
 }
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = false; leave() } });   // closed by the phone's own back gesture
 $('n-ask').onclick = () => { want = [E, now]; viewing(true); fwd = true; location.hash = 'visit' };
-const dir = () => en() ? 1 : -1; addEventListener('keydown', e => { if (up(N) && /^Arrow(Left|Right)$/.test(e.key) && !atHome && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); turn((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
+const dir = () => en() ? 1 : -1; addEventListener('keydown', e => { if (up(N) && /^Arrow(Left|Right)$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey && !atHome && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); turn((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
 // a finger drawn sideways across the picture turns to the next work
 let from = null; $('n-art').addEventListener('touchstart', e => { from = e.touches.length === 1 && shape(now) !== 'long' && !atHome && (visualViewport?.scale || 1) < 1.05 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
 $('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) turn((x < 0 ? 1 : -1) * dir()) }, { passive: true });

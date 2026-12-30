@@ -114,14 +114,14 @@ window.again=()=>{if(busy)return;busy=1;if(left--)return setTimeout(()=>{busy=0;
 
 <footer class="foot" id="foot"><a class="brand" href="#home"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span data-en="Hooma Art">هوما آرت</span></a>
 <nav data-at="aria-label" data-at-fa="پایین صفحه" data-at-en="Footer" aria-label="پایین صفحه"><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a><a href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a></nav>
-<small data-en="In some pictures the wall, its light or the room is made digitally, and the size of a work is approximate. The works themselves are unchanged.">در بعضی تصویرها دیوار، نور یا اتاق به‌صورت دیجیتال ساخته شده و اندازهٔ&nbsp;اثر تقریبی است. خود آثار تغییری نکرده‌اند.</small></footer>
+<small data-en="In some pictures the wall, its light or the room is made digitally, and the size of a work is approximate. The works themselves are unchanged.">در بعضی تصویرها دیوار، نور یا اتاق به‌صورت دیجیتال ساخته&nbsp;شده و اندازهٔ&nbsp;اثر تقریبی است. خود آثار تغییری نکرده‌اند.</small></footer>
 
 <dialog class="sheet" id="menu" tabindex="-1" autofocus data-at="aria-label" data-at-fa="فهرست" data-at-en="Menu" aria-label="فهرست"><div class="bar"><a class="brand" href="#home"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span data-en="Hooma Art">هوما آرت</span></a><button type="button" id="menu-x" data-en="Close">بستن</button></div>
 <nav><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a></nav><div class="row"><a class="thin" href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a><button type="button" class="lang thin" lang="en">EN</button></div></dialog>
 
 <!-- one work, as large as the screen allows -->
 <dialog class="near" id="near" tabindex="-1" autofocus aria-labelledby="n-t"><div class="bar"><button type="button" id="n-x" data-en="Close">بستن</button><span><button type="button" id="n-prev" data-en="Previous">قبلی</button><button type="button" id="n-next" data-en="Next">بعدی</button></span></div>
-<div class="hung" id="n-art" aria-live="polite"></div>
+<div class="hung" id="n-art"></div>
 <div class="label"><h2 id="n-t" aria-live="polite"></h2><p id="n-k" aria-live="polite"></p><p id="n-d"></p><div class="two"><button type="button" class="thin" id="n-ask" data-en="A private viewing">بازدید خصوصی</button><button type="button" class="thin" id="n-home"></button></div></div></dialog>
 
 <script src="/site/evenings.js" onerror="again()"></script>

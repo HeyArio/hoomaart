@@ -80,7 +80,7 @@ window.EVENINGS=[
    {id:'white-relief',title:t('قاب سفید','The white frame'),category:'other',ratio:.992,px:1015,
     alt:t('سطحی سفید در قابی سفید، با ردیف‌هایی از برش‌های کوتاه عمودی که فقط از سایه‌شان پیداست.','A white surface in a white frame, with rows of short vertical slits that show only by their shadows.')},
    {id:'cloth-1',title:t('پارچهٔ بلند','The long cloth'),category:'other',ratio:3,px:1500,img:'/site/i/scroll-1.jpg',
-    alt:t('پارچه‌ای بلند و سفید با پیکرهایی از نخ رنگی. یکی دستهٔ مگس‌کش سبز بزرگی را گرفته که گروهی روی آن لمیده‌اند؛ دیگران کنارش نشسته‌اند.','A long white cloth with figures in coloured thread. One holds the handle of a huge green fly swatter, on which a crowd is lying; others sit beside it.')},
+    alt:t('پارچه‌ای بلند و سفید با پیکرهایی از نخ رنگی. یکی دستهٔ چیزی مثل یک مگس‌کش بزرگ سبز را گرفته که گروهی روی آن لمیده‌اند؛ دیگران کنارش نشسته‌اند.','A long white cloth with figures in coloured thread. One holds the handle of something like a huge green fly swatter, on which a crowd is lying; others sit beside it.')},
    {id:'cloth-2',title:t('پارچهٔ بلند دوم','The second long cloth'),category:'other',ratio:3.125,px:1500,img:'/site/i/scroll-2.jpg',
     alt:t('پارچه‌ای بلند و سفید با ردیفی از پیکرها از نخ رنگی، بیشترشان نشسته، روی تکه‌های پارچهٔ سرخ، خاکستری و سبز.','A long white cloth with a row of figures in coloured thread, most of them seated, over pieces of red, grey and green fabric.')}],
   // a Persian title is not translated

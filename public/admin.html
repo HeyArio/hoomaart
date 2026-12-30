@@ -37,7 +37,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .ltr h3{font-weight:300;font-size:calc(31*var(--u));line-height:1.45;margin:calc(2*var(--u)) 0 calc(4*var(--u))}
 .ltr .said{white-space:pre-wrap;line-height:1.75}.ltr :is(.said,.of p){max-height:calc(330*var(--u));overflow:auto}   /* however much a stranger writes, the letters below stay near */
 .ltr .of{display:grid;grid-template-columns:auto 1fr;gap:calc(16*var(--u));align-items:center;margin-top:calc(8*var(--u))}
-.ltr .of img{width:auto;height:auto;max-width:calc(130*var(--u));max-height:calc(110*var(--u));box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.ltr .of img{width:min(calc(130*var(--u)),calc(110*var(--u)*var(--ar,1)));height:auto;aspect-ratio:var(--ar,1);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .ltr .shot{display:block;margin-top:calc(12*var(--u))}.ltr .shot img{width:100%;height:calc(230*var(--u));object-fit:contain;object-position:100% 50%}   /* its place is held before it is here: a number never moves away from under the finger */
 .ltr .more{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(20*var(--u));margin-top:calc(6*var(--u));font-size:calc(16*var(--u))}
 .ltr .thin{text-decoration-color:rgba(16,28,77,.4)}
@@ -218,7 +218,7 @@ function wish(s) {
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
 // whoever writes two numbers is called at the first one, and the (0) of +44 (0)20 is not dialled
-const tel = p => (latin(p).replace(/^(\s*(?:\+|00)[\d\s-]+)\(0\)/, '$1').split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)9\d{9}|0[1-8]\d{9}(?=\d{8}))\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
+const tel = p => (latin(p).replace(/((?:\+|00)(?!\s*39)[\d\s)-]{1,6})\(0\)/, '$1').split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || latin(p)).replace(/[^\d+]/g, '').replace(/^((?:(?:\+|00)?980?|0)(?:9\d{9}|[1-8]\d{9}(?=\d{8})))\d+$/, '$1').replace(/^9\d{9}$/, '0$&').replace(/^(\+|00)?980?(?=\d{10}$)/, '+98'), wa = p => tel(p).replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '98');
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -227,7 +227,7 @@ const when = d => { const x = new Date(d); return `${Date.now() - x > 2e10 ? `${
 function letter(s) {
   const x = wish(s), w = x.work, old = s.work && works.find(o => o.id === s.work), pic = w && (w.img || `/site/i/${w.id}.jpg`).replace(/\/i\/([^/]+)\.\w+$/, '/i/m/$1.webp');
   return `<article class="ltr" data-st="${esc(s.status)}" data-id="${esc(s.id)}"><p class="kind"><span>${esc(x.kind)}</span><span>${when(s.at)}</span></p><h3 dir="auto">${esc(s.name)}</h3>`
-    + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
+    + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy" style="--ar:${+w.ratio || 1}"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
     + (s.work ? `<p>اثر: ${esc(old ? old.title.fa || old.title.en : s.work)}</p>` : '') + (s.image ? `<a class="shot" href="${esc(s.image)}" target="_blank" rel="noopener"><img src="${esc(s.image)}" alt="عکسی که فرستاده شده" loading="lazy"></a>` : '')
     + (s.link || s.email || s.city || s.lang === 'en' ? `<p class="more">${s.email ? `<a class="thin" dir="ltr" href="mailto:${esc(mail(s.email))}">${esc(s.email)}</a>` : ''}${s.link ? link(s.link) : ''}${s.city ? `<span>${esc(s.city)}</span>` : ''}${s.lang === 'en' ? '<span>از صفحهٔ انگلیسی</span>' : ''}</p>` : '')
     + (s.phone ? `<div class="reach${s.phone.length > 18 ? ' long' : ''}"><a href="tel:${esc(tel(s.phone))}" aria-label="تماس با ${esc(s.name)}"><bdi dir="ltr">${esc(s.phone)}</bdi></a><a href="https://wa.me/${esc(wa(s.phone))}" target="_blank" rel="noopener">واتس‌اپ</a></div>` : '')
@@ -247,9 +247,12 @@ function letters() {
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
   count();
 }
-// a finger that is on the page already is faster than a slow line: then the list stays as it is, and only says that new ones have come
+// whoever looks at the page may be aiming at a number by now, even without touching it. So new letters come in only at once and at the top; otherwise the list stays as it is, and only says that new ones have come
 let touched = false; for (const k of ['pointerdown', 'wheel', 'scroll', 'keydown']) addEventListener(k, () => { touched = true }, { capture: true, passive: true });
-async function loadSubs(soft) { const l = await (await api('GET', '/api/admin/submissions')).json(); if (soft && touched) return tell(l); subs = l; $('#came').textContent = ''; letters() }
+async function loadSubs(back) {
+  const l = await (await api('GET', '/api/admin/submissions')).json(), still = back && (touched || scrollY > 200 || Date.now() - back > 600);
+  if (still && (tell(l) || touched)) return; subs = l; $('#came').textContent = ''; letters();
+}
 // a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
@@ -271,12 +274,12 @@ $('#subs').addEventListener('click', async e => {
 // only says that one has come: a list that moves by itself would make a finger call the wrong guest. The same when the owner comes
 // back from a call: the guest who was just called is still under the finger, to be marked
 let out = false; $('#subs').addEventListener('click', e => { if (e.target.closest('a')) out = true });
-document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; out ? news() : loadSubs(true).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }); out = false });
+document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; if (out) news(); else { letters(); loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }) } out = false });
 setInterval(() => { if (!document.hidden && !$('#app').hidden) news() }, 60000);
 async function news() {
   try { const r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json()); else if (r.status === 401) $('#came').innerHTML = `<button type="button">${OVER}<u>ورود دوباره</u></button>` } catch { }
 }
-function tell(l) { const n = l.filter(s => !subs.some(x => x.id === s.id)).length; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>` }
+function tell(l) { const n = l.filter(s => !subs.some(x => x.id === s.id)).length; if (n) $('#came').innerHTML = `<button type="button">${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u></button>`; return n }
 $('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); loadSubs().catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
 /* ---------- what is left of the first gallery ---------- */
@@ -284,7 +287,7 @@ function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i
 const nameOf = id => { const a = artists.find(x => x.id === id); return a ? a.name.fa || a.name.en : '' }, titleOf = w => w.title.fa || w.title.en, join = a => a.filter(Boolean).map(esc).join('، ');
 const EDIT = '<div class="do"><button type="button" class="thin" data-edit>ویرایش</button><button type="button" class="thin" data-gone>حذف</button></div>';
 // the letters never wait for the old gallery to be whole: a list of it that is lost or damaged only says so in its own place
-const old = e => { if (e.message === 'auth') throw e; works = []; artists = []; $('#workList').innerHTML = $('#artistList').innerHTML = `<p>${LOST}</p>` };
+const old = e => { if (e.message === 'auth') throw e; works = []; artists = []; $('#workList').innerHTML = $('#artistList').innerHTML = '<p>این بخش باز نشد. لطفاً کمی بعد دوباره امتحان کنید.</p>' };
 async function loadOld() {
   [works, artists] = await Promise.all(['/api/admin/works', '/api/artists'].map(async u => (await api('GET', u)).json()));
   $('#workList').innerHTML = works.map(w => `<article data-id="${esc(w.id)}"><img src="${esc(w.img)}" alt="" loading="lazy" style="aspect-ratio:auto ${+w.ratio || 1.5}"><h3>${esc(titleOf(w))}</h3><small>${join([nameOf(w.artistId) || w.artist.fa, CAT[w.category], w.w && `${fa(w.w)} × ${fa(w.h)} سانتی‌متر`])}</small><small>${join([w.price?.fa ? `قیمت: ${w.price.fa}` : 'قیمت ثبت نشده', !w.available && 'فروخته‌شده'])}</small>${EDIT}</article>`).join('') || '<p>اثری ثبت نشده است.</p>';
@@ -348,7 +351,7 @@ async function loadStudio() {
 
 // signed in already, or not yet
 async function open() {
-  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); subs = await r.json(); await loadOld().catch(old); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); loadStudio().catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
+  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); subs = await r.json(); const rest = loadOld().catch(old); await Promise.race([rest, new Promise(f => setTimeout(f, 3000))]); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); rest.then(loadStudio).catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
 }
 open();
 }

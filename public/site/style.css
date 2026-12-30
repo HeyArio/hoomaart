@@ -143,13 +143,13 @@ main,#menu>:not(.bar),#near{transition:opacity .2s}.leaving :is(main,#menu>:not(
 .mv{position:absolute;inset:0;--up:19;transform:translateY(min(0px,calc((844*var(--u) - max(var(--h),600*var(--u)))/-244*var(--up))))}
 .bg{position:absolute;top:0;left:calc(50% - 195*var(--u));width:calc(390*var(--u));height:calc(844*var(--u));object-fit:cover;object-position:50% 0}
 .mv>a{position:absolute;inset:0}.keys .mv>a:focus-visible::after{content:"";position:absolute;inset:10px;outline:2px solid var(--text)}   /* the ring lies over the picture */
-.on::before{content:"";position:absolute;z-index:1;inset:-1px 0;background:linear-gradient(var(--from,var(--night)),rgba(5,9,26,0) var(--gone,calc(30*var(--u) + min(0px,(844*var(--u) - max(var(--h),600*var(--u)))/-244*19)))),linear-gradient(rgba(2,2,3,0) calc(100% - 56*var(--u)),#020203);pointer-events:none}.on.free{--from:#020203}   /* no hard edge where the wall begins or ends. The upper dark gives way as the picture moves up, and never reaches the work */
+.on::before{content:"";position:absolute;z-index:1;inset:-1px 0;background:linear-gradient(var(--from,var(--night)),rgba(5,9,26,0) var(--gone,calc(30*var(--u) + min(0px,(844*var(--u) - max(var(--h),600*var(--u)))/-244*19)))),linear-gradient(rgba(2,2,3,0) calc(100% - 56*var(--u)),#020203);pointer-events:none}.on:is(.free,.onwall){--from:#020203}   /* no hard edge where the wall begins or ends. The upper dark gives way as the picture moves up, and never reaches the work */
 .face{position:absolute;z-index:2;top:calc(514*var(--u));left:calc(50% - 155*var(--u));width:calc(310*var(--u))}
 .on .label p,.face p{line-height:1.8}
 .on.onwall .mv{--up:40}.on.free .mv{--up:64}
 .onwall .face{top:calc(464*var(--u));left:calc(50% - 171*var(--u));width:calc(342*var(--u))}
 .onwall .framed{display:none}
-@media(max-width:499px),(max-width:599px) and (min-height:501px){.on.onwall{--from:#020203;--gone:calc(56*var(--u));padding-block:2px;background-clip:content-box}.on.onwall .bg{top:1px}.onwall .face{top:calc(422*var(--u))}}   /* the black foot of the plinth above ends softly; it stops above the frame */
+@media(max-width:499px),(max-width:599px) and (min-height:501px){.on.onwall{--gone:calc(56*var(--u));padding-block:2px;background-clip:content-box}.on.onwall .bg{top:1px}.onwall .face{top:calc(422*var(--u))}}   /* the black foot of the plinth above ends softly; it stops above the frame */
 .label .thin{margin-top:calc(8*var(--u))}
 @media(min-width:600px),(min-width:500px) and (max-height:500px){
  .bg{left:calc(50% - 640*var(--u));width:calc(1280*var(--u));-webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
@@ -162,7 +162,7 @@ main,#menu>:not(.bar),#near{transition:opacity .2s}.leaving :is(main,#menu>:not(
 @media(min-width:600px),(min-width:500px) and (max-height:500px){
  /* on a phone its picture brings the dark at both ends with it; here the wall is drawn, between two dark rooms */
  .on.onwall{height:auto;min-height:var(--h);display:grid;place-items:center;padding:calc(90*var(--u)) var(--side);background:linear-gradient(#020203,rgba(2,2,3,0) calc(170*var(--u))),linear-gradient(rgba(2,2,3,0) calc(100% - 150*var(--u)),#020203),radial-gradient(70% 78% at 50% 34%,rgba(var(--glow),.4),rgba(var(--glow),0)),var(--wall,#17256f)}
- .onwall .mv{position:static;display:grid;gap:calc(40*var(--u));justify-items:center}
+ .onwall .mv{position:static;display:grid;gap:calc(26*var(--u));justify-items:center}
  .onwall .mv>a{position:static}.onwall .mv>a::after{display:none}.onwall .bg{display:none}.onwall .framed{display:block;width:min(calc(var(--h)*.76),86vw);height:auto}
  .onwall .face{position:static;width:auto}
 }
@@ -248,7 +248,7 @@ input[aria-invalid]{border-color:#ff9c8f}
 .hang .label{margin-top:calc(26*var(--u))}
 .hang.long{padding-inline:0;padding-block:calc(60*var(--u)) calc(50*var(--u))}.hang.long .label{padding-inline:calc(24*var(--u))}
 .hang:focus-visible{outline-offset:-6px}
-@media(min-width:600px),(min-width:500px) and (max-height:500px){.hang{--tall:calc(var(--h)*.74);padding-inline:max(var(--side),calc(50vw - 300*var(--u)))}.hang :is(.shadow,.cut){width:min(calc(var(--tall)*var(--ar)),var(--px,9999px));max-width:100%;margin-inline:auto}}
+@media(min-width:600px),(min-width:500px) and (max-height:500px){.hang{--tall:min(calc(var(--h)*.74),calc(var(--h) - 214px));padding-inline:max(var(--side),calc(50vw - 300*var(--u)))}.hang :is(.shadow,.cut){width:min(calc(var(--tall)*var(--ar)),var(--px,9999px));max-width:100%;margin-inline:auto}}
 @media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){
  .hang{--tall:calc(var(--h)*.76);min-height:calc(var(--h)*.94);display:grid;grid-template-columns:minmax(0,auto) calc(250*var(--u));justify-content:center;gap:calc(50*var(--u));align-items:end;align-content:center;padding:calc(70*var(--u)) max(var(--side),calc(50vw - 620*var(--u)));--at:calc(50% - 150*var(--u))}
  [dir=rtl] .hang{--at:calc(50% + 150*var(--u))}
@@ -345,13 +345,14 @@ figcaption .no{width:0;min-width:100%;margin:0}
 
 /* ---- a private viewing ---- */
 .hung picture{display:contents}.hung source{display:none}
-/* in a short window the work gives way a little, so that the one gold button stands in the first view */
-.visit .hung{--high:max(calc(270*var(--u)),min(calc(var(--h)*.5),calc(var(--h) - 364*var(--u))));--tall:calc(var(--high) - 130*var(--u));position:relative;display:flex;align-items:center;justify-content:center;height:var(--high);padding:calc(92*var(--u)) calc(40*var(--u)) calc(38*var(--u));z-index:0}
+/* the one gold button stands in the first view. In a short window the strips between the parts give way for it (--more is the air that is left for them), and only then the work */
+.visit{--more:clamp(0px,calc(var(--h) - 690*var(--u)),calc(26*var(--u)))}
+.visit .hung{--high:max(calc(270*var(--u)),min(calc(var(--h)*.5),calc(var(--h) - 332*var(--u) - var(--more))));--tall:calc(var(--high) - 130*var(--u));position:relative;display:flex;align-items:center;justify-content:center;height:var(--high);padding:calc(92*var(--u)) calc(40*var(--u)) calc(38*var(--u));z-index:0}
 /* the wall reaches down behind the small pictures and ends there in the dark, which begins under the work */
 .visit .hung::after{content:"";position:absolute;z-index:-1;inset:-1px 0 calc(-104*var(--u));background:linear-gradient(rgba(5,9,26,0) calc(100% - 150*var(--u)),var(--night) 98%),radial-gradient(calc(300*var(--u)) calc(260*var(--u)) at 50% calc(var(--h)*.27),rgba(var(--glow),.42),rgba(var(--glow),0)),linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,0) 26%,rgba(5,9,26,.5)),var(--wall,#17256f)}
 .visit .hung img{transition:opacity .35s}
 .visit .hung .swap{opacity:0}
-.visit form{position:relative;padding:calc(20*var(--u)) var(--side) calc(70*var(--u))}
+.visit form{position:relative;padding:calc(8*var(--u) + var(--more)*.46) var(--side) calc(70*var(--u))}
 fieldset{border:0}
 .pick{display:flex;gap:calc(10*var(--u));overflow-x:auto;margin-inline:calc(-1*var(--side));padding:calc(6*var(--u)) var(--side) calc(14*var(--u));scrollbar-width:none}.pick::-webkit-scrollbar{display:none}
 .pick label{flex:none;position:relative;cursor:pointer}
@@ -360,9 +361,10 @@ fieldset{border:0}
 .pick :checked+img{opacity:1;outline:1px solid var(--text);outline-offset:3px}.keys .pick :focus-visible+img{outline:2px solid var(--text);outline-offset:3px}
 .sent{margin-top:calc(14*var(--u));font-weight:300;font-size:calc(25*var(--u));line-height:2;color:var(--text)}
 :root[lang=en] .sent{font-size:calc(24*var(--u))}
+.visit .sent{margin-top:calc(8*var(--u) + var(--more)*.23)}.visit .send{margin-top:calc(18*var(--u) + var(--more)*.31)}
 .sent em{font-style:normal;color:var(--gold)}
 .sent input:not([type=file],[type=radio],.hp){display:inline-block;width:0;min-width:calc(170*var(--u));max-width:100%;min-height:0;padding:0 calc(4*var(--u));font-size:max(16px,1em);font-weight:300;line-height:1.5}
-@media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){.visit{display:grid;grid-template-columns:1fr 1fr;min-height:var(--h)}.visit .hung::after{display:none}.visit .hung{--tall:calc(var(--h)*.66);height:auto;min-height:var(--h);padding:calc(110*var(--u)) var(--side) calc(80*var(--u));background:linear-gradient(90deg,var(--night),rgba(5,9,26,0) 16%,rgba(5,9,26,0) 84%,var(--night)),linear-gradient(rgba(5,9,26,0) calc(100% - 170*var(--u)),var(--night)),linear-gradient(var(--night) calc(40*var(--u)),rgba(5,9,26,0) calc(200*var(--u))),radial-gradient(60% 50% at 50% 44%,rgba(var(--glow),.42),rgba(var(--glow),0)),linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,0) 30%,rgba(5,9,26,.6)),var(--wall,#17256f)}:root[lang=en] .sent{font-size:calc(23*var(--u))}.visit form{align-self:center;padding:calc(110*var(--u)) var(--side) calc(60*var(--u))}.pick{flex-wrap:wrap;overflow:visible;max-width:calc(470*var(--u));margin:0;padding-inline:4px}}
+@media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){.visit{--more:calc(26*var(--u));display:grid;grid-template-columns:1fr 1fr;min-height:var(--h)}.visit .hung::after{display:none}.visit .hung{--tall:calc(var(--h)*.66);height:auto;min-height:var(--h);padding:calc(110*var(--u)) var(--side) calc(80*var(--u));background:linear-gradient(90deg,var(--night),rgba(5,9,26,0) 16%,rgba(5,9,26,0) 84%,var(--night)),linear-gradient(rgba(5,9,26,0) calc(100% - 170*var(--u)),var(--night)),linear-gradient(var(--night) calc(40*var(--u)),rgba(5,9,26,0) calc(200*var(--u))),radial-gradient(60% 50% at 50% 44%,rgba(var(--glow),.42),rgba(var(--glow),0)),linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,0) 30%,rgba(5,9,26,.6)),var(--wall,#17256f)}:root[lang=en] .sent{font-size:calc(23*var(--u))}.visit form{align-self:center;padding:calc(110*var(--u)) var(--side) calc(60*var(--u))}.pick{flex-wrap:wrap;overflow:visible;max-width:calc(470*var(--u));margin:0;padding-inline:4px}}
 @media(min-width:860px) and (min-height:501px){.visit .send{max-width:calc(470*var(--u))}}   /* as wide as the sentence above it */
 
 /* ---- the foot of every page ---- */
@@ -393,6 +395,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
 /* ---- one work from close by ---- */
 .near[open]{display:flex;flex-direction:column;background:radial-gradient(calc(340*var(--u)) calc(330*var(--u)) at 50% 34%,rgba(var(--glow),.42),rgba(var(--glow),0)),linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,0) 25%,rgba(0,0,0,0) 55%,rgba(5,9,26,.72)),var(--wall,#17256f)}
 @media(orientation:portrait){.near{--side:calc(16*var(--u))}}
+@supports(height:100dvh){.near{--h:100dvh}}   /* whoever has scrolled as far as a work has the phone's own bar out of the way: close by, the work takes that room as well */
 .near .bar{flex:none;flex-direction:row-reverse;min-height:calc(66*var(--u));padding-block:calc(8*var(--u))}   /* "Close" stands where the menu's button stood */
 .near .hung{flex:1 0 auto;display:grid;place-items:center;padding:calc(6*var(--u)) calc(16*var(--u))}
 .near .hung{--tall:calc(var(--h) - 308*var(--u))}
@@ -401,6 +404,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
 /* a long cloth is shown at its height and drawn sideways, from its beginning to its end */
 .near .cloth{display:flex;padding:0 calc(16*var(--u));overflow-x:auto}
 .near .cloth img{box-shadow:none;width:auto;max-width:none;height:min(calc(var(--h) - 330*var(--u)),calc(330*var(--u)));flex:none;margin-inline:auto}
+@media(min-width:600px) and (min-height:501px) and (pointer:fine){.near .cloth img{height:min(calc(var(--h) - 330*var(--u)),calc(330*var(--u)),calc((100vw - 32*var(--u))/var(--ar)))}}   /* a mouse cannot draw it: there it is whole at once */
 /* the same work in a living room */
 .near .home{padding:0;align-items:center}
 .near .home .room{position:relative;width:100%;height:min(125vw,calc(var(--h) - 300*var(--u)));overflow:hidden}
@@ -424,11 +428,11 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .near .cloth+.label{grid-area:4/2;display:grid;grid-template-columns:1fr auto;column-gap:calc(40*var(--u));padding:calc(20*var(--u)) 0 calc(24*var(--u))}
  .near .cloth+.label>:nth-child(n+3){grid-column:2;text-align:end}.near .cloth+.label>:nth-child(3){grid-row:1}.near .cloth+.label .two{grid-row:2;justify-content:flex-end}
 }
-/* half a computer's screen: the words are as large as on a computer and stand in two columns, so that a work is never smaller here than on its wall */
-@media(min-width:600px) and (max-width:859px) and (min-height:501px) and (max-height:900px){
- .near{--u:1px;font-size:calc(17*var(--u))}.near .hung:not(.cloth,.home){--tall:calc(var(--h) - 212*var(--u))}
- .near .hung:not(.home)+.label{display:grid;grid-template-columns:1fr auto;column-gap:calc(24*var(--u));align-content:start;min-height:calc(112*var(--u));padding-block:calc(16*var(--u))}
- .near .hung:not(.home)+.label>:nth-child(n+3){grid-column:2;text-align:end}.near .hung:not(.home)+.label>:nth-child(3){grid-row:1}.near .hung:not(.home)+.label .two{grid-row:2;justify-content:flex-end}
+/* an upright tablet, or half a computer's screen: the words stand in two columns under the work and stay where they are in the living room, so that a work is never smaller here than on its wall */
+@media(min-width:600px) and (max-width:859px) and (min-height:501px),(min-width:860px) and (max-width:1199px) and (orientation:portrait) and (min-height:501px){
+ .near{--u:clamp(1px,var(--h)/800,1.32px);font-size:calc(17*var(--u))}.near .hung:not(.cloth,.home){--tall:calc(var(--h) - 212*var(--u))}.near .home .room{height:min(125vw,calc(var(--h) - 200*var(--u)))}
+ .near .hung+.label{display:grid;grid-template-columns:1fr auto;column-gap:calc(24*var(--u));align-content:start;min-height:calc(130*var(--u));padding-block:calc(16*var(--u))}
+ .near .hung+.label>:nth-child(n+3){grid-column:2;text-align:end}.near .hung+.label>:nth-child(3){grid-row:1}.near .hung+.label .two{grid-row:2;justify-content:flex-end}
 }
 /* a phone held sideways: the work takes the whole height, the words stand beside it. A long cloth takes the width, its words follow below */
 @media(orientation:landscape) and (max-height:500px){
@@ -460,7 +464,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  :root{--u:1px;--side:16px}
  .top,.court,.hall,.bar{--u:calc(100vw/390);--side:calc(24*var(--u));font-size:calc(17*var(--u))}
  .names{--v:calc(100vw/390)}html[lang=fa] .names .about p{white-space:normal}.sign{max-width:100%;height:auto!important}
- .on{height:auto}.mv{position:relative;inset:auto;transform:none;padding-top:132vw}.onwall .mv{padding-top:119vw}.bg{left:0;width:100%;height:calc(100vw*844/390)}
+ .on{height:auto}.mv{position:relative;inset:auto;transform:none;padding-top:132vw}.onwall .mv{padding-top:111vw}.bg{left:0;width:100%;height:calc(100vw*844/390)}
  .face,.onwall .face{position:relative;top:auto;left:auto;width:auto;margin:0 var(--side) 40px}
  .hung img{max-width:100%;height:auto}.near .hung:not(.cloth,.home) img{width:100%}.near .home .room{height:125vw}.near .cloth img{height:44vw}
  .letter{padding-inline:8px}.card{padding-inline:14px}.card :is(h1,h2){font-size:min(29px,10vw)}
