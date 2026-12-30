@@ -63,6 +63,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 @media(min-width:700px){.hung-old{grid-template-columns:repeat(auto-fill,minmax(calc(240*var(--u)),1fr))}}
 .hung-old img{width:100%;height:auto;margin-bottom:calc(12*var(--u));box-shadow:0 calc(3*var(--u)) calc(5*var(--u)) rgba(0,0,0,.6),0 calc(14*var(--u)) calc(26*var(--u)) rgba(0,0,0,.5)}
 #artistList img{aspect-ratio:1;object-fit:contain;object-position:100% 100%;box-shadow:none}   /* its shape is not known before it is here, so its place is kept */
+.hung-old>p{grid-column:1/-1;max-width:30em}
 .hung-old h3{font-weight:400;font-size:calc(18*var(--u));line-height:1.6}.hung-old small{display:block;line-height:1.7}
 .hung-old .do{margin:0;gap:0 calc(20*var(--u));font-size:calc(16*var(--u))}
 .paper{color-scheme:light;background:var(--sheet);color:var(--ink);padding:calc(26*var(--u)) calc(24*var(--u));margin-bottom:calc(36*var(--u));display:grid;gap:calc(18*var(--u)) calc(34*var(--u));scroll-margin-top:16px}
@@ -90,8 +91,8 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 /* the QR labels are only for paper */
 #labels{display:none}
 @media print{html,body{background:#fff}body>*:not(#labels){display:none!important}#labels{display:grid;grid-template-columns:1fr 1fr;gap:10mm;padding:10mm}}
-.qr{border:1px solid #999;padding:6mm;display:grid;grid-template-columns:32mm 1fr;gap:5mm;align-items:center;break-inside:avoid;color:#111;font-size:9pt;line-height:1.7}
-.qr svg{width:32mm;height:32mm}.qr b{display:block;font-weight:400;font-size:16pt;line-height:1.4}.qr span{color:#444}
+.qr{border:.2mm solid #b5b3a8;padding:7mm;display:grid;grid-template-columns:1fr 26mm;gap:5mm;align-items:end;break-inside:avoid;color:#111;font-size:9pt;line-height:1.7}
+.qr>svg{width:26mm;height:26mm}.qr .crown{width:9mm;height:4mm;margin-bottom:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.qr b{display:block;font-weight:300;font-size:16pt;line-height:1.45;text-wrap:balance}.qr span{display:block;color:#444}
 </style>
 <script>if(!window.CSS||!CSS.supports('height','100svh'))document.documentElement.style.setProperty('--h',innerHeight+'px')</script>
 </head>
@@ -294,7 +295,7 @@ af.addEventListener('submit', async e => {
   if (af.image.files[0]) try { b.image = (await readImage(af.image.files[0], 1400)).data } catch { return say(NOPIC) }
   keep(af, 'artists', b, 'ذخیره نشد. لطفاً عکس کوچک‌تری انتخاب کنید و دوباره امتحان کنید.');
 });
-$('#printLabels').addEventListener('click', () => { $('#labels').innerHTML = works.map(w => { const q = qrcode(0, 'M'); q.addData(location.origin + '/w/' + w.id); q.make(); return `<div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}<div><b>${esc(titleOf(w))}</b><span>${esc(nameOf(w.artistId) || w.artist.fa || 'هوما آرت')}</span><br><span dir="ltr">hoomaart.ir/w/${esc(w.id)}</span></div></div>` }).join(''); print() });
+$('#printLabels').addEventListener('click', () => { $('#labels').innerHTML = works.map(w => { const q = qrcode(0, 'M'); q.addData(location.origin + '/w/' + w.id); q.make(); return `<div class="qr"><div><svg class="crown" viewBox="0 0 261 116"><use href="#crown"/></svg><b>${esc(titleOf(w))}</b><span>${esc(nameOf(w.artistId) || w.artist.fa || 'هوما آرت')}</span><span>hoomaart.ir</span></div>${q.createSvgTag({ scalable: true, margin: 0 })}</div>` }).join(''); print() });
 
 async function loadStudio() {
   const s = await (await api('GET', '/api/admin/stats')).json(), t = s.total, sum = d => d.view + d.scan + d.wall + d.own;
