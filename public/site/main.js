@@ -208,14 +208,15 @@ function stand() {
   put = null; const y = scrollY - $('walk').offsetTop, f = far(), m = innerHeight / 2; if (y < f || scrollY < 2) return stood = [-1, f && y / f];
   const off = n => { const r = n.getBoundingClientRect(); return r.height < 4 ? 1e6 : Math.max(r.top - m, m - r.bottom, 0) + Math.max(r.left - innerWidth / 2, innerWidth / 2 - r.right, 0) / 1e3 }, next = l => [...l].reduce((a, b) => off(b) < off(a) ? b : a), l = pg === 'home' ? rooms() : [document.querySelector(`[data-p=${pg}]`), $('foot')];
   let n = next(l); while (pg !== 'home' && n.children.length && !n.matches('.hang,.on,.past,figure,p,h1,h2,li,label')) { const c = next(n.matches('.strip') ? all('figure', n) : n.children); if (off(c) > 1e5) break; n = c }
-  const r = n.getBoundingClientRect(), p = Math.min(Math.max(m, r.top), r.bottom); stood = [pg === 'home' ? l.indexOf(n) : n, (p - r.top) / r.height, (m - p) / innerHeight, off(document.activeElement) > m];
+  if (writes() && off(document.activeElement) <= m) n = document.activeElement;   // whoever writes has the field before their eyes
+  const r = n.getBoundingClientRect(), p = Math.min(Math.max(m, r.top), r.bottom); stood = [pg === 'home' ? l.indexOf(n) : n, (p - r.top) / r.height, (m - p) / innerHeight];
 }
 function again(s) {
   const [i, k, g] = s, n = i === -1 ? null : i.nodeType ? i : rooms()[i], r = n?.getBoundingClientRect(); if (n && !r.height) return;
   jump(n ? scrollY + r.top + r.height * k + innerHeight * (g - .5) : $('walk').offsetTop + far() * k); stood = s; put = scrollY;
 }
-const writes = () => !stood[3] && document.activeElement?.matches('input:not([type=radio],[type=file])');   // a keyboard on the glass changes the window too: whoever writes, and has the field in sight, is left alone
-const keep = () => { if (stood && !writes() && (wide === root.clientWidth ? scrollY === put : pg !== 'home' || !shaken)) again(stood) };   // the first page is hung anew first, see the end
+const writes = () => document.activeElement?.matches('input:not([type=radio],[type=file])');
+const keep = () => { if (stood && (wide === root.clientWidth ? scrollY === put && !writes() : pg !== 'home' || !shaken)) again(stood) };   // a keyboard on the glass takes from the height only: whoever writes is left alone then. The first page is hung anew first, see the end
 addEventListener('resize', () => {
   shaken = true; keep(); requestAnimationFrame(keep); clearTimeout(calm);   // Safari gives the window its new shape before it says how wide it is
   calm = setTimeout(() => { shaken = false; keep(); wide = root.clientWidth; stand() }, 300);
@@ -284,10 +285,13 @@ const up = d => d.hasAttribute('open'), lay = (d, on) => { root.classList.toggle
 const M = $('menu'), N = $('near'); $('burger').onclick = () => lay(M, true); $('menu-x').onclick = () => lay(M, false); for (const d of [M, N]) d.addEventListener('close', () => root.classList.toggle('hold', M.open || N.open));
 let now = null, atHome = false;
 const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
+// under a tablet's work stand the name with the longest link, and the kind with the others (form 0). A name too long for that has the shorter ones beside it (1), or the line to itself (2), or everything stands one below the other (3): the first that fits
+let form = 0; const share = () => { const l = N.lastElementChild; if (!atHome) form = 0; do N.dataset.form = form; while (form < 3 && l.scrollWidth > l.clientWidth && ++form) }, shared = () => up(N) && share();
+addEventListener('resize', shared); new ResizeObserver(() => requestAnimationFrame(shared)).observe($('n-t'));   // the letters may come after the work
 function look(w) {
   now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
   $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
-  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); N.scrollTop = 0;
+  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }

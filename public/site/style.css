@@ -132,6 +132,7 @@ main,#menu>:not(.bar),#near{transition:opacity .2s}.leaving :is(main,#menu>:not(
 .plain li{font-weight:300;font-size:calc(33*var(--v));line-height:1.36;color:#f3f1ea;white-space:nowrap;letter-spacing:-.01em}
 :root[lang=en] .plain li{font-size:calc(31*var(--v))}:root[lang=en] .names .about p{line-height:1.5}
 @media(max-width:499px){:root[lang=en] .names{padding-inline:var(--side)}:root[lang=en] .plain li{font-size:calc(30*var(--v));white-space:normal;padding-inline-start:.9em;text-indent:-.9em}}   /* plain names begin on the line where everything begins */
+@media(min-width:500px) and (max-width:859px) and (orientation:portrait){:root[lang=en] .plain li{width:max-content;max-width:calc(50vw + 175*var(--v) - var(--side)/2);white-space:normal;padding-inline-start:.9em;text-indent:-.9em}}   /* on a tablet with larger letters the longest name takes two lines, and the page stays as wide as the window */
 @media(min-width:860px),(min-width:500px) and (max-height:500px){
  .names{--v:min(max(.8px,min(1.7px,var(--h)/650)),calc((100vw - 2*var(--side))/690));min-height:max(var(--h),calc(620*var(--v)));padding:calc(40*var(--v)) max(var(--side),calc(50vw - 430*var(--v)));display:grid;grid-template-columns:calc(350*var(--v)) calc(300*var(--v));justify-content:space-between;align-content:center;align-items:end}
  .names>:first-child,.names .k{grid-row:1/3}
@@ -407,12 +408,12 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
 .near .cloth img{box-shadow:none;width:auto;max-width:none;height:min(calc(var(--h) - 330*var(--u)),calc(330*var(--u)));flex:none;margin-inline:auto}
 @media(min-width:600px) and (min-height:501px) and (pointer:fine){.near .cloth{padding-inline:0}.near .cloth img{height:auto;width:min(100%,calc((var(--h) - 330*var(--u))*var(--ar)),calc(330*var(--u)*var(--ar)))}}   /* a mouse cannot draw it: there it is whole at once, as wide as on its wall */
 /* the same work in a living room */
-.near .home{padding:0;align-items:center}
-.near .home .room{position:relative;width:100%;height:min(125vw,calc(var(--h) - 300*var(--u)));overflow:hidden}
+.near .home{flex:1 0 30vw;padding:0;align-items:center}   /* the room gives way to large letters: both links stay in view */
+.near .home .room{position:relative;width:100%;height:100%;max-height:min(125vw,calc(var(--h) - 300*var(--u)));overflow:hidden}
 .near .home .room>div{position:absolute;top:0;left:50%;height:100%;min-width:101.7%;aspect-ratio:2000/1333;transform:translateX(-49.2%)}
 /* the room fills its place whatever the window's shape; browsers from before 2022 keep the line above and cut a little off the photograph of the room, never off the work */
-@supports(width:1cqh){.near .home .room{container-type:size}.near .home .room>div{top:50%;height:auto;width:max(101.7%,150.04cqh);transform:translate(-49.2%,-50%)}}
-.near .home .room>div>picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+@supports(width:1cqh){.near .home .room{container-type:size}.near .home .room>div{top:30%;height:auto;width:max(101.7%,150.04cqh);transform:translate(-49.2%,-30%)}}   /* a low room shows the wall around the work, not the floor */
+.near .home .room>div>picture img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:49.2% 36.6%}   /* where the photograph is trimmed, the work stays on its spot on the wall */
 .near .home .placed{position:absolute;left:49.2%;top:36.6%;max-width:none;max-height:none;transform:translate(-50%,-50%);box-shadow:0 2px 4px rgba(20,20,20,.35),0 10px 18px rgba(20,20,20,.35)}
 @media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){
  .near{--side:calc(24*var(--u))}   /* pressed, a work comes nearer: it stands larger here than on its wall */
@@ -420,7 +421,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .near .bar{grid-column:1/-1}.near .hung{--tall:calc(var(--h) - 150*var(--u));grid-area:3/2;padding:0;padding-inline:var(--side) calc(50*var(--u))}
  .near .label{grid-area:3/3;align-self:end;min-height:0;padding:0;padding-inline-end:var(--side)}   /* beside its work and on one foot with it, at one and the same distance */
  .near.wide[open]{grid-template-rows:auto 1fr}.near .cloth{grid-area:2/1/3/-1;padding:0 calc(16*var(--u))}.near .cloth img{height:min(calc(var(--h) - 330*var(--u)),calc(430*var(--u)),calc((100vw - 2*var(--side))/var(--ar)))}.near .cloth+.label{grid-area:3/1/4/-1;padding:calc(20*var(--u)) var(--side) calc(34*var(--u));min-height:0}
- .near.in-room{grid-template-columns:1fr calc(396*var(--u));grid-template-rows:auto 1fr}.near .home{grid-area:2/1;padding:0}.near .home+.label{grid-area:2/2;padding-bottom:calc(60*var(--u));padding-inline-start:calc(36*var(--u))}.near .home .room{height:100%}
+ .near.in-room{grid-template-columns:1fr calc(396*var(--u));grid-template-rows:auto 1fr}.near .home{grid-area:2/1;padding:0}.near .home+.label{grid-area:2/2;padding-bottom:calc(60*var(--u));padding-inline-start:calc(36*var(--u))}.near .home .room{max-height:none}
 }
 /* on a computer a long cloth stands as wide as the window allows, never larger than its photograph; its label hangs under it, on its line: the name on one side, the links on the other */
 @media(min-width:1200px) and (min-height:501px),(min-width:860px) and (orientation:landscape) and (min-height:501px){
@@ -431,9 +432,13 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
 }
 /* an upright tablet, or half a computer's screen: the words stand in two columns under the work and stay where they are in the living room, so that a work is never smaller here than on its wall */
 @media(min-width:600px) and (max-width:859px) and (min-height:501px),(min-width:860px) and (max-width:1199px) and (orientation:portrait) and (min-height:501px){
- .near{--u:clamp(1px,var(--h)/800,1.32px);font-size:calc(17*var(--u))}.near .hung:not(.cloth,.home){--tall:calc(var(--h) - 212*var(--u))}.near .home{flex:1 1 0}.near .home .room{height:100%;max-height:125vw}   /* the room gives way to large letters: both links stay in view */
- .near .hung+.label{display:grid;grid-template-columns:minmax(min-content,1fr) auto;column-gap:calc(24*var(--u));align-content:start;align-items:baseline;min-height:calc(130*var(--u));padding-block:calc(14*var(--u)) calc(16*var(--u))}
- .near .hung+.label>:nth-child(n+3){grid-column:2;text-align:end}.near .hung+.label>:nth-child(3){grid-row:1}.near .hung+.label .two{grid-row:2;justify-content:flex-end}.near .label h2{white-space:nowrap}
+ .near{--u:clamp(1px,var(--h)/800,1.32px);font-size:calc(17*var(--u))}.near .hung:not(.cloth,.home){--tall:calc(var(--h) - 212*var(--u))}.near .home .room{max-height:125vw}
+ .near .hung+.label{display:grid;grid-template-columns:minmax(min-content,1fr) auto;column-gap:calc(24*var(--u));align-content:start;align-items:baseline;min-height:calc(130*var(--u));margin-inline:var(--side);padding:calc(14*var(--u)) 0 calc(16*var(--u))}
+ .near .hung+.label>:nth-child(n+3){grid-column:2;text-align:end}.near .hung+.label>:nth-child(3){grid-row:1}.near .hung+.label .two{grid-row:2;justify-content:flex-end;flex-wrap:nowrap}.near .label h2,.near .label .thin{white-space:nowrap}
+ .near .hung+.label>:nth-child(2){min-width:8.6em}
+ .near[data-form="1"] .hung+.label{grid-template-columns:minmax(min-content,max-content) auto max-content}.near[data-form="1"] .hung+.label h2{grid-area:1/1/2/3;min-width:max-content}.near[data-form="1"] .hung+.label>:nth-child(2){grid-area:2/1}.near[data-form="1"] .hung+.label>:nth-child(3){grid-area:2/2/3/4;min-width:max-content}.near[data-form="1"] .hung+.label .two{grid-area:1/3}
+ .near[data-form="2"] .hung+.label h2{grid-column:1/-1;white-space:normal}.near[data-form="2"] .hung+.label>:nth-child(2){grid-row:2/4}.near[data-form="2"] .hung+.label>:nth-child(3){grid-row:2}.near[data-form="2"] .hung+.label .two{grid-row:3}.near[data-form="2"] .hung+.label>:empty+.two{grid-row:2}
+ .near[data-form="3"] .hung+.label{grid-template-columns:minmax(0,1fr)}.near[data-form="3"] .hung+.label>:nth-child(n){grid-area:auto/1;min-width:0;white-space:normal}.near[data-form="3"] .hung+.label .two{flex-wrap:wrap}.near[data-form="3"] .label .thin{white-space:normal}
 }
 @media(min-width:600px) and (max-width:1199px) and (orientation:portrait) and (pointer:coarse){.near .cloth img{height:min(calc(var(--h) - 330*var(--u)),436px)}}
 /* a phone held sideways: the work takes the whole height, the words stand beside it. A long cloth takes the width, its words follow below */
@@ -442,7 +447,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .near .bar{grid-area:1/2;padding-inline:0 var(--side);min-height:calc(56*var(--u))}.near .bar>span{gap:calc(18*var(--u))}
  .near .hung{--tall:calc(var(--h) - 28*var(--u));grid-area:1/1/3/2;position:sticky;top:0;align-self:start;height:var(--h);padding:calc(14*var(--u)) 0;padding-inline-start:var(--side)}
  .near .label{grid-area:2/2;align-self:end;min-height:auto;padding:0;padding-inline-end:var(--side);padding-bottom:calc(16*var(--u))}.near .label h2,.near .label .n{font-size:calc(27*var(--u))}
- .near .home{padding:0}.near .home+.label{padding-inline-start:0;padding-bottom:calc(16*var(--u))}.near .home .room{height:var(--h)}
+ .near .home{padding:0}.near .home+.label{padding-inline-start:0;padding-bottom:calc(16*var(--u))}.near .home .room{height:var(--h);max-height:none}
  .near.wide[open]{display:block}.near.wide .bar{padding-inline:var(--side)}.near .cloth{position:static;height:auto;padding:0 calc(16*var(--u))}.near .cloth img{height:calc(var(--h) - 100*var(--u))}.near .cloth+.label{padding:calc(10*var(--u)) var(--side) calc(20*var(--u))}
 }
 
@@ -468,7 +473,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .names{--v:calc(100vw/390)}html[lang=fa] .names .about p{white-space:normal}.sign{max-width:100%;height:auto!important}
  .on{height:auto}.mv{position:relative;inset:auto;transform:none;padding-top:132vw}.onwall .mv{padding-top:111vw}.bg{left:0;width:100%;height:calc(100vw*844/390)}
  .face,.onwall .face{position:relative;top:auto;left:auto;width:auto;margin:0 var(--side) 40px}
- .hung img{max-width:100%;height:auto}.near .hung:not(.cloth,.home) img{width:100%}.near .home .room{height:125vw}.near .cloth img{height:44vw}
+ .hung img{max-width:100%;height:auto}.near .hung:not(.cloth,.home) img{width:100%}.near .home .room{height:125vw;max-height:none}.near .cloth img{height:44vw}
  .letter{padding-inline:8px}.card{padding-inline:14px}.card :is(h1,h2){font-size:min(29px,10vw)}
 }
 
@@ -495,7 +500,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .k,.sign{filter:brightness(0)}.names .k,.names .sign,.cover .sign{max-width:92mm!important}
  h1.big{font-size:9mm!important;line-height:1.5!important}.views{break-before:page}.foot,.hang,.on,.pic,.card,.terms li,.list li,.facts>*,h1,h2,h3{break-inside:avoid}h1,h2,h3{break-after:avoid}
  .hold :is(.top,main,.foot){display:none!important}dialog.near[open]{position:static!important;display:block!important}dialog.near .hung{height:auto!important;overflow:visible!important}dialog.near .hung:not(.home) img{width:auto!important;height:auto!important;max-width:100%!important;max-height:205mm!important;object-fit:contain!important}
- dialog.near .home .room{height:auto!important;max-height:none!important;aspect-ratio:2000/1333;container-type:normal!important}dialog.near .home .room>div{inset:0!important;width:100%!important;min-width:0!important;height:100%!important}dialog.near .home .placed{transform:translate(-50%,-50%)!important}
+ dialog.near .home .room{height:auto!important;max-height:none!important;aspect-ratio:2000/1333;container-type:normal!important}dialog.near .home .room>div{inset:0!important;width:100%!important;min-width:0!important;height:100%!important}dialog.near .home .placed{transform:translate(-50%,-50%)!important}dialog.near .label h2{white-space:normal!important}
 }
 
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}dialog::backdrop{animation:none}.dim::after{display:none}.court .lit{opacity:1!important}}

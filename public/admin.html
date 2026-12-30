@@ -173,7 +173,7 @@ const NOPIC = 'این فایل باز نشد. لطفاً عکس دیگری ان�
 const api = async (m, u, b) => { const r = await fetch(u, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); if (r.status === 401 && u !== '/api/admin/login') { door(); if (!u.endsWith('/logout')) $('#wrong').textContent = `${OVER}${m === 'GET' ? '' : ' این تغییر ثبت نشد.'} لطفاً دوباره وارد شوید.`; throw new Error('auth') } return r };
 let quiet; const note = t => { clearTimeout(quiet); $('#note').textContent = t; quiet = setTimeout(() => { $('#note').textContent = '' }, 5000) };
 // every change goes through here: what did not reach the site is said, never passed over
-const change = async (m, u, b, done) => { try { const r = await api(m, u, b); if (r.status === 404 && u.includes('/submissions/')) { note('این درخواست پیش‌تر حذف شده است.'); loadSubs().catch(() => {}); return false } if (!r.ok) throw new Error(r.status); if (done) note(done); return true } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST); return false } };
+const change = async (m, u, b, done) => { try { const r = await api(m, u, b); const id = r.status === 404 && u.split('/submissions/')[1]; if (id) { note('این درخواست پیش‌تر حذف شده است.'); drop(id); return m === 'DELETE' } if (!r.ok) throw new Error(r.status); if (done) note(done); return true } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST); return false } };
 
 const ROLE = { artist: 'هنرمند', space: 'صاحب فضا', sponsor: 'حامی', collector: 'خریدار', viewing: 'بازدید یا دعوت', other: 'دیگر' }, ST = { new: 'تازه', contacted: 'تماس گرفته شد', done: 'بسته شد' };
 const CAT = { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ دستی', sculpture: 'مجسمه', calligraphy: 'خوشنویسی', other: 'دیگر' };
@@ -217,22 +217,31 @@ function wish(s) {
   if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: SHOWN.find(w => w.id === x.slice(i + 1, -1)) };
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
-// the number that is dialled when a guest's number is pressed. It is written in many ways: a stroke or a long dash after the city code, the (0) of +44 (0)20, a second number or an extension behind the first
+// the number that is dialled when a guest's number is pressed. It is written in many ways: with strokes or long dashes, the code of the city apart from it, the (0) of +44 (0)20, a second number or an extension behind the first
 const tel = p => {
-  let n = 0;   // the digits so far: after eight of them a stroke, a long dash or a new plus begins the next number
-  const s = latin(p).replace(/\p{Cf}/gu, '').replace(/\[/g, '(').replace(/\]/g, ')').replace(/\d|[+\/_–—ـ]|\s-\s(?=(?:\D*\d){8})/g, c => /\d/.test(c) ? (n++, c) : n > 7 ? ';' + c : c === '+' ? c : '-');
-  const d = (s.split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || s)
-    .replace(/^[^\d+]*((?:\+|00)\s*(?:[17]|(?!39|225|24[12]|378)[2-689]\d\d?))(?:[\s).-]*\(\s*0\s*\)|[\s).(-]+0(?=[\s.-]*[1-9]))/, '$1')   // behind the code of a country the zero falls away, but not in Italy
-    .replace(/[^\d+]/g, '').replace(/^(\d{1,3})\+/, '+$1').replace(/(?!^)\+/g, '').replace(/^00/, '+');
+  const s = latin(p).replace(/\p{Cf}/gu, '').replace(/\[/g, '(').replace(/\]/g, ')').replace(/^[^\d+]*\+?00(?=\D*[1-9])/, '+')
+    .replace(/^[^\d+]*([2-8]\d{3}[\s.-]?\d{4})(?:(?!داخل|ext)\D)+(0[1-8]\d)(?!\d|[\s().-]*[2-8](?:[\s.-]?\d){7}(?!\d))/i, '$2$1')   // 32000000 (026)
+    .replace(/^(\D*0[1-8]\d)\D+(?=[2-8](?:[\s.-]?\d){7}(?!\d))/, '$1');   // 026، 32000000
+  // a stroke, a dash or a second plus parts two numbers, or only the groups of one: the next number begins once the first can be whole
+  const whole = /^\D*98/.test(s) ? 12 : /^\D*0/.test(s) ? 11 : /^\D*(\+|9)/.test(s) ? 10 : 8; let n = 0, k = 0;   // digits since the last stroke or dash, and in all
+  const d = (s.replace(/\d|[+\/_–—ـ]|\s-\s/g, (c, i) => {
+    if (/\d/.test(c)) { n++; k++; return c }
+    if (k >= whole && (c === '+' || s.slice(i).replace(/\D/g, '').length > 7 || n > 7 && !c.includes('-'))) return ';' + c;
+    if (c === '+') return c; n = 0; return '-';
+  }).split(/[^\d+\s().-]+/).find(x => x.replace(/\D/g, '').length > 7) || s)
+    .replace(/^[^\d+]*(\+\s*(?:[17]|(?!39|22[569]|24[12]|378)[2-689]\d\d?))(?:[\s).-]*\(\s*0\s*\)|[\s).(-]+0(?=[\s.-]*[1-9]))/, '$1')   // behind the code of a country the zero falls away, but not in Italy and a few others
+    .replace(/[^\d+]/g, '').replace(/^(\d{1,3})\+/, '+$1').replace(/(?!^)\+/g, '')
+    .replace(/^(\+?[1-9]\d{7,13})(?:0098|0)[1-9]\d{9}$/, '$1');   // no number has more than fifteen digits: the rest is a second one
   for (const [r, to] of [
-    [/^(?:\+?980?|0)([1-9]\d{9}).*$/, '+98$1'], [/^(9\d{9})(?:0?9\d{9})?$/, '+98$1'],                                // Iran; whatever follows is an extension or the next number
-    [/^([2-8]\d{7})(?:0\d{10}|[2-8]\d{7})?$/, '+9821$1'], [/^([2-8]\d{7})0([1-8]\d)$/, '+98$2$1'],                       // Tehran without its code, or with it behind
-    [/^\+390(3\d{9})$/, '+39$1'], [/^[1-9]\d{10,14}$/, '+$&']                                                       // an Italian mobile with (0); a foreign number without its plus
+    [/^\+?(?:0?980?|0)([1-9]\d{9}).*$/, '+98$1'], [/^(9\d{9})(?:9\d{9}|[2-8]\d{7})?$/, '+98$1'],   // Iran; whatever follows is an extension or the next number
+    [/^([2-8]\d{7})(?:9\d{9}|[2-8]\d{7})?$/, '+9821$1'],   // Tehran without its code
+    [/^\+390(3\d{9})$/, '+39$1'], [/^\+(3[1-3]|4[13469]|61|90|971)0(?=[1-9])/, '+$1'],   // an Italian mobile with a zero; other countries where many Iranians live
+    [/^[1-9]\d{10,14}$/, '+$&']   // a foreign number without its plus
   ]) if (r.test(d)) return d.replace(r, to);
   return d;
 };
 // whoever gives a landline and a mobile is reached on WhatsApp at the mobile
-const wa = p => { const t = tel(p), m = /^\+98[1-8]/.test(t) && latin(p).match(/(?:^|\D)((?:\+?98[\s-]?0?|0)9(?:[\s.-]?\d){9})(?!\d)/); return (m ? tel(m[1]) : t).replace(/\D/g, '') };
+const wa = p => { const t = tel(p), m = /^\+98[1-8]/.test(t) && latin(p).match(/(?:^|\D)((?:\+?98[\s-]?0?|0)9(?:[\s.\/_–—ـ-]?\d){9})(?!\d)/); return (m ? tel(m[1]) : t).replace(/\D/g, '') };
 const mail = m => { try { return encodeURIComponent(m).replace(/%40/g, '@') } catch { return '' } };
 const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(l) ? 'https://' + l : ''; return u ? `<a class="thin" dir="ltr" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>` : `<span dir="auto">${esc(l)}</span>` };
 // a date is put together from its parts, because older iPhones turn its order around
@@ -257,22 +266,23 @@ function count() {
   document.title = `${n ? `(${fa(n)}) ` : ''}مدیریت هوما آرت`;
 }
 function letters() {
+  subs = subs.filter(s => !s.off && !gone.has(s.id));   // deleted on another phone, or here a moment ago
   const post = a => `<div class="post">${a.map(sheet).join('')}</div>`, n = by('new'), c = by('contacted'), d = by('done'), was = $('#subs details')?.open;
   $('#subs').innerHTML = (n.length ? post(n) : '') + (c.length ? `<h2 class="mid again">${ST.contacted}</h2>${post(c)}` : '') + (d.length ? `<details${was ? ' open' : ''}><summary class="mid again">${ST.done} (${fa(d.length)})</summary>${post(d)}</details>` : '');
   count();
 }
 // whoever looks at the page may be aiming at a number by now, even without touching it. So the list is drawn anew only at once and at the top; otherwise it stays as it is, and only says that new letters have come
 let touched = false; for (const k of ['pointerdown', 'wheel', 'scroll', 'keydown']) addEventListener(k, () => { touched = true }, { capture: true, passive: true });
-let fresh = []; const gone = new Set();   // new letters not shown yet; and letters deleted here, which a slower answer must not bring back
+let fresh = [], asked = 0, heard = 0; const gone = new Set();   // new letters not shown yet; the number of the last question to the server, and of the last one answered; letters deleted here, which a slower answer must not bring back
 async function loadSubs(back) {
-  const at = Date.now(), r = await api('GET', '/api/admin/submissions'); if (!r.ok) throw new Error(r.status); const l = await r.json();
-  if (back && (touched || scrollY > 200 || Date.now() - back > 600)) return tell(l, at); subs = l.filter(s => !gone.has(s.id)); fresh = []; came(''); letters();
+  const at = ++asked, r = await api('GET', '/api/admin/submissions'); if (!r.ok) throw new Error(r.status); const l = await r.json();
+  if (back && (touched || scrollY > 200 || Date.now() - back > 600)) return tell(l, at); heard = Math.max(heard, at); subs = l; fresh = []; came(''); letters();
 }
 // a letter stays where it is when it is marked, or the next guest's would slide under the finger. The list is put in order when the page is opened or looked at again
 $('#subs').addEventListener('change', async e => {
   const i = e.target, id = i.closest('[data-id]')?.dataset.id, s = subs.find(x => x.id === id); if (!s || i.type !== 'radio') return;
   const n = s.n = (s.n || 0) + 1; s.open = (s.open || 0) + 1; if (await change('PUT', '/api/admin/submissions/' + id, { status: i.value }, `«${s.name}»: ${ST[i.value]}`) && n > (s.kept || 0)) { s.kept = n; s.status = i.value }
-  s.when = Date.now(); if (!--s.open) mark(s);   // marked twice in a hurry: once every answer is here, in whatever order, the letter shows the last mark that arrived
+  s.when = asked; if (!--s.open) mark(s);   // marked twice in a hurry: once every answer is here, in whatever order, the letter shows the last mark that arrived
 });
 function mark(s) { const l = $(`[data-id="${s.id}"]`); if (l) { l.dataset.st = s.status; all('[type=radio]', l).forEach(r => { r.checked = r.value === s.status }) } count() }
 // a letter is gone for good once it is deleted, so the question is asked where the finger is
@@ -280,13 +290,19 @@ $('#subs').addEventListener('click', async e => {
   const b = e.target.closest('.end button'); if (!b) return; const c = b.closest('[data-id]'), end = b.parentNode, id = c.dataset.id;
   if ('del' in b.dataset) { end.innerHTML = '<p>برای همیشه حذف شود؟</p><button type="button" data-yes>بله، حذف شود</button><button type="button" data-no>نه</button>'; return end.lastChild.focus() }
   if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-del>حذف</button>'; return end.firstChild.focus() }
-  // it leaves at once, the last of its group with the heading, and not when the answer comes: by then the finger is on the way to the next number
-  const box = c.parentNode, done = c.closest('details'), leave = on => { b.disabled = c.hidden = on; if (!all('[data-id]:not([hidden])', box).length || !on) for (const n of [box, done || box.previousElementSibling]) if (n) n.hidden = on };
-  leave(true); if (!await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) leave(false); else {
-    gone.add(id); subs = subs.filter(s => s.id !== id); const next = c.nextElementSibling || c.previousElementSibling; c.remove();
-    if (!next) return letters(); if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`; count(); next.querySelector('input:checked')?.focus({ preventScroll: true });
-  }
+  // it leaves at once, and not when the answer comes: by then the finger is on the way to the next number
+  const box = c.parentNode, head = c.closest('details') || box.previousElementSibling, leave = on => { gone[on ? 'add' : 'delete'](id); b.disabled = c.hidden = on; if (!on || !all('[data-id]:not([hidden])', box).length) for (const n of [box, head]) if (n) n.hidden = on };
+  leave(true); if (await change('DELETE', '/api/admin/submissions/' + id, null, 'حذف شد.')) return drop(id);
+  // it could not be deleted: it comes back without pushing away what the finger has reached by now
+  const n = all('#subs .ltr').find(n => n.getBoundingClientRect().bottom > innerHeight / 2), y = n?.getBoundingClientRect().top; leave(false); if (n) scrollBy(0, n.getBoundingClientRect().top - y); if (!c.isConnected) news();
 });
+// a letter that is no longer there leaves its place, the last of its group with the heading. The others are not sorted anew
+function drop(id) {
+  gone.add(id); subs = subs.filter(s => s.id !== id); const c = $(`[data-id="${id}"]`); if (!c) return count();
+  const box = c.parentNode, done = c.closest('details'), next = c.nextElementSibling || c.previousElementSibling; c.remove();
+  if (!next) { (done || box.previousElementSibling)?.remove(); box.remove() } else if (done) done.firstElementChild.textContent = `${ST.done} (${fa(box.children.length)})`;
+  count(); if (next && document.activeElement === document.body) next.querySelector('input:checked')?.focus({ preventScroll: true });
+}
 // the page may lie open for days. Looked at again, it fetches new letters at once. While it is in sight it asks every minute, and
 // only says that one has come: a list that moves by itself would make a finger call the wrong guest. The same when the owner comes
 // back from a call, also the second or third time: for half an hour the guest who was just called is still under the finger, to be marked
@@ -294,11 +310,12 @@ let out = 0; $('#subs').addEventListener('click', e => { if (e.target.closest('a
 document.addEventListener('visibilitychange', () => { if (document.hidden || $('#app').hidden || $('#requests').hidden || $('#subs [data-yes]')) return; touched = false; if (Date.now() - out < 18e5 || subs.some(s => s.open)) { out = Math.min(out, Date.now()); return news() } letters(); loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note('ارتباط با سایت برقرار نشد. شاید درخواست تازه‌ای رسیده باشد.') }) });
 setInterval(() => { if (!document.hidden && !$('#app').hidden) news() }, 60000);
 async function news() {
-  try { const at = Date.now(), r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json(), at); else if (r.status === 401) { fresh = []; came(`${OVER}<u>ورود دوباره</u>`) } } catch { }
+  try { const at = ++asked, r = await fetch('/api/admin/submissions'); if (r.ok) tell(await r.json(), at); else if (r.status === 401) { fresh = []; came(`${OVER}<u>ورود دوباره</u>`) } } catch { }
 }
-// what was asked for at a certain moment: marks set on another phone are shown in their place, except on a letter that was marked here since; new letters wait to be looked at
+// the answer to question number `at`. Marks set on another phone are shown in their place, except on a letter that was marked here since; what was deleted there leaves when the list is drawn anew; new letters wait to be looked at
 function tell(l, at) {
-  for (const s of subs) { const x = l.find(x => x.id === s.id); if (x && x.status !== s.status && !s.open && !(s.when > at)) { s.status = x.status; mark(s) } }
+  if (at < heard) return; heard = at;   // a newer answer was faster
+  for (const s of subs) { const x = l.find(x => x.id === s.id); s.off = !x; if (x && x.status !== s.status && !s.open && !(s.when >= at)) { s.status = x.status; mark(s) } }
   fresh = l.filter(s => !gone.has(s.id) && !subs.some(x => x.id === s.id)); const n = fresh.length; came(n ? `${n > 1 ? fa(n) : 'یک'} درخواست تازه رسید.<u>ببینید</u>` : '');
 }
 function came(t) { const c = $('#came'), b = t && `<button type="button">${t}</button>`; if (c.innerHTML !== b) c.innerHTML = b }   // written only when it changes, or a finger on it would press nothing
