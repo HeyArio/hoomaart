@@ -253,7 +253,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
     if (p === '/event') return serveFile(res, path.join(PUB, 'event.html'), 'no-cache');
     if (p === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
-    if (CLOSED.test(p)) { res.writeHead(301, { Location: NOW_AT[p + url.search] || NOW_AT[p] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }
+    if (CLOSED.test(p)) { res.writeHead(301, { Location: NOW_AT[p + '?role=' + url.searchParams.get('role')] || NOW_AT[p] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }
     const f = path.normalize(path.join(PUB, p));
     if (!f.startsWith(PUB + path.sep)) return send(res, 403, 'Forbidden');
     if (!OPEN.test(f.slice(PUB.length))) return send(res, 404, 'Not found');
