@@ -55,3 +55,5 @@ Zero-dependency Node server (`server.js`), static frontend in `public/`, JSON da
 The site has to work on phones that are a few years old: iPhones from iOS 15.4 and Chrome from version 101 were tested. `'use strict'` at the top of `main.js` must stay: without it Safari up to early 2024 stops at the first function, and the guest sees a page without its script.
 
 Some guests tap twice. A second tap at the same place within 0.4 seconds is ignored, except on Next and Previous (`tap` in `main.js`, and the same in `admin.html`), so an automatic test has to wait that long between two taps at one place.
+
+Most guests let the phone write their name and number. A field filled in that way keeps our colours (`:-webkit-autofill` in `style.css`), without the browser’s yellow or pale blue box. Enter on the phone’s keyboard goes to the next empty line first, and sends after the last one.

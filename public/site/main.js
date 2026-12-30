@@ -290,6 +290,8 @@ async function post(form, data) {
   form.busy = false; b.disabled = false; b.textContent = en() ? b.dataset.en : b.dataset.fa;
   out.innerHTML = en() ? out.dataset.en : out.dataset.fa; out.tabIndex = -1; out.focus({ preventScroll: true }); if (form.id !== 'aform' && form.classList.contains('sent-off')) scrollTo({ top: 0, behavior: 'instant' }); out.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the answer is always in view, with the letter or the chosen work above it, and a phone's keyboard closes
 }
+// Enter on the phone's keyboard goes to the next empty line first, and sends after the last one
+addEventListener('keydown', e => { const i = e.target; if (e.key !== 'Enter' || e.isComposing || i.tagName !== 'INPUT' || !i.form) return; const L = [...i.form.querySelectorAll('input:not(.hp,[type=radio],[type=file])')], n = L.slice(L.indexOf(i) + 1).find(x => !x.value.trim()); if (n) { e.preventDefault(); n.focus() } });
 const send = (id, k, data) => $(id).addEventListener('submit', e => { e.preventDefault(); if (good($(k + '-who'), $(k + '-tel'))) post(e.target, () => ({ role: 'viewing', name: $(k + '-who').value, phone: latin($(k + '-tel').value), ...data() })) });
 send('iform', 'i', () => ({ message: `درخواست دعوت: ${NEXT.name.fa}${$('i-by').value.trim() ? `، به معرفی ${$('i-by').value.trim()}` : ''}` }));
 send('vform', 'v', () => ({ message: `درخواست بازدید: ${spoken(want[1]).fa} (${want[1].id})` })); $('vform').addEventListener('gone', () => viewing(true));
