@@ -90,7 +90,7 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 
 /* the QR labels are only for paper */
 #labels{display:none}
-@media print{html,body{background:#fff}body>*:not(#labels){display:none!important}#labels{display:grid;grid-template-columns:1fr 1fr;gap:10mm;padding:10mm}}
+@media print{@page{margin:0}html,body{background:#fff}body>*:not(#labels){display:none!important}#labels{display:grid;grid-template-columns:1fr 1fr;gap:10mm;padding:10mm}}
 .qr{border:.2mm solid #b5b3a8;padding:7mm;display:grid;grid-template-columns:1fr 26mm;gap:5mm;align-items:end;break-inside:avoid;color:#111;font-size:9pt;line-height:1.7}
 .qr>svg{width:26mm;height:26mm}.qr .crown{width:9mm;height:4mm;margin-bottom:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}.qr b{display:block;font-weight:300;font-size:16pt;line-height:1.45;text-wrap:balance}.qr span{display:block;color:#444}
 </style>

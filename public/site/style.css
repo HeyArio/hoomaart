@@ -473,11 +473,10 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
 @media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){.visit .hung{border-block:1px solid transparent;background-origin:border-box;background-repeat:no-repeat;background-clip:border-box,border-box,border-box,padding-box,border-box,padding-box}}
 @media(min-width:500px) and (max-height:500px){.visit .hung{background-clip:border-box,border-box,border-box,padding-box,padding-box}}
 
-/* on paper: without the skip link, which would lie on every sheet, and with a work seen close by only once */
 /* on paper: black words on white, the crown and the name once at the top, every work whole and undistorted, and nothing that can only be pressed */
 @media print{
  @page{margin:15mm}
- :root{--h:196mm!important;color-scheme:light!important;background:#fff!important}
+ :root{--h:196mm!important;--side:0px!important;color-scheme:light!important;background:#fff!important}
  *,::before,::after,::backdrop{background:none!important;box-shadow:none!important;color:#111!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
  .skip,.top :is(nav,button),.shade,.glass,.film,.clips,.free,.meet,.gold,.thin,.pick,.foot :is(nav,.brand),.near :is(.bar,.two){display:none!important}
  .top,.js .court,.say,.mv,.mv>a,.bg,.face,.hall picture img,.hall h1{position:static!important}
@@ -485,10 +484,10 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .say,.dim>*,.court .lit{opacity:1!important;visibility:visible!important}
  .pic{position:relative!important;inset:auto!important;width:100%!important;aspect-ratio:4/3!important}.pic img{object-fit:cover}
  .bg,.hall picture img{width:100%;height:auto;max-height:215mm;object-fit:contain}.onwall .bg{display:none}.onwall .framed{display:block!important;width:100%;height:auto}
- .past .tx{margin-top:calc(16*var(--u))!important}.foot{padding-block:8mm 0!important}
+ .past .tx{margin-top:calc(16*var(--u))!important}.views,.list,.facts,.terms{padding-block:9mm 0!important}.facts dl{margin-bottom:0!important}.terms>div+div{margin-top:10mm!important}.foot{padding-block:6mm 0!important}.hang :is(.shadow,.cut){margin-inline:0!important}.hang.long .label{padding-inline:0!important}
  .k,.sign{filter:brightness(0)}.names .k,.names .sign,.cover .sign{max-width:92mm!important}
- .foot,.hang,.on,.pic,.card,.terms li,.list li,.facts>*,h1,h2,h3{break-inside:avoid}h1,h2,h3{break-after:avoid}
- :root:has(dialog[open]) :is(.top,main,.foot){display:none!important}dialog.near[open]{position:static!important;display:block!important}dialog.near .hung{height:auto!important;overflow:visible!important}dialog.near .hung img{width:auto!important;height:auto!important;max-width:100%!important;max-height:205mm!important;object-fit:contain!important}
+ h1.big{font-size:9mm!important;line-height:1.5!important}.views{break-before:page}.foot,.hang,.on,.pic,.card,.terms li,.list li,.facts>*,h1,h2,h3{break-inside:avoid}h1,h2,h3{break-after:avoid}
+ .hold :is(.top,main,.foot){display:none!important}dialog.near[open]{position:static!important;display:block!important}dialog.near .hung{height:auto!important;overflow:visible!important}dialog.near .hung img{width:auto!important;height:auto!important;max-width:100%!important;max-height:205mm!important;object-fit:contain!important}
 }
 
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}dialog::backdrop{animation:none}.dim::after{display:none}.court .lit{opacity:1!important}}
