@@ -285,32 +285,46 @@ $('to-meet').onclick = () => { $('meet').scrollIntoView({ behavior: still ? 'ins
 /* ---------- the menu, and one work from close by: both lie over the page ---------- */
 const up = d => d.hasAttribute('open'), lay = (d, on) => { root.classList.toggle('hold', on); if (on) { d.showModal ? d.showModal() : d.setAttribute('open', ''); d.focus({ preventScroll: true }) } else d.close ? d.close() : d.removeAttribute('open') };
 const M = $('menu'), N = $('near'); $('burger').onclick = () => lay(M, true); $('menu-x').onclick = () => lay(M, false); for (const d of [M, N]) d.addEventListener('close', () => root.classList.toggle('hold', M.open || N.open));
-let now = null, atHome = false;
-const HOUSE = '/site/i/day.jpg', PLACE = { w: 27, h: 17 };   // the largest a work may be on the living room's wall, in per cent of the picture's width
+let now = null, atHome = '', liked = '';   // the room a work hangs in at this moment, and the one the guest chose last
+// three finished rooms, one picture each (/site/i/home-<name>.jpg), 555 cm of wall from side to side: a work whose w and h are known hangs at its true size.
+// The others are shown at a likely one, and the label says so. Where a work hangs in each room and how its shadow falls stands in style.css
+const ROOMS = { old: both('خانهٔ قدیمی', 'Old house'), modern: both('خانهٔ امروز', 'Modern home'), night: both('شب', 'Night') }, WALL = 555;
+const broad = w => w.w && w.h ? Math.min(w.w, 180, 120 * w.ratio) : Math.min(150, 110 * w.ratio);   // in cm; no room has a wall for more
+const photo = k => `/site/i/home-${k}.jpg`, first = w => liked || (ROOMS[w.home] ? w.home : 'night'), ahead = k => { new Image().src = lite(photo(k), small.matches ? 'm' : 'l') };
 // under a tablet's work stand the name with the longest link, and the kind with the others (form 0). A name too long for that has the shorter ones beside it (1), or the line to itself (2), or everything stands one below the other (3): the first that fits
 let form = 0; const share = () => { const l = N.lastElementChild; if (!atHome) form = 0; do N.dataset.form = form; while (form < 3 && l.scrollWidth > l.clientWidth && ++form) }, shared = () => up(N) && share();
 addEventListener('resize', shared); new ResizeObserver(() => requestAnimationFrame(shared)).observe($('n-t')); document.fonts?.forEach(f => f.loaded.then(shared, () => {}));   // the letters may come after the work
 function look(w) {
-  now = w; atHome = false; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
+  now = w; atHome = ''; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
   $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
-  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) new Image().src = lite(HOUSE, small.matches ? 'm' : 'l'); if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
+  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) ahead(first(w)); if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = opener?.hash === to(w) && opener.getClientRects().length ? opener : $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
 const leave = () => { if (busy) return; if (atHome) return house(); ours = true; inside ? history.back() : location.replace(to()) };
 const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
-  atHome = !atHome; const w = now, A = $('n-art'); A.setAttribute('aria-live', 'off'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
-  N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
-  $('n-d').innerHTML = `<span class="thin">${en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست'}</span>`;   // as high as the link it stands in for, so that nothing moves
+  const w = now, A = $('n-art'); A.setAttribute('aria-live', 'off'); if (atHome) return look(w);
+  N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = '<div class="room"></div>'; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
+  $('n-k').textContent = w.w && w.h && broad(w) === w.w ? measure(w) + (en() ? ', to scale' : '، به نسبت اندازهٔ واقعی') : en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست';
+  $('n-d').innerHTML = `<span class="rooms" role="group" aria-label="${en() ? 'Rooms' : 'اتاق‌ها'}">${Object.keys(ROOMS).map(k => `<button type="button" class="thin" data-room="${k}">${T(ROOMS[k])}</button>`).join('')}</span>`;
+  enter(first(w)); share(); Object.keys(ROOMS).forEach(ahead);
 }
+// the next room is laid over the last one and comes up slowly once its picture is here, so the work itself never leaves the wall
+function enter(k) {
+  if (k === atHome) return; const S = $('n-art').firstChild, w = now, d = document.createElement('div'); atHome = k; $('n-d').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.room === k));
+  d.className = k; d.innerHTML = `${pic(photo(k))}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${(broad(w) / WALL * 100).toFixed(2)}%;aspect-ratio:${w.ratio}">`; const over = S.firstChild; S.append(d); if (!over) return;
+  d.style.visibility = 'hidden'; Promise.all([...d.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => { if (!d.isConnected) return; d.style.visibility = ''; const gone = () => { while (d.previousSibling) d.previousSibling.remove() }; still ? gone() : d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }).onfinish = gone });
+}
+const another = d => { const o = Object.keys(ROOMS); liked = o[(o.indexOf(atHome) + d + o.length) % o.length]; enter(liked) };
+$('n-d').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) enter(liked = b.dataset.room) });
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
-N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = false; leave() } });   // closed by the phone's own back gesture
+N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = ''; leave() } });   // closed by the phone's own back gesture
 $('n-ask').onclick = () => { want = [E, now]; viewing(true); fwd = true; location.hash = 'visit' };
-const dir = () => en() ? 1 : -1; addEventListener('keydown', e => { if (up(N) && /^Arrow(Left|Right)$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey && !atHome && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); turn((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
-// a finger drawn sideways across the picture turns to the next work
-let from = null; $('n-art').addEventListener('touchstart', e => { from = e.touches.length === 1 && shape(now) !== 'long' && !atHome && (visualViewport?.scale || 1) < 1.05 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
-$('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) turn((x < 0 ? 1 : -1) * dir()) }, { passive: true });
+const dir = () => en() ? 1 : -1; addEventListener('keydown', e => { if (up(N) && /^Arrow(Left|Right)$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey && !(shape(now) === 'long' && e.target === $('n-art'))) { e.preventDefault(); (atHome ? another : turn)((e.key === 'ArrowRight' ? 1 : -1) * dir()) } });
+// a finger drawn sideways across the picture turns to the next work, or to the next room
+let from = null; $('n-art').addEventListener('touchstart', e => { from = e.touches.length === 1 && shape(now) !== 'long' && (visualViewport?.scale || 1) < 1.05 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
+$('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) return; const t = e.changedTouches[0], x = t.clientX - from[0], y = t.clientY - from[1]; from = null; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) (atHome ? another : turn)((x < 0 ? 1 : -1) * dir()) }, { passive: true });
 
 /* ---------- writing to us. Every form goes to the site's own inbox (/api/submit), which the admin page lists ---------- */
 const latin = s => s.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));

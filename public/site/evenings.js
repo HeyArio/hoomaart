@@ -7,8 +7,9 @@
 //   titled:true   only when title is the artist's own title. Titles without it are working names and are never shown.
 //                 For a work the artist left untitled: title:t('بدون عنوان','Untitled') with titled:true.
 //   from          whose collection a work comes from.
-//   Also known to the label: year, medium, w and h (cm), edition, frame, story.
-//   room:false    for a photograph that shows more than the work itself: it is not offered in the living room.
+//   Also known to the label: year, medium, w and h (cm), edition, frame, story. With w and h a work hangs at its true size in the rooms.
+//   room:false    for a photograph that shows more than the work itself: it is not offered in a room.
+//   home          the room a work opens in: 'old', 'modern' or 'night' (without it: night). The guest can change it.
 //   ratio, px     the photograph's shape, its width divided by its height, and its width in pixels; tools/pictures.py prints both. So its
 //                 place is held before it arrives, and a work is never drawn larger than its photograph.
 //   alt           what one sees in the picture, in a sentence, for guests who cannot see it. It names nobody.
@@ -55,27 +56,27 @@ window.EVENINGS=[
   works:[
    {id:'shore',title:t('ساحل','The shore'),category:'painting',ratio:1.425,px:1284,img:'/site/i/shore-whole.jpg',
     alt:t('شش زن پابرهنه با پیراهن‌های صورتی و بنفش، جارو به دست روی تکه‌ای سبز در میان آب. پشت سرشان کوه‌های تیره.','Six barefoot women in pink and violet dresses, with long brooms, on a patch of green in the middle of water. Dark mountains behind them.')},
-   {id:'blue-rhythm',title:t('ریتم آبی','Blue rhythm'),category:'painting',ratio:1.006,px:994,
+   {id:'blue-rhythm',title:t('ریتم آبی','Blue rhythm'),category:'painting',ratio:1.006,px:994,home:'modern',
     alt:t('شکل‌های فیروزه‌ای، چفت در هم، روی زمینهٔ سیاه، با نقطه‌های سفید و زرد میانشان.','Turquoise shapes fitted closely together on black, with white and yellow dots between them.')},
-   {id:'red-rhythm',title:t('ریتم قرمز','Red rhythm'),category:'painting',ratio:.99,px:1012,
+   {id:'red-rhythm',title:t('ریتم قرمز','Red rhythm'),category:'painting',ratio:.99,px:1012,home:'old',
     alt:t('نوارهای پهن سرخ با نقطه‌های ریز، که سطح سفید را به شکل‌هایی با لکه‌های آبی روشن بخش می‌کنند.','Broad red bands set with tiny dots, dividing a white ground into shapes with pale blue centres.')},
-   {id:'landscape',title:t('منظره','The landscape'),category:'other',ratio:1.443,px:1297,
+   {id:'landscape',title:t('منظره','The landscape'),category:'other',ratio:1.443,px:1297,home:'modern',
     alt:t('سیاه و سفید: زمینی چین‌خورده مثل پارچه یا مو، از خط‌های نازک بی‌شمار.','Black and white: land folded like cloth or hair, made of countless fine lines.')},
-   {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.386,px:672,img:'/site/i/first-sheet.jpg',
+   {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.386,px:672,home:'old',img:'/site/i/first-sheet.jpg',
     alt:t('روی کاغذ سفید: سوسن‌های صورتی و نارنجی، گل‌های آبی، دو طوطی سبز، یک خرگوش قهوه‌ای، چند پرنده و پروانه.','On white paper: pink and orange lilies, blue flowers, two green parrots, a brown rabbit, a few birds and butterflies.')},
    {id:'gold-field',title:t('زمین طلایی','The gold field'),artist:t('حمید پازوکی','Hamid Pazouki'),from:t('از یک مجموعهٔ خصوصی','from a private collection'),category:'painting',ratio:1.238,px:921,
     alt:t('سطحی زبر به رنگ خاک و طلا: شکلی بزرگ با گوشه‌های گرد و در میانه‌اش یک بیضی با لکه‌های کوچک رنگ.','A rough surface the colour of earth and gold: one large shape with rounded corners, and at its centre an oval with small spots of colour.')},
    {id:'white-on-white',title:t('سفید روی سفید','White on white'),category:'other',ratio:1.397,px:788,img:'/site/i/white-in-frame.jpg',
     alt:t('نوارهای باریک سفید، روی هم و در هم، در قابی سفید و گود. فقط سایه‌ها آن‌ها را از هم جدا می‌کنند.','Narrow white strips, over and across one another, in a deep white frame. Only their shadows tell them apart.')},
-   {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013,px:762,
+   {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013,px:762,home:'old',
     alt:t('سیاه و سفید: شکلی مثل صخره یا تنهٔ درختی کهن با لبه‌های شکافته، از خط‌های نازک.','Black and white: a form like rock or the trunk of an old tree, its edges splintered, made of fine lines.')},
    {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.6516,px:460,img:'/site/i/bust-alone.webp',thumb:'/site/i/p-bust.webp',cut:true,
     alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. نام سلسله‌های تاریخ ایران روی سینه‌اش نوشته شده است و روی سرش، بر صفحه‌ای گرد، شیرها در نبردند.','A gold-coloured metal bust without eyes. The names of dynasties from Iran’s history are written across its chest, and lions fight on a round plate on its head.')},
    {id:'arm',title:t('اثر آویخته','The hanging work'),category:'other',ratio:.818,px:965,room:false,
     alt:t('برگی بلند، بالا صورتی و پایین زرد، آویخته در قابی سرخ و باز. پیکرهایی در هم پیچیده‌اند و بازویی سرخ با نخ‌های رنگی از قاب بیرون آمده است.','A tall sheet, pink above and yellow below, hanging in an open red frame. Figures are wound together, and a red arm with coloured threads reaches out of the frame.')},
-   {id:'second-sheet',title:t('برگ دوم','The second sheet'),category:'other',year:'2025',ratio:1.384,px:696,
+   {id:'second-sheet',title:t('برگ دوم','The second sheet'),category:'other',year:'2025',ratio:1.384,px:696,home:'old',
     alt:t('روی کاغذ سفید: سوسن‌های نارنجی و گل‌های گرد صورتی، چند پرندهٔ کوچک قهوه‌ای، پروانه‌ها و یک پرندهٔ بزرگ‌تر آبی.','On white paper: orange lilies and round pink flowers, small brown birds, butterflies and one larger blue bird.')},
-   {id:'hillside',title:t('باد روی تپه','Wind on the hill'),category:'other',ratio:1.585,px:1192,
+   {id:'hillside',title:t('باد روی تپه','Wind on the hill'),category:'other',ratio:1.585,px:1192,home:'modern',
     alt:t('سیاه و سفید: دامنه‌ای ناهموار زیر آسمانی تیره، از خط‌های نازک بی‌شمار.','Black and white: a rough slope under a dark sky, made of countless fine lines.')},
    {id:'white-relief',title:t('قاب سفید','The white frame'),category:'other',ratio:.992,px:1015,
     alt:t('سطحی سفید در قابی سفید، با ردیف‌هایی از برش‌های کوتاه عمودی که فقط از سایه‌شان پیداست.','A white surface in a white frame, with rows of short vertical slits that show only by their shadows.')},
