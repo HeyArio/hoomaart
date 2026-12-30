@@ -8,6 +8,7 @@
 //                 For a work the artist left untitled: title:t('بدون عنوان','Untitled') with titled:true.
 //   from          whose collection a work comes from.
 //   Also known to the label: year, medium, w and h (cm), edition, frame, story.
+//   room:false    for a photograph that shows more than the work itself: it is not offered in the living room.
 //
 // wall    the one deep colour of this evening's walls. The words on it are light. glow: the same colour under a lamp, as red,green,blue.
 //         plaster: a picture of the bare wall behind the names. Without it the page paints the wall itself.
@@ -16,8 +17,10 @@
 //         box: where near lies in the photograph (left, top, width in per cent, angle); at: the painting's middle (left, top).
 //         With only lit, the photograph is simply shown. An evening without photo is fine too.
 // letters the wall of names and the evening's own name, drawn by tools/names.py. Without them the names are written out.
+// works   in the order they hang; the first is number 1. A work on a plinth gets a screen of its own between the others.
 // lines   what stands under the names.
 // scenes  a work alone under its own light, filling a screen: tall and wide for a work on a plinth, tall and framed for one on a wall.
+//         tall is 390 by 844 in shape, wide 1280 by 844; framed is the work in its frame, ratio its shape.
 // show    home: the works that get a screen of their own on the first page. visit: the work chosen first on the visit page.
 // artists in order of family name, and what each one showed; titles are written as they stand on the evening's own page (/event).
 //
@@ -29,10 +32,10 @@ const t=(fa,en)=>({fa,en}),s='/site/i/scene/';
 window.EVENINGS=[
  {id:'first',wall:'#17256f',glow:'112,136,248',plaster:s+'wall.webp',name:t('شب نخست','The First Evening'),iso:'2026-12-25',date:t('جمعه ۴ دی ۱۴۰۵','Friday, 25 December 2026'),
   sponsor:t('هنگوین','Hangowin'),
-  facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('میزبان','Host'),t('Hoomaa Private Club','Hoomaa Private Club')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
+  facts:[[t('زمان','When'),t('جمعه ۴ دی ۱۴۰۵، ساعت ۱۹ تا ۲۱','Friday, 25 December 2026, 19:00 to 21:00')],[t('مکان','Where'),t('آگرا هال، ساختمان آگرا، آجودانیه، تهران','Agra Hall, Agra Building, Ajudanieh, Tehran')],[t('حامی شب','Sponsor of the evening'),t('هنگوین','Hangowin')],[t('ورود','Entry'),t('فقط با دعوت','By invitation only')]],
   photo:{work:'shore',alt:t('باغی در شب. پشت شیشه، نقاشی روشنی از زنان جارو به دست دیده می‌شود.','A garden at night. Behind the glass, one lit painting of women with brooms.'),
-   tall:{lit:s+'court.webp',dark:s+'court-dark.webp',near:s+'shore-near.webp',box:[35.35,45.37,37.02,-.477],at:[53.86,55.06]},
-   wide:{lit:s+'court-wide.webp',dark:s+'court-wide-dark.webp',near:s+'shore-near-wide.webp',box:[35.278,27.192,38.167,0],at:[54.19,45.89]}},
+   tall:{lit:s+'court.webp',dark:s+'court-dark.webp',near:s+'shore-near.webp',box:[35.286,45.297,38.157,0],at:[54.364,54.851]},
+   wide:{lit:s+'court-wide.webp',dark:s+'court-wide-dark.webp',near:s+'shore-near.webp',box:[35.278,27.192,38.167,0],at:[54.19,45.89]}},
   letters:{names:'/site/i/names-first.svg',sign:'/site/i/sign-first.svg'},
   lines:[t('آثار دوازده هنرمند، به ترتیب نام خانوادگی.','Works by twelve artists, in order of family name.'),t('حدود پنجاه مهمان هم بودند؛ نامشان نزد ما می‌ماند.','There were about fifty guests too. Their names stay with us.'),t('جمعه، چهارم دی‌ماه ۱۴۰۵، تهران','Friday, 25 December 2026, Tehran')],
   scenes:{lions:{tall:s+'lions.webp',wide:s+'lions-wide.webp'},'gold-field':{tall:s+'gold-field.webp',framed:s+'gold-field-framed.webp',ratio:1.22}},
@@ -42,20 +45,20 @@ window.EVENINGS=[
    {id:'blue-rhythm',title:t('ریتم آبی','Blue rhythm'),category:'painting',ratio:1.006},
    {id:'red-rhythm',title:t('ریتم قرمز','Red rhythm'),category:'painting',ratio:.99},
    {id:'landscape',title:t('منظره','The landscape'),category:'other',ratio:1.443},
-   {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.371,story:t('امضای روی اثر: ELLY','signed ELLY')},
+   {id:'paper-and-colour',title:t('کاغذ و رنگ','Paper and colour'),category:'other',year:'2025',ratio:1.371},
    {id:'gold-field',title:t('زمین طلایی','The gold field'),artist:t('حمید پازوکی','Hamid Pazouki'),from:t('از یک مجموعهٔ خصوصی','from a private collection'),category:'painting',ratio:1.238},
    {id:'white-on-white',title:t('سفید روی سفید','White on white'),category:'other',ratio:1.384},
    {id:'stone',title:t('سنگ','Stone'),category:'other',ratio:1.013},
-   {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.45,img:'/site/i/bust.webp',thumb:'/site/i/p-bust.webp',cut:true,story:t('نام سلسله‌ها روی سینه حک شده.','The names of dynasties are engraved on the chest.'),
-    alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. روی سرش شیرها در نبردند و نام سلسله‌ها بر سینه‌اش حک شده است.','A gold-coloured metal bust without eyes. Lions fight on a plate on its head, and the names of dynasties are engraved on its chest.')},
-   {id:'arm',title:t('اثر آویخته','The hanging work'),category:'other',ratio:.818,story:t('آویخته در میان سالن. دستی از قاب بیرون زده است.','Hung in the middle of the room. An arm has left the frame.')},
-   {id:'second-sheet',title:t('برگ دوم','The second sheet'),category:'other',year:'2025',ratio:1.384,story:t('امضای روی اثر: ELLY','signed ELLY')},
+   {id:'lions',title:t('تندیس تاج شیرها','The bust with the lions'),category:'sculpture',ratio:.644,img:'/site/i/bust-near.webp',thumb:'/site/i/p-bust.webp',cut:true,
+    alt:t('نیم‌تنه‌ای فلزی به رنگ طلایی و بدون چشم. روی سرش شیرها در نبردند.','A gold-coloured metal bust without eyes. Lions fight on a plate on its head.')},
+   {id:'arm',title:t('اثر آویخته','The hanging work'),category:'other',ratio:.818,room:false,story:t('آویخته در میان سالن. دستی از قاب بیرون زده است.','Hung in the middle of the room. An arm reaches out of the frame.')},
+   {id:'second-sheet',title:t('برگ دوم','The second sheet'),category:'other',year:'2025',ratio:1.384},
    {id:'hillside',title:t('باد روی تپه','Wind on the hill'),category:'other',ratio:1.585},
    {id:'white-relief',title:t('قاب سفید','The white frame'),category:'other',ratio:.992},
    {id:'cloth-1',title:t('پارچهٔ بلند','The long cloth'),category:'other',ratio:3,img:'/site/i/scroll-1.jpg',story:t('اثری بلند، گسترده مثل یک نامه.','A long work, laid out like a letter.')},
    {id:'cloth-2',title:t('پارچهٔ بلند دوم','The second long cloth'),category:'other',ratio:3.125,img:'/site/i/scroll-2.jpg'}],
   // a Persian title is not translated
-  artists:[['محمد احصایی','Mohammad Ehsaei','بدون عنوان','Untitled'],['حمید پازوکی','Hamid Pazouki','از یک مجموعهٔ خصوصی','From a private collection'],['محبوبه خان‌بابایی','Mahboobeh Khanbabaei','بدون عنوان','Untitled'],['پارمیس خوشنویس','Parmis Khoshnevis','دو اثر بدون عنوان','Two untitled works'],['سوده داود','Soudeh Davoud','از یک مجموعهٔ خصوصی','From a private collection'],['بابک سلیمانی','Babak Soleimani','منظومه شمسی','Solar System'],['قدرت‌الله عاقلی','Ghodratollah Agheli','از یک مجموعهٔ خصوصی','From a private collection'],['مهسا عرب‌زاده','Mahsa Arabzadeh','سرخی من از تو'],['احسان گرمسیری','Ehsan Garmsiri','از مجموعه تبر','From the Tabar series'],['پیمان مهدی‌زاده','Peyman Mehdizadeh','بدون عنوان، اکریلیک روی بوم','Untitled, acrylic on canvas'],['شیرین میرجمالی','Shirin Mirjamali','سرخی من از تو'],['هیچا','Hicha','بدون عنوان','Untitled']].map(a=>({...t(a[0],a[1]),work:t(a[2],a[3]||a[2])}))}];
+  artists:[['محمد احصایی','Mohammad Ehsaei','بدون عنوان','Untitled'],['حمید پازوکی','Hamid Pazouki','از یک مجموعهٔ خصوصی','From a private collection'],['محبوبه خان‌بابایی','Mahboobeh Khanbabaei','بدون عنوان','Untitled'],['پارمیس خوشنویس','Parmis Khoshnevis','دو اثر بدون عنوان','Two untitled works'],['سوده داود','Soudeh Davoud','از یک مجموعهٔ خصوصی','From a private collection'],['بابک سلیمانی','Babak Soleimani','منظومه شمسی','Solar System'],['قدرت‌الله عاقلی','Ghodratollah Agheli','از یک مجموعهٔ خصوصی','From a private collection'],['مهسا عرب‌زاده','Mahsa Arabzadeh','سرخی من از تو'],['احسان گرمسیری','Ehsan Garmsiri','از مجموعهٔ تبر','From the Tabar series'],['پیمان مهدی‌زاده','Peyman Mehdizadeh','بدون عنوان، اکریلیک روی بوم','Untitled, acrylic on canvas'],['شیرین میرجمالی','Shirin Mirjamali','سرخی من از تو'],['هیچا','Hicha','بدون عنوان','Untitled']].map(a=>({...t(a[0],a[1]),work:t(a[2],a[3]||a[2])}))}];
 // Who is behind Hooma Art: a page of its own on the first page, just before the artists. It stays hidden until name, role and words
 // are all filled in, in both languages, by the person themselves. line is one large sentence above the words, sign a picture of the signature.
 window.WHO={line:t('',''),words:t('',''),name:t('',''),role:t('',''),sign:''};

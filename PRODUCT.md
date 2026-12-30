@@ -21,7 +21,8 @@ The site (`public/site/`) is a night at an exhibition: rich in pictures, quiet i
 - Persian marbled paper (کاغذ ابری), made by `tools/marble.py`, is for invitations and letters only. Words never sit straight on it: they stand on a card.
 - Large lines are light, not bold. No brush shapes, torn edges, tilted pictures or decorative frames.
 - The artists’ names, and an evening’s own name, are drawn from Sahel with long strokes by `tools/names.py`. Without a drawing the page writes the names out, so a new evening never has to wait for one.
-- Pages: evenings (the archive), one page per evening, for artists, host or sponsor, a private viewing, and the invitation. Each work has its own address, such as `#evening-first/shore`. A work’s number is its place on its evening’s wall.
+- Pages: evenings (the archive), one page per evening, for artists, host or sponsor, a private viewing, and the invitation. Each work has its own address, such as `#evening-first/shore`. A work’s number is its place in the evening’s list of works.
+- The artists’ page goes to the artist: we visit, and we speak to their gallery first. Its form asks for a name, a phone number and a gallery or website. Sending a photo of a work is for artists we do not know yet, one quiet line after the button.
 - The works change with every evening. Everything about an evening is data in `public/site/evenings.js`; its first lines explain each part. Add a new evening to that list and the archive follows it; `NOW` names the one the first page opens on. The photographs of an evening are real: never put another work into them. Where a wall, a light or a plinth is made digitally, the foot of the page says so.
 - An invitation is always one tap away: on the first screen, in the menu and in the footer. An evening’s page gives its time and place, and once its day is over the site itself says it was held.
 - Who is behind Hooma Art is data too (`WHO` in `evenings.js`): that part of the first page stays hidden until it is filled in with a real person’s own details. Never fill it with an invented one.
@@ -39,3 +40,5 @@ The site (`public/site/`) is a night at an exhibition: rich in pictures, quiet i
 
 ## Technical shape
 Zero-dependency Node server (`server.js`), static frontend in `public/`, JSON data in `DATA_DIR`. No build step. The site itself is `index.html`, `style.css`, `main.js` and `evenings.js` in `public/site/`, without libraries. Everything under `/site/i/`, `/site/v/` and `/site/lib/` is kept by browsers for a month, so a changed picture needs a new name. After adding pictures run `tools/pictures.py`.
+
+The site has to work on phones that are a few years old: iPhones from iOS 15.4 and Chrome from version 101 were tested. `'use strict'` at the top of `main.js` must stay: without it Safari up to early 2024 stops at the first function, and the guest sees a page without its script.
