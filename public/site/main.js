@@ -140,7 +140,7 @@ function viewing(quick) {
   if (!want) want = [LEAD, LEAD.works.find(w => w.id === LEAD.show?.visit) || LEAD.works[0]];
   E = want[0]; const w = want[1], box = $('v-art'), set = () => { box.innerHTML = frame(w, 'loading="lazy"') };
   $('v-work').textContent = T(spoken(w)); paintOn(box, E);
-  $('pick').innerHTML = E.works.map(x => `<label><input type="radio" name="w" value="${esc(x.id)}" aria-label="${X(spoken(x))}"${x === w ? ' checked' : ''}><img src="${tiny(x)}" data-full="${raw(x)}" alt="" loading="lazy" style="aspect-ratio:auto ${x.thumb ? 1 : x.ratio}"></label>`).join('');
+  $('pick').innerHTML = E.works.map(x => `<label><input type="radio" name="w" value="${esc(x.id)}" aria-label="${X(spoken(x))}${x.alt ? '. ' + X(x.alt) : ''}"${x === w ? ' checked' : ''}><img src="${tiny(x)}" data-full="${raw(x)}" alt="" loading="lazy" style="aspect-ratio:auto ${x.thumb ? 1 : x.ratio}"></label>`).join('');
   quick ? set() : (box.firstElementChild?.classList.add('swap'), setTimeout(set, still ? 0 : 260));
 }
 // the chosen work stands in the middle of the row
@@ -158,9 +158,10 @@ document.addEventListener('click', e => {
   const r = b.parentNode, g = r.parentNode, v = document.createElement('video'), id = r.dataset.film, o = [`/site/v/${id}.mp4`, `/site/v/${id}-m.mp4`]; if ('one' in r.dataset) o.pop(); if (small.matches || navigator.connection?.saveData) o.reverse();
   const go = () => { v.src = o.shift(); v.play().catch(() => {}) }; v.controls = v.playsInline = true;   // phones allow sound only when play is asked for by the tap itself
   v.poster = b.firstChild.src; v.setAttribute('aria-label', b.getAttribute('aria-label')); v.onplay = () => all('.reel video').forEach(x => x === v || x.pause());
-  const back = () => { const had = document.activeElement === v; offstage.unobserve(v); r.replaceChildren(b); g.classList.remove('playing'); if (had) b.focus({ preventScroll: true }) };   // the still picture returns, and the film can be seen again
+  const back = () => { const had = document.activeElement === v, a = r.getBoundingClientRect(), seen = a.top < innerHeight / 2 && a.bottom > innerHeight / 2; offstage.unobserve(v); r.replaceChildren(b); g.classList.remove('playing'); if (had) b.focus({ preventScroll: true }); if (seen) { scrollTo({ top: scrollY, behavior: 'instant' }); words() } };   // the still picture returns, and the film can be seen again
+  const words = () => g.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'instant' });   // the picture stands taller than the film did: its words come back into sight with it
   v.onended = () => { if (!v.webkitDisplayingFullscreen) return back(); v.addEventListener('webkitendfullscreen', back, { once: true }); v.webkitExitFullscreen() };
-  v.onerror = () => { if (o.length) return go(); back(); const m = document.createElement('p'); m.className = 'no'; m.setAttribute('role', 'alert'); g.lastElementChild.append(m); m.textContent = en() ? 'This film would not open. Please try again a little later.' : 'این فیلم باز نشد. لطفاً کمی بعد دوباره امتحان کنید.' };
+  v.onerror = () => { if (o.length) return go(); back(); const m = document.createElement('p'); m.className = 'no'; m.setAttribute('role', 'alert'); g.lastElementChild.append(m); m.textContent = en() ? 'This film would not open. Please try again a little later.' : 'این فیلم باز نشد. لطفاً کمی بعد دوباره امتحان کنید.'; words() };
   g.querySelector('.no')?.remove(); r.replaceChildren(v); g.classList.add('playing'); go(); offstage.observe(v); v.focus({ preventScroll: true }); r.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
 });
 
@@ -183,10 +184,10 @@ function step() {
   const wide = land.matches, pw = w * box[2] / 100, tw = wide ? Math.min(H * .6 * ratio, W * .8) : Math.min(W * .94, H * .52 * ratio), yc = H * (wide ? .43 : .4), z = tw / pw;
   const x0 = P.offsetLeft + w * at[0] / 100, y0 = P.offsetTop + h * at[1] / 100;
   P.style.transformOrigin = `${at[0]}% ${at[1]}%`; P.style.transform = q ? `translate3d(${(q * (W / 2 - x0)).toFixed(2)}px,${(q * (yc - y0)).toFixed(2)}px,0) scale(${(1 + (z - 1) * q).toFixed(4)})` : '';
-  $('court').classList.toggle('moving', q > 0 && q < 1);
+  $('court').classList.toggle('moving', q > 0 && q < 1); $('court').style.setProperty('--sides', clamp(q * 8).toFixed(2));
   const show = (n, o) => { o = clamp(o); n.style.opacity = o.toFixed(3); n.style.visibility = o ? 'visible' : 'hidden' }, foot = yc + tw / ratio / 2;
   show($('say'), 1 - q * 3); if (near) show(near, near.ready ? q * 2.4 - 1.1 : 0);
-  shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; $('glass').style.top = foot + (wide ? 14 : .05 * W) + 'px'; show($('glass'), q * 3 - 2);
+  shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
 }
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(() => { asked = false; bar(); step(); if (scrollY + innerHeight > root.scrollHeight - 8) all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(n => n.classList.add('lit-up')) }) } };
 addEventListener('load', () => near && later(near.go));
@@ -202,7 +203,7 @@ function bar() {
   const down = y > lastY; if (down !== bar.down) { bar.down = down; turnY = lastY } lastY = y;
   if (y <= f + 2) { c.remove('back', 'gone'); t.style.cssText = f ? 'position:fixed' : '' }
   else if (!c.contains('back')) { t.style.cssText = f ? `top:${f}px` : ''; if (y > f + t.offsetHeight) { t.style.cssText = 'transition:none'; c.add('back', 'gone'); t.offsetWidth; t.style.cssText = '' } }
-  else if (down ? y > turnY + 8 : y < turnY - 24) c.toggle('gone', down);
+  else if (down ? y > turnY + 8 : y < turnY - 24) c.toggle('gone', down || all('.reel video').some(v => !v.paused));   // never over a film that is playing
 }
 
 /* ---------- pages ---------- */
@@ -224,6 +225,7 @@ function show(r) {
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
 }
 const jump = y => { scrollTo({ top: y, behavior: 'instant' }); lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); bar(); step() };
+$('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.contains('keys')) jump($('walk').offsetTop + far() * .84) });   // whoever walks with keys arrives before the glass at once
 let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
   own(); const r = where(); if (busy) return; if (r.k === here) { fwd = false; if (r.w) look(r.w); else { inside = false; away() } named(r); return }
@@ -271,7 +273,8 @@ $('n-art').addEventListener('touchend', e => { if (!from || e.touches.length) re
 /* ---------- writing to us. Every form goes to the site's own inbox (/api/submit), which the admin page lists ---------- */
 const latin = s => s.replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
 const wrong = (i, fa, e) => { const n = $(i.id + '-err'); Object.assign(n.dataset, { fa, en: e }); n.textContent = en() ? e : fa; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', i.id + '-err') }, right = i => { const n = $(i.id + '-err'); i.removeAttribute('aria-invalid'); n.textContent = ''; delete n.dataset.en };
-function good(name, tel) { let bad = null; if (latin(tel.value).replace(/\D/g, '').length < 8) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
+// an Iranian mobile number has eleven digits: with one missing or one too many, nobody could call the guest back
+function good(name, tel) { let bad = null; const d = latin(tel.value).replace(/\D/g, '').replace(/^(00)?980?(?=9)/, '0'); if (d.length < 8 || /^09(\d{0,8}|\d{10})$/.test(d)) { wrong(tel, 'لطفاً شمارهٔ تماس را کامل بنویسید.', 'Please write the full phone number.'); bad = tel } if (!name.value.trim()) { wrong(name, 'لطفاً نامتان را بنویسید.', 'Please write your name.'); bad = name } bad?.focus(); return !bad }
 for (const k of ['a', 'v', 'i']) for (const i of ['who', 'tel']) $(`${k}-${i}`).addEventListener('input', e => right(e.target));
 async function post(form, data) {
   if (form.busy) return; form.busy = true; const b = form.querySelector('.gold'), out = form.querySelector('.done'), wa = t => `<a class="thin" href="${WA}">${t}</a>`, say = (fa, e) => Object.assign(out.dataset, { fa, en: e });   // in both languages, so that it follows the language button
