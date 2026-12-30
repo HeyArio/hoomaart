@@ -191,6 +191,15 @@ function step() {
   show($('say'), 1 - q * 3); if (near) show(near, near.ready && q > .66 ? 1 : 0);   // the glass clears by itself in a moment (see .near-by): whoever stops half way never sees its posts shine through the painting
   shade.style.cssText = `--head:${(yc - tw / ratio / 2).toFixed(1)}px;--foot:${foot.toFixed(1)}px;opacity:${clamp(q * 3 - 1.6).toFixed(3)}`; const g = clamp(q * 3 - 2); $('glass').style.cssText = `top:${(foot + (wide ? 14 : .05 * W)).toFixed(1)}px;opacity:${g.toFixed(3)};pointer-events:${g > .1 ? 'auto' : 'none'}`;
 }
+// letters can be larger than ours, a setting of many phones. The large words over the garden and at the glass keep their size then; only where the lines under them still lift
+// the first ones onto the painting, they shrink a little. And a room grows with its words
+function fit() {
+  const s = $('say'), h = s.firstElementChild, P = $('pic'), t = s.appendChild(document.createElement('i')); t.style.cssText = 'position:absolute;font-size:100px'; const z = parseFloat(getComputedStyle(t).fontSize) / 100; t.remove();
+  all('#say h1,#glass h2').forEach(n => { n.style.fontSize = ''; if (z > 1.01) n.style.fontSize = parseFloat(getComputedStyle(n).fontSize) / z / z + 'px' });
+  const over = near ? P.offsetTop + P.offsetHeight * at[1] / 100 + P.offsetWidth * box[2] / 200 / ratio - s.offsetTop - h.offsetTop : 0; h.style.transform = over > 0 ? `scale(${(1 - over / h.offsetHeight).toFixed(3)})` : '';
+  all('.on .face').forEach(f => { const n = f.closest('.on'); n.style.minHeight = ''; const r = n.getBoundingClientRect(), more = f.getBoundingClientRect().bottom + f.offsetWidth * .13 - r.bottom; if (r.height && more > 0) n.style.minHeight = r.height + more + 'px' });
+}
+const fits = new ResizeObserver(fit), watch = () => { fits.disconnect(); [$('say'), ...all('.on .face')].forEach(n => fits.observe(n)) }; addEventListener('resize', fit);
 // whoever turns the phone on the first page stands before the same thing afterwards: the same step of the walk, or the same room at the same height
 let stood = null, laid; const rooms = () => [...all('[data-p=home]>:not(#walk):not(#latest)'), ...all('#latest>*'), $('foot')];
 function stand() {
@@ -227,7 +236,7 @@ const named = r => { const p = r.e ? r.e.name : NAMES[r.k], t = r.w ? spoken(r.w
 let pg = where().p, here = where().k, fwd = false, inside = false, then = null; const been = {}, own = () => { try { history.scrollRestoration = 'manual' } catch {} }; own();   // the page remembers its own place
 
 function show(r) {
-  pg = r.p; here = r.k; E = r.e || (pg === 'visit' && want ? want[0] : LEAD); named(r); if (pg === 'evening' && $('eve').dataset.id !== E.id) { $('eve').dataset.id = E.id; evening() }
+  pg = r.p; here = r.k; E = r.e || (pg === 'visit' && want ? want[0] : LEAD); named(r); if (pg === 'evening' && $('eve').dataset.id !== E.id) { $('eve').dataset.id = E.id; evening(); watch() }
   all('.page').forEach(n => n.hidden = n.dataset.p !== pg); root.dataset.pg = pg; all('.sent-off').forEach(n => n.classList.remove('sent-off')); all('.done').forEach(n => { n.textContent = ''; delete n.dataset.en });
   const n = pg === 'evening' ? 'evenings' : pg; all('nav a[href^="#"]').forEach(a => a.hash === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(x => reach.observe(x));
@@ -236,15 +245,20 @@ function show(r) {
 }
 const settle = () => { lastY = turnY = scrollY; $('top').classList.remove('back', 'gone'); q = still ? q : clamp(far() ? scrollY / (far() * .84) : 0); stand(); bar(); step() }, jump = y => { scrollTo({ top: y, behavior: 'instant' }); settle() };
 $('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.contains('keys')) jump($('walk').offsetTop + far() * .84) });   // whoever walks with keys arrives before the glass at once
-let busy = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
+let busy = false, swept = false, ours = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
-  own(); const r = where(); if (busy) return; if (r.k === here) { fwd = false; if (r.w) look(r.w); else { inside = false; away() } named(r); return }
+  own(); const r = where(); if (busy) return; const stands = swept, rest = () => stands && document.getAnimations().forEach(a => a.finish());
+  if (r.k === here) { fwd = false; if (!r.w) { inside = false; away() } else if (r.w !== now) look(r.w); named(r); return rest() }
   busy = true; if (!fwd || !r.w) inside = false; been[here] = scrollY; const y = fwd ? 0 : been[r.k] || 0; fwd = false;
-  if (!still) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
-  show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); root.classList.remove('leaving');   // the menu or the work sinks as a whole: the page under it is not seen again
-  (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; then?.(); then = null; busy = false; if (where().k !== here) route();
+  if (!still && !stands) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
+  show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); root.classList.remove('leaving'); rest();   // the menu or the work sinks as a whole: the page under it is not seen again
+  (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; rest(); then?.(); then = null; busy = false; if (where().k !== here) route();
 }
 addEventListener('hashchange', route);
+// a finger drawn from the edge of the glass slides the last page in, as a picture, before this script hears of it. Then that page simply stands there: nothing sinks or rises a second time.
+// An iPhone tells us so from iOS 18 on; on an older one every step back that is not our own counts as such
+const tells = 'hasUAVisualTransition' in PopStateEvent.prototype, older = !tells && CSS.supports('-webkit-touch-callout', 'none');
+addEventListener('popstate', e => { if (tells ? e.hasUAVisualTransition : older && !fwd && !ours) { swept = true; route(); swept = false } ours = false });
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.id === 'skip') return; const k = a.hash.slice(1); fwd = true;
   if (a.id === 'a-peers') then = () => $('who-hung')?.scrollIntoView();
@@ -265,8 +279,8 @@ function look(w) {
   const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
-const leave = () => { if (busy) return; if (atHome) return house(); inside ? history.back() : location.replace(to()) };
-const turn = d => { if (busy) return; const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
+const leave = () => { if (busy) return; if (atHome) return house(); ours = true; inside ? history.back() : location.replace(to()) };
+const turn = d => { if (busy) return; ours = true; const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
 function house() {
   atHome = !atHome; const w = now, A = $('n-art'); if (!atHome) return look(w); const width = Math.min(PLACE.w, PLACE.h * w.ratio);
   N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = `<div class="room"><div>${pic(HOUSE)}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${width}%;aspect-ratio:${w.ratio}"></div></div>`; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
@@ -330,7 +344,7 @@ addEventListener('click', e => {
 function speak() {
   all('[data-en]').forEach(n => { n.dataset.fa ??= n.innerHTML; n.innerHTML = en() ? n.dataset.en : n.dataset.fa }); all('[data-at]').forEach(n => n.setAttribute(n.dataset.at, en() ? n.dataset.atEn : n.dataset.atFa));
   all('.lang').forEach(b => { b.textContent = en() ? 'فا' : 'EN'; b.lang = en() ? 'fa' : 'en'; b.setAttribute('aria-label', en() ? 'فارسی' : 'English') });
-  const e = E; home(); others(); archive(); viewing(true); E = e; if ($('eve').dataset.id) evening(); ofPhoto();
+  const e = E; home(); others(); archive(); viewing(true); E = e; if ($('eve').dataset.id) evening(); watch(); ofPhoto();
 }
 all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
@@ -341,5 +355,5 @@ const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add(
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
 if (root.style.getPropertyValue('--h')) { let w = innerWidth; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; root.style.setProperty('--h', innerHeight + 'px') } }) }   // older phones, see the head of index.html
-land.addEventListener?.('change', () => { const e = E, s = stood; home(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });
+land.addEventListener?.('change', () => { const e = E, s = stood; home(); watch(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });
 }
