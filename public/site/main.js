@@ -1,5 +1,5 @@
 // The site's one script. Which page is open is written in the address after #, so every page and every work has a link of its own:
-// #evenings, #evening-first, #evening-first/shore, #artists, #hosts, #visit, #invitation. Without one, or with one it does not know,
+// #evenings, #evening-first, #evening-first/shore, #evening-first/shore/room (the work in a room), #rooms (the first work in a room), #artists, #hosts, #visit, #invitation. Without one, or with one it does not know,
 // it opens the first page. Everything about an evening comes from evenings.js.
 'use strict';   // must stay: without it iPhones from iOS 15.4 up to 17 stop at the first function inside the bracket below
 {
@@ -57,7 +57,8 @@ const missing = i => {
 document.addEventListener('error', e => missing(e.target), true); for (const i of document.images) if (i.complete && !i.naturalWidth) missing(i);   // and those that failed before this script was here
 
 /* ---------- the parts of the pages that come from evenings.js ---------- */
-const to = (w, e = E) => `#evening-${e.id}${w ? '/' + w.id : ''}`;
+const to = (w, e = E, room) => `#evening-${e.id}${w ? '/' + w.id : ''}${room ? '/room' : ''}`;
+const hangs = w => shape(w) === 'wall' && w.room !== false;   // these can be seen in a room
 // once its day has ended in Tehran, an evening says of itself that it has been held
 const held = (e, o) => Date.now() > Date.parse(e.iso + 'T23:59:59+03:30') ? both(`${o.fa} برگزار شد`, `Held on ${o.en}`) : o;
 const last = s => s.split(' ').pop(), roster = e => { const a = [...(e.artists || [])]; return en() ? a.sort((x, y) => last(x.en).localeCompare(last(y.en))) : a };
@@ -85,7 +86,8 @@ function alone(w, away, more = '') {
     : `<section class="on onwall wallside dim" ${wall}><div class="mv">${a}<img class="bg" src="${s.tall}" alt="${told(w)}" loading="lazy"><img class="framed shadow" src="${s.framed}" alt="${told(w)}" loading="lazy" style="aspect-ratio:${s.ratio || w.ratio}"></a>${text}</div></section>`;
 }
 
-// the first page: the way in, the names, a few works alone, and the people behind it
+// the first page: the way in, the names, a few works alone, one in a room, and the people behind it
+let lived = null;
 function home() {
   E = LEAD; laid = land.matches; const p = E.photo, v = p && (p[land.matches ? 'wide' : 'tall'] || p.tall || p.wide), w = p && E.works.find(x => x.id === p.work);
   if (p) $('lit').alt = T(p.alt); if (p) all('#pic picture').forEach((n, i) => { const k = i ? 'lit' : 'dark', a = p.tall || p.wide, b = p.wide || p.tall; const m = n.lastElementChild; if (m.getAttribute('src').split('?')[0] !== (a[k] || a.lit)) { n.firstElementChild.srcset = b[k] || b.lit; m.src = a[k] || a.lit } });
@@ -95,6 +97,8 @@ function home() {
     : `<h2 class="mid">${T(other)}</h2><a class="thin" href="${to(w)}">${esc(T(nth(w)))}${en() ? ', ' : '، '}${esc(shownAt())}</a>`;
   const show = (E.show?.home || []).map(id => E.works.find(x => x.id === id)).filter(Boolean), every = `<a class="thin" href="${to()}">${en() ? `More works from ${E.name.en}` : `آثار دیگر ${E.name.fa}`}</a>`;
   $('latest').innerHTML = names() + show.map((x, i) => alone(x, true, i === show.length - 1 ? every : '')).join('');
+  // a room on the first page: its names change it at once, and a touch on the work opens it as large as the window
+  lived = E.works.find(x => x.id === E.show?.room && hangs(x)) || E.works.find(hangs); $('live').hidden = !lived; if (lived) { const L = $('live'), k = L.dataset.home; L.innerHTML = `<a class="room" href="${to(lived, E, true)}" aria-label="${en() ? 'See the works in a home' : 'آثار را در یک خانه ببینید'}"></a><div class="label"><h2 class="mid">${en() ? 'See the works in a&nbsp;home.' : 'آثار را در یک&nbsp;خانه ببینید.'}</h2>${choice()}<a class="thin" href="#rooms">${en() ? 'More works in this home' : 'آثار دیگر در همین خانه'}</a></div>`; enter(L, lived, k || liked || 'night') }
   const o = window.WHO || {}, us = (o.people || []).filter(x => x.name?.fa && x.name.en); $('who').hidden = !us.length;
   $('who').innerHTML = `<svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><h2 class="sr">${en() ? 'The founders of Hooma Art' : 'بنیان‌گذاران هوما آرت'}</h2>${T(o.line) ? `<p>${X(o.line)}</p>` : ''}<ul>${us.map(x => `<li><b class="big">${X(x.name)}</b>${T(x.role) ? `<span>${X(x.role)}</span>` : ''}</li>`).join('')}</ul>`;
   placeNear(v, w);
@@ -243,8 +247,9 @@ function bar() {
 /* ---------- pages ---------- */
 function where() {
   let h = ''; try { h = decodeURIComponent(location.hash.slice(1)) } catch {}
-  const m = h.match(/^evening-([^/]+)(?:\/(.+))?$/), e = m && EVENINGS.find(x => x.id === m[1]);
-  return e ? { p: 'evening', e, k: 'evening-' + e.id, w: e.works.find(w => w.id === m[2]) } : ['evenings', 'artists', 'hosts', 'visit', 'invitation'].includes(h) ? { p: h, k: h } : { p: 'home', k: 'home' };
+  if (h === 'rooms') return { p: 'evening', e: LEAD, k: 'evening-' + LEAD.id, w: LEAD.works.find(hangs), room: true };
+  const m = h.match(/^evening-([^/]+)(?:\/([^/]+)(\/room)?)?$/), e = m && EVENINGS.find(x => x.id === m[1]), w = e?.works.find(w => w.id === m[2]);
+  return e ? { p: 'evening', e, k: 'evening-' + e.id, w, room: !!(m[3] && w && hangs(w)) } : ['evenings', 'artists', 'hosts', 'visit', 'invitation'].includes(h) ? { p: h, k: h } : { p: 'home', k: 'home' };
 }
 const NAMES = { home: both('هوما آرت', 'Hooma Art'), evenings: both('شب‌ها', 'Evenings'), artists: both('برای هنرمندان', 'For artists'), hosts: both('میزبانی و حمایت', 'Host or sponsor'), visit: both('بازدید خصوصی', 'A private viewing'), invitation: NEXT_ONE };
 const named = r => { const p = r.e ? r.e.name : NAMES[r.k], t = r.w ? spoken(r.w) : p; $('main').setAttribute('aria-label', en() ? capital(p.en) : p.fa); document.title = r.k === 'home' ? 'هوما آرت | Hooma Art' : en() ? `${capital(t.en)} | Hooma Art` : `${t.fa} | هوما آرت` };
@@ -263,11 +268,11 @@ $('glass').addEventListener('focusin', () => { if (q < 1 && root.classList.conta
 let busy = false, swept = false, ours = false, opener = null;   // the link a work was opened with; a keyboard user stands on it again afterwards
 async function route() {
   own(); const r = where(); if (busy) return; const stands = swept, rest = () => stands && document.getAnimations().forEach(a => a.finish());
-  if (r.k === here) { fwd = false; if (!r.w) { inside = false; away() } else if (r.w !== now) look(r.w); named(r); return rest() }
+  if (r.k === here) { fwd = false; up(M) && lay(M, false); if (!r.w) { inside = false; away() } else if (r.w !== now || r.room !== !!atHome) look(r.w, r.room); named(r); return rest() }
   busy = true; if (!fwd || !r.w) inside = false; been[here] = [scrollY, wide, stood]; const [y, w, s] = !fwd && been[r.k] || [0]; fwd = false;
   if (!still && !stands) { root.classList.add('leaving'); await new Promise(f => setTimeout(f, 200)) }
   show(r); up(M) && lay(M, false); up(N) && away(true); jump(y); if (s && w !== wide) again(s); root.classList.remove('leaving'); rest();   // the menu or the work sinks as a whole: the page under it is not seen again
-  (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w); else opener = null; rest(); then?.(); then = null; busy = false; if (where().k !== here) route();
+  (!r.w && opener?.getClientRects().length ? opener : $('main')).focus({ preventScroll: true }); if (r.w) look(r.w, r.room); else opener = null; rest(); then?.(); then = null; busy = false; if (where().k !== here) route();
 }
 addEventListener('hashchange', route);
 // a finger drawn from the edge of the glass slides the last page in, as a picture, before this script hears of it. Then that page simply stands there: nothing sinks or rises a second time.
@@ -277,7 +282,7 @@ addEventListener('popstate', e => { if (tells ? e.hasUAVisualTransition : older 
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || a.id === 'skip') return; const k = a.hash.slice(1); fwd = true;
   if (a.id === 'a-peers') then = () => $('who-hung')?.scrollIntoView();
-  if (k.includes('/')) { inside = true; opener = a } else if (k === here) { e.preventDefault(); fwd = false; up(M) && lay(M, false); scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' }) }
+  if (k.includes('/') || k === 'rooms') { inside = true; opener = a } else if (k === here) { e.preventDefault(); fwd = false; up(M) && lay(M, false); scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' }) }
 });
 $('skip').onclick = e => { e.preventDefault(); $('main').focus() };
 $('to-meet').onclick = () => { $('meet').scrollIntoView({ behavior: still ? 'instant' : 'smooth' }) };
@@ -285,39 +290,41 @@ $('to-meet').onclick = () => { $('meet').scrollIntoView({ behavior: still ? 'ins
 /* ---------- the menu, and one work from close by: both lie over the page ---------- */
 const up = d => d.hasAttribute('open'), lay = (d, on) => { root.classList.toggle('hold', on); if (on) { d.showModal ? d.showModal() : d.setAttribute('open', ''); d.focus({ preventScroll: true }) } else d.close ? d.close() : d.removeAttribute('open') };
 const M = $('menu'), N = $('near'); $('burger').onclick = () => lay(M, true); $('menu-x').onclick = () => lay(M, false); for (const d of [M, N]) d.addEventListener('close', () => root.classList.toggle('hold', M.open || N.open));
-let now = null, atHome = '', liked = '';   // the room a work hangs in at this moment, and the one the guest chose last
-// three finished rooms, one picture each (/site/i/home-<name>.jpg), 555 cm of wall from side to side: a work whose w and h are known hangs at its true size.
-// The others are shown at a likely one, and the label says so. Where a work hangs in each room and how its shadow falls stands in style.css
-const ROOMS = { old: both('خانهٔ قدیمی', 'Old house'), modern: both('خانهٔ امروز', 'Modern home'), night: both('شب', 'Night') }, WALL = 555;
+let now = null, atHome = '', liked = '', straight = false;   // the room a work hangs in at this moment, the one the guest chose last, and whether the guest came to the room by a link of its own
+// three finished rooms, 555 cm of wall from side to side (/site/i/home-<name>-tall.jpg), and with more wall on both sides for windows wider than they are high (home-<name>-wide.jpg):
+// a work whose w and h are known hangs at its true size. The others are shown at a likely one, and the label says so. Where a work hangs in each room, how its shadow falls and which colours the words take there stands in style.css
+const ROOMS = { old: both('خانهٔ قدیمی', 'Old house'), modern: both('خانهٔ امروز', 'Modern home'), night: both('شب', 'Night') }, WALL = 555, broader = matchMedia('(min-aspect-ratio:11/10)'), low = matchMedia('(max-height:500px)');
 const broad = w => w.w && w.h ? Math.min(w.w, 180, 120 * w.ratio) : Math.min(150, 110 * w.ratio);   // in cm; no room has a wall for more
-const photo = k => `/site/i/home-${k}.jpg`, first = w => liked || (ROOMS[w.home] ? w.home : 'night'), ahead = k => { new Image().src = lite(photo(k), small.matches ? 'm' : 'l') };
+const photo = (k, x = 'tall') => `/site/i/home-${k}-${x}.jpg`, first = w => liked || (ROOMS[w.home] ? w.home : 'night'), ahead = k => { new Image().src = broader.matches ? lite(photo(k, 'wide'), low.matches ? 'm' : 'l') : lite(photo(k), small.matches ? 'm' : 'l') };
+const choice = () => `<span class="rooms" role="group" aria-label="${en() ? 'Rooms' : 'اتاق‌ها'}">${Object.keys(ROOMS).map(k => `<button type="button" class="thin" data-room="${k}">${T(ROOMS[k])}</button>`).join('')}</span>`;
+// hangs a work in a room. The next room, or the next work, is laid over the last one and comes up slowly once its pictures are here, so the wall is never empty
+function enter(box, w, k) {
+  const S = box.querySelector('.room'), d = document.createElement('div'); if (box.dataset.home === k && S.dataset.w === w.id && S.firstChild) return;
+  box.dataset.home = k; S.dataset.w = w.id; box.querySelectorAll('[data-room]').forEach(b => b.setAttribute('aria-pressed', b.dataset.room === k));
+  const wait = box === N ? '' : ' loading="lazy"'; d.className = k; d.innerHTML = `<picture><source media="(min-aspect-ratio:11/10) and (max-height:500px)" srcset="${lite(photo(k, 'wide'), 'm')}"><source media="(min-aspect-ratio:11/10)" srcset="${lite(photo(k, 'wide'), 'l')}"><source media="(max-width:859px)" srcset="${lite(photo(k), 'm')}"><img src="${lite(photo(k), 'l')}" data-full="${photo(k)}" alt=""${wait}></picture><img class="placed"${wait} src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${(broad(w) / WALL * 100).toFixed(2)}%;aspect-ratio:${w.ratio}">`;
+  const over = S.firstChild; S.append(d); if (!over) return;
+  d.style.visibility = 'hidden'; Promise.all([...d.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => { if (!d.isConnected) return; d.style.visibility = ''; const gone = () => { while (d.previousSibling) d.previousSibling.remove() }; still ? gone() : d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }).onfinish = gone });
+}
 // under a tablet's work stand the name with the longest link, and the kind with the others (form 0). A name too long for that has the shorter ones beside it (1), or the line to itself (2), or everything stands one below the other (3): the first that fits
 let form = 0; const share = () => { const l = N.lastElementChild; if (!atHome) form = 0; do N.dataset.form = form; while (form < 3 && l.scrollWidth > l.clientWidth && ++form) }, shared = () => up(N) && share();
 addEventListener('resize', shared); new ResizeObserver(() => requestAnimationFrame(shared)).observe($('n-t')); document.fonts?.forEach(f => f.loaded.then(shared, () => {}));   // the letters may come after the work
-function look(w) {
-  now = w; atHome = ''; const long = shape(w) === 'long'; paintOn(N, E); $('n-art').className = 'hung' + (long ? ' cloth' : ''); N.classList.toggle('wide', long); N.classList.remove('in-room');
-  $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : ''; const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; $('n-art').innerHTML = frame(w); $('n-art').scrollLeft = 0;
-  $('n-home').hidden = shape(w) !== 'wall' || w.room === false; $('n-home').textContent = en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!$('n-home').hidden) ahead(first(w)); if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
-  const o = E.works; for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
+function look(w, room) {
+  const A = $('n-art'), long = shape(w) === 'long', o = room ? E.works.filter(hangs) : E.works; straight = room && (straight || !up(N)); now = w; paintOn(N, E); N.classList.toggle('wide', long); N.classList.toggle('in-room', !!room); $('n-t').textContent = T(heading(w)); $('n-t').className = known(w) ? 'n' : '';
+  if (room) {
+    if (!atHome) { A.className = 'hung home'; A.innerHTML = '<div class="room"></div>'; $('n-d').innerHTML = choice(); Object.keys(ROOMS).forEach(ahead) }
+    $('n-k').textContent = w.w && w.h && broad(w) === w.w ? measure(w) + (en() ? ', to scale' : '، به نسبت اندازهٔ واقعی') : en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست'; enter(N, w, atHome = first(w));
+  } else {
+    atHome = ''; delete N.dataset.home; A.className = 'hung' + (long ? ' cloth' : ''); const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; A.innerHTML = frame(w); A.scrollLeft = 0; if (hangs(w)) ahead(first(w));
+  }
+  $('n-home').hidden = !hangs(w); $('n-home').textContent = room ? (en() ? 'The work up close' : 'اثر از نزدیک') : en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
+  for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
-function away(quick) { if (!up(N)) return; const w = now; now = null; lay(N, false); if (quick || !w) return; const n = opener?.hash === to(w) && opener.getClientRects().length ? opener : $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
-const leave = () => { if (busy) return; if (atHome) return house(); ours = true; inside ? history.back() : location.replace(to()) };
-const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length])) };
-function house() {
-  const w = now, A = $('n-art'); A.setAttribute('aria-live', 'off'); if (atHome) return look(w);
-  N.classList.add('in-room'); A.className = 'hung home'; A.innerHTML = '<div class="room"></div>'; $('n-home').textContent = en() ? 'Back to the work' : 'بازگشت به اثر';
-  $('n-k').textContent = w.w && w.h && broad(w) === w.w ? measure(w) + (en() ? ', to scale' : '، به نسبت اندازهٔ واقعی') : en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست';
-  $('n-d').innerHTML = `<span class="rooms" role="group" aria-label="${en() ? 'Rooms' : 'اتاق‌ها'}">${Object.keys(ROOMS).map(k => `<button type="button" class="thin" data-room="${k}">${T(ROOMS[k])}</button>`).join('')}</span>`;
-  enter(first(w)); share(); Object.keys(ROOMS).forEach(ahead);
-}
-// the next room is laid over the last one and comes up slowly once its picture is here, so the work itself never leaves the wall
-function enter(k) {
-  if (k === atHome) return; const S = $('n-art').firstChild, w = now, d = document.createElement('div'); atHome = k; $('n-d').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.room === k));
-  d.className = k; d.innerHTML = `${pic(photo(k))}<img class="placed" src="${lite(raw(w), small.matches ? 'm' : 'l')}" data-full="${raw(w)}" alt="${told(w)}" style="width:${(broad(w) / WALL * 100).toFixed(2)}%;aspect-ratio:${w.ratio}">`; const over = S.firstChild; S.append(d); if (!over) return;
-  d.style.visibility = 'hidden'; Promise.all([...d.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => { if (!d.isConnected) return; d.style.visibility = ''; const gone = () => { while (d.previousSibling) d.previousSibling.remove() }; still ? gone() : d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }).onfinish = gone });
-}
-const another = d => { const o = Object.keys(ROOMS); liked = o[(o.indexOf(atHome) + d + o.length) % o.length]; enter(liked) };
-$('n-d').addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (b) enter(liked = b.dataset.room) });
+function away(quick) { if (!up(N)) return; const w = now; now = null; atHome = ''; straight = false; lay(N, false); if (quick || !w) return; const n = opener?.hash === to(w) && opener.getClientRects().length ? opener : $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
+const leave = () => { if (busy) return; if (atHome && !straight) return house(); ours = true; inside ? history.back() : location.replace(to()) };
+const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = atHome ? E.works.filter(hangs) : E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length], E, atHome)) };
+const house = () => { if (busy) return; ours = true; straight = false; $('n-art').setAttribute('aria-live', 'off'); location.replace(to(now, E, !atHome)) };   // the work alone, or in a room
+const another = d => { const o = Object.keys(ROOMS); enter(N, now, atHome = liked = o[(o.indexOf(atHome) + d + o.length) % o.length]) };
+document.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (!b) return; liked = b.dataset.room; if (up(N)) enter(N, now, atHome = liked); else enter($('live'), lived, liked) });
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = ''; leave() } });   // closed by the phone's own back gesture
 $('n-ask').onclick = () => { want = [E, now]; viewing(true); fwd = true; location.hash = 'visit' };
@@ -386,7 +393,7 @@ all('.lang').forEach(b => b.onclick = () => {
 // a phone that let the page sleep, or comes back from WhatsApp, loads it again: one stands where one stood
 let left = {}; try { if (performance.getEntriesByType('navigation')[0].type !== 'navigate') left = JSON.parse(sessionStorage.getItem('hooma-left')) || {} } catch {}
 for (const t of ['pagehide', 'visibilitychange']) addEventListener(t, () => { try { sessionStorage.setItem('hooma-left', JSON.stringify({ [here]: Math.round(scrollY) })) } catch {} });
-const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(left[here] || 0) : settle(); if (where().w) look(where().w);
+const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(left[here] || 0) : settle(); if (where().w) look(where().w, where().room);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking
 land.addEventListener?.('change', () => { const e = E, s = stood; home(); watch(); E = e; all('#latest .dim').forEach(n => n.classList.add('now', 'lit-up')); pg === 'home' && s ? again(s) : step() });

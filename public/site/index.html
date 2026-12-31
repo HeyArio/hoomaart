@@ -20,7 +20,7 @@
 <link rel="manifest" href="/icons/site.webmanifest">
 <link rel="preload" href="/site/lib/Sahel-VF.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/style.css" onerror="const l=this.cloneNode();setTimeout(()=>this.replaceWith(l),1500)">
-<noscript><style>.top button,.sheet,form,.needs,[href="#evenings"],[href="#visit"]{display:none!important}.page[hidden]:is([data-p=artists],[data-p=hosts],[data-p=invitation]){display:block!important}</style></noscript>
+<noscript><style>.top button,.sheet,form,.needs,[href="#evenings"],[href="#rooms"],[href="#visit"]{display:none!important}.page[hidden]:is([data-p=artists],[data-p=hosts],[data-p=invitation]){display:block!important}</style></noscript>
 <script>{const r=document.documentElement;r.classList.add('js');if(!window.CSS||!CSS.supports('height','100svh'))r.style.setProperty('--h',innerHeight+'px');try{if(localStorage.getItem('hooma-lang')==='en'){r.lang='en';r.dir='ltr'}if(sessionStorage.getItem('hooma-seen'))r.classList.add('seen')}catch{}if(!/^(#home)?$/.test(location.hash))r.classList.add('deep');setTimeout(()=>r.classList.contains('here')||r.classList.remove('js'),6000);
 /* a script that got lost on the way is asked for twice more. If it does not come, the page becomes the one for browsers without scripts, where every link works */
 let left=2,busy;const get=(f,then)=>{const s=document.createElement('script');s.src='/site/'+f+'.js';s.onload=then;s.onerror=again;document.body.append(s)};
@@ -31,7 +31,7 @@ window.again=()=>{if(busy)return;busy=1;if(left--)return setTimeout(()=>{busy=0;
 <noscript><i id="home"></i></noscript><a class="skip" id="skip" href="#main" data-en="Skip to the content">رفتن به محتوا</a>
 
 <header class="top" id="top"><a class="brand" href="#home"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span data-en="Hooma Art">هوما آرت</span></a>
-<nav data-at="aria-label" data-at-fa="فهرست" data-at-en="Menu" aria-label="فهرست"><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a></nav>
+<nav data-at="aria-label" data-at-fa="فهرست" data-at-en="Menu" aria-label="فهرست"><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#rooms" data-en="Works in a home">آثار در یک خانه</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a></nav>
 <div class="tools"><button type="button" class="lang" lang="en">EN</button><button type="button" id="burger" aria-haspopup="dialog" data-en="Menu">فهرست</button></div></header>
 
 <main id="main" tabindex="-1">
@@ -45,6 +45,8 @@ window.again=()=>{if(busy)return;busy=1;if(left--)return setTimeout(()=>{busy=0;
 </div></section>
 <!-- the artists' names, one work at a time, and the way to all of them: filled from evenings.js -->
 <div id="latest"></div>
+<!-- one work in a room, and the way to all of them: filled from evenings.js -->
+<section class="live" id="live" hidden></section>
 <!-- the people behind Hooma Art: filled from evenings.js -->
 <section class="host" id="who" hidden></section>
 <!-- an empty place, for the next artist -->
@@ -113,11 +115,11 @@ window.again=()=>{if(busy)return;busy=1;if(left--)return setTimeout(()=>{busy=0;
 </main>
 
 <footer class="foot" id="foot"><a class="brand" href="#home"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span data-en="Hooma Art">هوما آرت</span></a>
-<nav data-at="aria-label" data-at-fa="پایین صفحه" data-at-en="Footer" aria-label="پایین صفحه"><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a><a href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a></nav>
+<nav data-at="aria-label" data-at-fa="پایین صفحه" data-at-en="Footer" aria-label="پایین صفحه"><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#rooms" data-en="Works in a home">آثار در یک خانه</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a><a href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a></nav>
 <small data-en="In some pictures the wall, its light or the room is made digitally, and the size of a work is approximate. The works themselves are unchanged.">در بعضی تصویرها دیوار، نور یا اتاق به‌صورت دیجیتال ساخته&nbsp;شده و اندازهٔ&nbsp;اثر تقریبی است. خود آثار تغییری نکرده‌اند.</small></footer>
 
 <dialog class="sheet" id="menu" tabindex="-1" autofocus data-at="aria-label" data-at-fa="فهرست" data-at-en="Menu" aria-label="فهرست"><div class="bar"><a class="brand" href="#home"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span data-en="Hooma Art">هوما آرت</span></a><button type="button" id="menu-x" data-en="Close">بستن</button></div>
-<nav><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a></nav><div class="row"><a class="thin" href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a><button type="button" class="lang thin" lang="en">EN</button></div></dialog>
+<nav><a href="#evenings" data-en="Evenings">شب‌ها</a><a href="#rooms" data-en="Works in a home">آثار در یک خانه</a><a href="#artists" data-en="For artists">برای هنرمندان</a><a href="#visit" data-en="A private viewing">بازدید خصوصی</a><a href="#hosts" data-en="Host or sponsor">میزبانی و حمایت</a><a href="#invitation" data-en="Invitation to the next evening">دعوت به شب بعدی</a></nav><div class="row"><a class="thin" href="https://wa.me/989123800864" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a><button type="button" class="lang thin" lang="en">EN</button></div></dialog>
 
 <!-- one work, as large as the screen allows -->
 <dialog class="near" id="near" tabindex="-1" autofocus aria-labelledby="n-t"><div class="bar"><button type="button" id="n-x" data-en="Close">بستن</button><span><button type="button" id="n-prev" data-en="Previous">قبلی</button><button type="button" id="n-next" data-en="Next">بعدی</button></span></div>

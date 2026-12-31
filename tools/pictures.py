@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 D = sys.argv[1]
 SKIP = ('p-', 'marble-', 'nail')  # used as they are
-SCENE = {'home-old': 1500, 'home-modern': 1500, 'home-night': 1500, 'hall-empty': 1650}  # these fill a whole screen
+SCENE = {'home-old-tall': 1500, 'home-modern-tall': 1500, 'home-night-tall': 1500, 'home-old-wide': 1700, 'home-modern-wide': 1700, 'home-night-wide': 1700, 'hall-empty': 1650}  # these fill a whole screen
 def one(f):
     n = os.path.splitext(f)[0]; im = ImageOps.exif_transpose(Image.open(os.path.join(D, f)))
     im = im.convert('RGBA' if im.mode in ('RGBA', 'LA', 'P') else 'RGB')
@@ -23,7 +23,7 @@ def one(f):
             if not most or kb <= most or q <= 44: return kb
             q -= 6
     wide = im.width / im.height > 2.6
-    return n, os.path.getsize(os.path.join(D, f)) // 1024, out('m', SCENE.get(n, 1500 if wide else 1000), 68, 120), out('l', 0, 82), 0 if n in SCENE else out('t', 180, 50), im.width / im.height, im.width
+    return n, os.path.getsize(os.path.join(D, f)) // 1024, out('m', SCENE.get(n, 1500 if wide else 1000), 88 if n.startswith('home-night') else 68, 200 if n in SCENE else 120), out('l', 0, 90 if n.startswith('home-') else 82), 0 if n in SCENE else out('t', 180, 50), im.width / im.height, im.width
 for k in 'mlt': os.makedirs(os.path.join(D, k), exist_ok=True)
 new = lambda f: not any(os.path.exists(os.path.join(D, k, os.path.splitext(f)[0] + '.webp')) for k in 'ml')
 F = [f for f in sorted(os.listdir(D)) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')) and not f.startswith(SKIP) and new(f)]

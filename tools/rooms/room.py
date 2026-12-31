@@ -1,17 +1,21 @@
-"""Builds the three rooms a work can be seen in (public/site/i/home-old, home-modern, home-night). The walls are empty: the site hangs the work.
+"""Builds the three rooms a work can be seen in (public/site/i/home-old-tall, home-modern-tall, home-night-tall and the same three as -wide). The walls are empty: the site hangs the work.
 Needs Blender as a Python module (pip install bpy) and the free models and textures of Poly Haven (CC0), which fetch.py brings:
      python3 tools/rooms/fetch.py <folder>          once, about 85 MB
      python3 tools/rooms/rug.py <folder>            once, the rug of the old house
      python3 tools/rooms/room.py old|modern|night <width> <samples> <out.png> <folder>      2000 and 72 for the site, 600 and 12 to try something
-Then save it as a .jpg in public/site/i under a new name, run tools/pictures.py and write the name into photo() in main.js.
+     python3 tools/rooms/save.py <out.png> public/site/i/<new name>.jpg [grain]      1.5 of grain for the night, or its dark wall shows rings
+Then run tools/pictures.py and write the name into photo() in main.js.
 The three share one camera, 555 cm of wall from side to side, and one place for the work, its middle 164 cm above the floor.
-What stands in a room is in old.py, modern.py and night.py. T=2 in front of the command uses two processor cores."""
+What stands in a room is in old.py, modern.py and night.py. T=2 in front of the command uses two processor cores,
+WIDE=1 shows more wall on both sides, for computers (2560 and 56 for the site)."""
 import bpy, sys, math, os, bmesh, mathutils, time
 from mathutils import Vector, noise
 which, W, SPP, OUT, B = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), os.path.abspath(sys.argv[4]), os.path.join(os.path.abspath(sys.argv[5]), '')
 HERE = os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; bpy.ops.preferences.addon_enable(module='io_scene_gltf2')
 D,CZ,VW,MID=5.6,1.45,5.6,1.10; H=round(W*.75)
+WIDE=bool(os.environ.get('WIDE'))
+if WIDE: H=round(W*35/64); VW*=48/35   # the same room at the same scale, with more wall on both sides: for windows wider than they are high
 def lin(c): return tuple((x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4) for x in c)
 def mat(name,col=(.8,.8,.8),rough=.7,metal=0,tex=None,scale=1,tint=None,sat=1,val=1,bump=0,uv=False,nor=0,mix=1,sheen=0,noise_amt=0,rot=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; n,l=m.node_tree.nodes,m.node_tree.links; p=n['Principled BSDF']; p.inputs['Base Color'].default_value=(*lin(col),1); p.inputs['Roughness'].default_value=rough; p.inputs['Metallic'].default_value=metal

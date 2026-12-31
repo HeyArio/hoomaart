@@ -25,7 +25,7 @@
 // lines   what stands under the names.
 // scenes  a work alone under its own light, filling a screen: tall and wide for a work on a plinth, tall and framed for one on a wall.
 //         tall is 390 by 844 in shape, wide 1280 by 844; framed is the work in its frame, ratio its shape.
-// show    home: the works that get a screen of their own on the first page. visit: the work chosen first on the visit page.
+// show    home: the works that get a screen of their own on the first page. room: the work that hangs in a room there. visit: the work chosen first on the visit page.
 // artists in order of family name, and what each one showed; titles are written as the owner gave them.
 // views   photographs of the room itself, after the works: name is the line above them, list the pictures. They are shown whole, on a
 //         computer in pairs of one height, so an even number looks best. alt says what one sees and names nobody.
@@ -52,7 +52,7 @@ window.EVENINGS=[
    {img:'/site/i/view-three.jpg',ratio:1.3333,alt:t('سه قاب سیاه و باریک کنار هم روی دیوار، زیر یک نور. در هر کدام، پیکره‌ای کوچک به رنگ طلا.','Three narrow black frames side by side under one light. In each, a small figure the colour of gold.')},
    {img:'/site/i/view-window.jpg',ratio:1.3333,alt:t('پارچه‌ای بلند در جعبه‌ای شیشه‌ای، کنار پنجره. پشت شیشه، دیوارهای آجری باغ.','A long cloth in a glass case beside the window. Behind the glass, the brick walls of the garden.')}]},
   scenes:{lions:{tall:s+'lions.webp',wide:s+'lions-wide.webp'},'gold-field':{tall:s+'gold-field-wall.webp',framed:s+'gold-field-framed.webp',ratio:1.22}},
-  show:{home:['lions','gold-field'],visit:'white-on-white'},
+  show:{home:['lions','gold-field'],room:'landscape',visit:'white-on-white'},
   works:[
    {id:'shore',title:t('ساحل','The shore'),category:'painting',ratio:1.425,px:1284,img:'/site/i/shore-whole.jpg',
     alt:t('شش زن پابرهنه با پیراهن‌های صورتی و بنفش، جارو به دست روی تکه‌ای سبز در میان آب. پشت سرشان کوه‌های تیره.','Six barefoot women in pink and violet dresses, with long brooms, on a patch of green in the middle of water. Dark mountains behind them.')},
