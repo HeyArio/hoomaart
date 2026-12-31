@@ -173,10 +173,14 @@ const NOW_AT = { '/for/artists': '/#artists', '/join': '/#invitation', '/join?ro
 // Only /admin needs img/works and qrcode.js. A certificate renewal may leave its file in .well-known.
 const OPEN = /^\/(site|icons|img\/works|\.well-known)\/|^\/(favicon\.ico|robots\.txt|vendor\/qrcode\.js)$/;
 
+// the artists' own pages, and the private links behind which they are written: artists.js
+const pages = require('./artists.js')({ DATA, UP, SECRET, send, nothing, body, str, slug, room, limited, ip, authed, index: path.join(PUB, 'site', 'index.html') });
+
 const server = http.createServer(async (req, res) => {
   try {
     let url, p; try { url = new URL(req.url, 'http://x'); p = decodeURIComponent(url.pathname); } catch { return nothing(res); }   // letters that are no address at all
 
+    if (!p.startsWith('/api/admin/') && await pages(req, res, p)) return;
     if (p.startsWith('/api/')) {
       // The first gallery is closed, so its lists are for the signed-in owner only. Anyone else gets an empty list, not
       // an error, because deploy/install.sh asks /api/works whether the site is up.
@@ -217,6 +221,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (p.startsWith('/api/admin/')) {
         if (!authed(req)) return send(res, 401, { error: 'auth' });
+        if (await pages(req, res, p)) return;
         if (req.method === 'POST' && p === '/api/admin/logout') return send(res, 200, { ok: true }, { 'Set-Cookie': 'hooma_admin=; Path=/; Max-Age=0' });
         if (req.method === 'GET' && p === '/api/admin/submissions') return send(res, 200, readSubs().reverse(), { 'Cache-Control': 'no-store' });
         if (req.method === 'GET' && p === '/api/admin/stats') {
@@ -285,6 +290,7 @@ const server = http.createServer(async (req, res) => {
     }
     const page = p.toLowerCase().replace(/(?!^)\/+$/, '');   // /Admin and /event/ are the same pages to a person
     if (page === '/admin') return serveFile(res, path.join(PUB, 'admin.html'), 'no-store');
+    if (page === '/welcome') return serveFile(res, path.join(PUB, 'site', 'welcome.html'), 'no-store');   // the artist's private link
     if (page === '/') return serveFile(res, path.join(PUB, 'site', 'index.html'), 'no-cache');
     if (page === '/artists') { res.writeHead(302, { Location: '/#artists' }); return res.end(); }
     if (CLOSED.test(page)) { res.writeHead(301, { Location: NOW_AT[page + '?role=' + url.searchParams.get('role')] || NOW_AT[page] || '/', 'Cache-Control': 'no-cache' }); return res.end(); }

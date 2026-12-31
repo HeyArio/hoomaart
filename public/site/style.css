@@ -69,7 +69,7 @@ small{font-size:calc(15*var(--u))}
 .top.back.gone{transform:translateY(-101%)}.keys .top.back.gone:focus-within{transform:none}
 /* the menu's words stand in the bar only where they have room; a large tablet held upright keeps the button */
 @media(min-width:1350px),(min-width:1000px) and (min-aspect-ratio:61/50){.top nav{display:flex;gap:clamp(18px,2.4vw,44px);margin-inline-start:auto;font-size:calc(16*var(--u))}.top nav a{padding:10px 0;white-space:nowrap}.top nav [aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(9*var(--u))}#burger{display:none}}
-@media(max-width:1139px) and (min-width:1000px){:root[lang=en] .top nav{display:none}:root[lang=en] #burger{display:block}}   /* the English words need a wider bar */
+@media(max-width:1179px) and (min-width:1000px){:root[lang=en] .top nav{display:none}:root[lang=en] #burger{display:block}}   /* the English words need a wider bar */
 
 .page{animation:in .5s var(--ease)}@keyframes in{from{opacity:0}}
 /* from one page to the next: what one sees sinks, the menu or a work lying over the page with it, and then the next page rises */
@@ -304,6 +304,30 @@ figcaption .no{width:0;min-width:100%;margin:0}
 @media(min-width:600px) and (max-width:859px) and (min-height:501px){.views .strip{display:grid;gap:calc(12*var(--u));margin-inline:0;padding:0;overflow:visible}.views .pair{display:flex;gap:calc(12*var(--u))}.views figure{flex:var(--ar) 1 0;width:auto}}   /* two and two: a mouse cannot draw the row sideways */
 @media(min-width:860px){.views{padding-inline:max(var(--side),calc(50vw - 620*var(--u)))}.views .strip{display:grid;gap:calc(16*var(--u));margin-inline:0;padding:0;overflow:visible}.views .pair{display:flex;gap:calc(16*var(--u))}.views figure{flex:var(--ar) 1 0;width:auto}}
 
+/* ---- one artist: a work and the name on a petrol wall, a few lines, the works, a room, the evenings ---- */
+.first{position:relative;z-index:0;display:flex;flex-direction:column;min-height:clamp(calc(640*var(--u)),var(--h),calc(844*var(--u)));padding:calc(86*var(--u)) var(--side) calc(26*var(--u));--tall:calc(var(--h)*.5);--lamp:radial-gradient(calc(330*var(--u)) calc(360*var(--u)) at 50% calc(230*var(--u)),rgba(60,170,186,.62),rgba(20,92,108,.34) 55%,rgba(5,33,41,0));background:linear-gradient(rgba(5,9,26,.12),rgba(5,9,26,0) 30%,rgba(5,9,26,.1) 70%,var(--night)),var(--lamp),url(i/scene/wall.webp) 50% 0/cover,#0b4250;background-blend-mode:normal,normal,luminosity,normal}
+.first .hung{display:block;width:fit-content;margin-inline:auto}.first .shadow{display:block;width:min(calc(100vw - 2*var(--side)),calc(var(--tall)*var(--ar)),var(--px,9999px));height:auto;background-size:100% 100%}
+.first .tx{margin-top:auto;padding-top:calc(20*var(--u))}.first .tx>p{margin-top:calc(12*var(--u))}.first .hung small{display:block;padding-top:calc(12*var(--u))}
+/* the name as a pen would draw it: see drawn() and ink() in main.js */
+.who{font-weight:300;font-size:calc(52*var(--u));line-height:1.3;color:#f3f1ea;overflow-wrap:break-word}:root[lang=en] .who{line-height:1.08;letter-spacing:-.02em}
+.drawn{font-weight:400;font-size:calc(84*var(--u));line-height:1.16}.ln{display:flex;align-items:baseline;white-space:nowrap}.ln span{flex:none}.ln i{flex:none;width:.6em;height:12px;forced-color-adjust:none}.long i{flex:1 1 0}.ln svg{display:block;width:100%;height:100%;overflow:visible;fill:currentColor}
+.words{padding:calc(70*var(--u)) var(--side) calc(64*var(--u));background:var(--night);overflow-wrap:anywhere}
+.words .mid{line-height:1.7}:root[lang=en] .words .mid{line-height:1.4}.words p{line-height:2}.words :is(h2,p)+p{margin-top:calc(20*var(--u))}
+.words dl{display:grid;gap:calc(14*var(--u))}.words div+dl{margin-top:calc(34*var(--u))}.words dt{color:var(--soft);font-size:calc(15*var(--u))}
+.live .label>div>p{line-height:1.7}
+.come{padding:calc(64*var(--u)) var(--side) calc(84*var(--u));background:linear-gradient(var(--night),#052129 calc(120*var(--u)),#052129 calc(100% - 120*var(--u)),var(--night))}.come .gold{margin:calc(24*var(--u)) 0 calc(16*var(--u))}
+@media(min-width:600px) and (max-width:1199px) and (orientation:portrait){.first .tx{width:min(100%,calc(430*var(--u)))}}
+@media(min-width:860px) and (max-width:1199px) and (orientation:portrait),(min-width:600px) and (max-width:859px) and (min-height:501px){.come{display:grid;justify-items:center;text-align:center}.come .gold{width:auto;padding-inline:calc(60*var(--u))}}
+@media(min-width:1200px),(min-width:860px) and (orientation:landscape),(min-width:500px) and (max-height:500px){
+ .first{--tall:calc(var(--h)*.72);--lamp:radial-gradient(56% 78% at 34% 44%,rgba(60,170,186,.6),rgba(20,92,108,.32) 52%,rgba(5,33,41,0));min-height:var(--h);flex-direction:row;align-items:flex-end;justify-content:center;gap:clamp(40px,6vw,110px);padding:calc(100*var(--u)) var(--side) calc(76*var(--u))}[dir=rtl] .first{--lamp:radial-gradient(56% 78% at 66% 44%,rgba(60,170,186,.6),rgba(20,92,108,.32) 52%,rgba(5,33,41,0))}
+ .first .hung{flex:none;position:relative;margin:0}.first .hung small{position:absolute;top:100%;inset-inline:0}.first .shadow{width:min(calc(var(--tall)*var(--ar)),50vw,var(--px,9999px))}.first .tx{margin:0;padding:0;width:min(32vw,calc(430*var(--u)))}
+ .words{display:grid;grid-template-columns:1.5fr 1fr;gap:0 7vw;padding:calc(100*var(--u)) max(var(--side),calc(50vw - 560*var(--u)))}.words div+dl{margin:calc(10*var(--u)) 0 0;align-content:start}
+ .live .label>div+.rooms{align-self:end}#p-live .label{align-items:end}.come{display:grid;justify-items:center;text-align:center}.come .gold{width:auto;padding-inline:calc(60*var(--u))}
+}
+@media(min-width:500px) and (max-height:500px){.first{padding-block:calc(64*var(--u)) calc(36*var(--u));--tall:calc(var(--h) - 102*var(--u))}.first .hung small{padding-top:calc(3*var(--u));font-size:calc(13*var(--u))}.drawn{font-size:calc(54*var(--u))}.who:not(.drawn){font-size:calc(34*var(--u))}}
+/* a page its artist is still looking at: a quiet strip says so */
+.early{position:fixed;z-index:14;inset:auto 0 0;display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 calc(24*var(--u));padding:calc(4*var(--u)) var(--side);background:#f1efe8;color:var(--ink);font-size:calc(16*var(--u))}.early~*{margin-bottom:0}.early .thin{text-decoration-color:currentColor}.seeing .foot{padding-bottom:calc(110*var(--u))}
+
 /* ---- for artists ---- */
 .studio{--w:max(calc(236*var(--u)),min(calc(100vw - 2*var(--side)),calc((var(--h) - 378*var(--u))*1.22)));--at:calc(100% - var(--side) - var(--w)/2);position:relative;z-index:0;min-height:clamp(calc(600*var(--u)),var(--h),calc(844*var(--u)));display:flex;flex-direction:column;align-items:flex-start;padding:calc(84*var(--u)) var(--side) calc(24*var(--u));background:radial-gradient(calc(300*var(--u)) calc(330*var(--u)) at var(--at) calc(170*var(--u)),#1c6a7a,#0b4250 48%,#052129)}
 [dir=ltr] .studio{--at:calc(var(--side) + var(--w)/2)}   /* the painting, its name and the words stand on one edge; the light follows the painting */
@@ -520,6 +544,7 @@ dialog:not([open]){display:none}dialog:focus{outline:0}dialog[open]{animation:in
  .pic{position:relative!important;inset:auto!important;width:100%!important;aspect-ratio:4/3!important}.pic img{object-fit:cover}
  .bg,.hall picture img{width:100%;height:auto;max-height:215mm;object-fit:contain}.onwall .bg{display:none}.onwall .framed{display:block!important;width:100%;height:auto}
  .past .tx{margin-top:calc(16*var(--u))!important}.views,.list,.facts,.terms{padding-block:9mm 0!important}.facts dl{margin-bottom:0!important}.terms>div+div{margin-top:10mm!important}.foot{padding-block:6mm 0!important}.hang :is(.shadow,.cut){margin-inline:0!important}.hang.long .label{padding-inline:0!important}
+ .first{display:block!important;min-height:0!important;padding-inline:0!important}.first .shadow{max-height:150mm}.drawn{width:110mm}.ln svg{fill:#111!important}.early{display:none!important}
  .k,.sign{filter:brightness(0)}.names .k,.names .sign,.cover .sign{max-width:92mm!important}
  h1.big{font-size:9mm!important;line-height:1.5!important}.views{break-before:page}.foot,.hang,.on,.pic,.card,.terms li,.list li,.facts>*,h1,h2,h3{break-inside:avoid}h1,h2,h3{break-after:avoid}
  .hold :is(.top,main,.foot){display:none!important}dialog.near[open]{position:static!important;display:block!important}dialog.near .hung{height:auto!important;overflow:visible!important}dialog.near .hung:not(.home) img{width:auto!important;height:auto!important;max-width:100%!important;max-height:205mm!important;object-fit:contain!important}

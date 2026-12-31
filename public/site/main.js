@@ -1,13 +1,15 @@
 // The site's one script. Which page is open is written in the address after #, so every page and every work has a link of its own:
 // #evenings, #evening-first, #evening-first/shore, #evening-first/shore/room (the work in a room), #rooms (the first work in a room), #artists, #hosts, #visit, #invitation. Without one, or with one it does not know,
-// it opens the first page. Everything about an evening comes from evenings.js.
+// it opens the first page. Everything about an evening comes from evenings.js. An artist who has a page here has the same kind of addresses, #artist-name and #artist-name/work, and #people shows them all: people.js, written by artists.js on the server.
 'use strict';   // must stay: without it iPhones from iOS 15.4 up to 17 stop at the first function inside the bracket below
 {
 const $ = i => document.getElementById(i), all = (q, n = document) => [...n.querySelectorAll(q)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, small = matchMedia('(max-width:859px)'), land = matchMedia('(min-aspect-ratio:1/1)');
 const LEAD = EVENINGS.find(x => x.id === NOW) || EVENINGS[0];
-let E = LEAD;                       // the evening whose page is open
+// an artist's page is made like an evening's: a few words, a wall, and works on it. Their wall is petrol, the artists' colour
+const PEOPLE = (window.PEOPLE || []).map(p => ({ ...p, person: true, wall: '#0b4250', glow: '64,160,178', works: p.works.map(w => ({ ...w, artist: p.name, titled: true, room: w.solid ? false : undefined })) }));
+let E = LEAD;                       // the evening, or the artist, whose page is open
 
 /* ---------- words ---------- */
 const en = () => root.lang === 'en', T = o => (en() ? o?.en || o?.fa : o?.fa || o?.en) || '', both = (fa, e) => ({ fa, en: e });
@@ -27,7 +29,7 @@ const by = w => both(w.artist.fa || w.artist.en, w.artist.en || w.artist.fa), he
 const spoken = w => { const t = title(w); if (!known(w)) return t; const a = by(w); return w.titled ? both(`${t.fa}، اثر ${a.fa}`, `${t.en} by ${a.en}`) : both(`اثر ${a.fa}`, `a work by ${a.en}`) };
 const kind = w => T(w.medium) || T(KIND[w.category]), shownAt = () => en() ? `from ${whole(E.name.en)}` : `از آثار ${whole(E.name.fa)}`;
 // a message about one work, ready to send
-const WA = $('menu').querySelector('[href*="wa.me"]').href, chat = w => WA + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en} (${E.name.en}).` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa} (${E.name.fa}) بپرسم.`);
+const WA = $('menu').querySelector('[href*="wa.me"]').href, chat = w => WA + '?text=' + encodeURIComponent(en() ? `Hello, I would like to ask about ${spoken(w).en}${E.person ? '' : ` (${E.name.en})`}.` : `سلام، می‌خواستم دربارهٔ ${spoken(w).fa}${E.person ? '' : ` (${E.name.fa})`} بپرسم.`);
 const measure = w => w.w && w.h && (en() ? `${w.w} × ${w.h} cm` : `${digits(w.w)} × ${digits(w.h)} سانتی‌متر`);
 const whole = s => s.replace(/ /g, '\u00a0');   // a name is never broken in two
 const capital = s => s && s[0].toUpperCase() + s.slice(1);
@@ -41,7 +43,7 @@ const label = (w, away, tag = 'h2') => `<${tag}${known(w) ? ' class="n"' : ''}>$
 const told = w => X(w.alt || spoken(w));
 
 /* ---------- pictures. i/m holds light copies for phones, i/l for computers, i/t thumbnails (tools/pictures.py); without them the original is used ---------- */
-const lite = (f, k) => f && /\/i\/[^/]+\.(jpe?g|png|webp)$/.test(f) ? f.replace(/([^/]+)\.\w+$/, `${k}/$1.webp`) : f;
+const lite = (f, k) => /^\/uploads\/[a-f0-9]{24}\.jpg$/.test(f) ? k === 'l' ? f : f.replace('.', `-${k}.`) : f && /\/i\/[^/]+\.(jpe?g|png|webp)$/.test(f) ? f.replace(/([^/]+)\.\w+$/, `${k}/$1.webp`) : f;
 const raw = w => w.img || `/site/i/${w.id}.jpg`, tiny = w => w.thumb || lite(raw(w), 't');
 const pic = (f, alt = '', x = '') => `<picture><source media="(max-width:859px)" srcset="${lite(f, 'm')}"><img src="${lite(f, 'l')}" data-full="${f}" alt="${alt}" ${x}></picture>`;
 const frame = (w, x = '') => pic(raw(w), told(w), `${w.cut ? 'class="cut"' : 'class="shadow"'} style="--ar:${w.ratio};aspect-ratio:${w.ratio}${w.px ? `;--px:${w.px}px` : ''}${w.cut ? '' : `;background-image:url(${tiny(w)})`}" ${x}`);
@@ -57,7 +59,7 @@ const missing = i => {
 document.addEventListener('error', e => missing(e.target), true); for (const i of document.images) if (i.complete && !i.naturalWidth) missing(i);   // and those that failed before this script was here
 
 /* ---------- the parts of the pages that come from evenings.js ---------- */
-const to = (w, e = E, room) => `#evening-${e.id}${w ? '/' + w.id : ''}${room ? '/room' : ''}`;
+const key = e => (e.person ? 'artist-' : 'evening-') + e.id, to = (w, e = E, room) => `#${key(e)}${w ? '/' + w.id : ''}${room ? '/room' : ''}`;
 const hangs = w => shape(w) === 'wall' && w.room !== false;   // these can be seen in a room
 // once its day has ended in Tehran, an evening says of itself that it has been held
 const held = (e, o) => Date.now() > Date.parse(e.iso + 'T23:59:59+03:30') ? both(`${o.fa} برگزار شد`, `Held on ${o.en}`) : o;
@@ -66,13 +68,16 @@ const last = s => s.split(' ').pop(), roster = e => { const a = [...(e.artists |
 const dusk = h => `rgb(${[5, 9, 26].map((n, i) => Math.round(parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) * .4 + n * .6))})`;   // the wall where a light ends: six parts of the night's colour in ten
 const paint = (e, bare) => `--wall:${e.wall || '#17256f'};--dusk:${dusk(e.wall || '#17256f')};--glow:${e.glow || '150,160,190'}${bare && e.plaster ? `;background:url(${e.plaster}) 50% 0/100% 100% no-repeat border-box,linear-gradient(#0000 35%,var(--night)) padding-box,${e.wall || '#17256f'} padding-box` : ''}`;
 const paintOn = (n, e) => paint(e).split(';').forEach(x => n.style.setProperty(...x.split(':')));
+// one artist, written in two places: an evening's list, and a page of their own
+const bare = o => [(o.fa || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\s\u200c]/g, ''), (o.en || '').toLowerCase().replace(/[^a-z]/g, '')], same = (a, b) => bare(a).some((x, i) => x && x === bare(b)[i]);
+const page = x => PEOPLE.find(p => same(p.name, x)), took = p => EVENINGS.filter(e => (e.artists || []).some(x => same(x, p.name)));
 const sign = e => e.letters?.sign ? `<img class="sign" src="${e.letters.sign}" alt="" width="350" height="122" loading="lazy">` : '';
 
 function names() {
   const a = roster(E), drawn = !en() && E.letters?.names; if (!a.length) return '';
   const li = a.map(x => `<li>${X(x)}</li>`).join(''), h = `<h2 class="sr">${en() ? `Artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`}</h2>`;
   return `<section class="names dim" style="${paint(E, true)}"><div>${h}<ul class="${drawn ? 'sr' : 'plain'}">${li}</ul>${drawn ? `<img class="k" src="${drawn}" alt="" width="350" height="549">` : ''}</div>`
-    + `<div class="about">${(E.lines || [E.date]).map(l => `<p><span>${X(l).replace(/([،؛,.]) /g, '$1</span> <span>')}</span></p>`).join('')}</div><div class="foot-of">${sign(E) || `<p class="big">${X(E.name)}</p>`}</div></section>`;
+    + `<div class="about">${(E.lines || [E.date]).map(l => `<p><span>${X(l).replace(/([،؛,.]) /g, '$1</span> <span>')}</span></p>`).join('')}${PEOPLE.length ? `<a class="thin" href="#people">${en() ? 'Artists and their works' : 'هنرمندان و آثارشان'}</a>` : ''}</div><div class="foot-of">${sign(E) || `<p class="big">${X(E.name)}</p>`}</div></section>`;
 }
 // a work on the long wall
 const spot = (w, away) => away ? '' : ` id="at-${w.id}"`;   // only on its evening's page: closing a work leads back to it
@@ -109,6 +114,7 @@ const pairs = a => a.map((v, i) => (i % 2 ? '' : '<div class="pair">') + `<figur
 
 // one evening: its name, its film, its works one after the other, its artists, and what there is to know about it
 function evening() {
+  if (E.person) return person();
   const fact = k => E.facts?.find(f => f[0].en === k)?.[1], where = fact('Where'), a = roster(E), sg = sign(E);
   const waits = E.works.some(w => !known(w)) ? `<p class="aside">${en() ? 'A selection of the works shown.<br>Each artist’s name will stand beside the work.' : 'گزیده‌ای از آثار آن شب.<br>نام هنرمند هر اثر کنار آن خواهد آمد.'}</p>` : '';
   paintOn($('eve'), E);
@@ -117,17 +123,68 @@ function evening() {
     + `<div class="wall">${E.works.map(w => shape(w) === 'stand' ? '</div>' + alone(w) + '<div class="wall">' : hang(w)).join('')}</div>`.replace('<div class="wall"></div>', '')
     + (E.views ? `<section class="views dark"><h2 class="mid">${X(E.views.name)}</h2><div class="strip"${!matchMedia('(min-width:860px),(min-width:600px) and (min-height:501px)').matches ? ` tabindex="0" role="group" aria-label="${X(E.views.name)}"` : ''}>${pairs(E.views.list)}</div></section>` : '')
     + (E.clips?.length ? `<section class="clips dark"><h2 class="mid">${en() ? `Moments from ${E.name.en}` : `چند لحظه از ${E.name.fa}`}</h2><div class="strip">${E.clips.map(f => reel(f)).join('')}</div></section>` : '')
-    + (a.length ? `<section class="list dark" id="who-hung"><h2 class="mid">${en() ? `Artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`}</h2><ul>${a.map(x => { const w = E.works.find(w => known(w) && (w.artist.fa === x.fa || w.artist.en === x.en)); return `<li>${w ? `<a href="${to(w)}">` : ''}<b>${X(x)}</b>${x.work ? `<span${en() && /[\u0600-\u06ff]/.test(x.work.en) ? ' lang="fa" dir="rtl"' : ''}>${X(x.work)}</span>` : ''}${w ? '</a>' : ''}</li>` }).join('')}</ul></section>` : '')
+    + (a.length ? `<section class="list dark" id="who-hung"><h2 class="mid">${en() ? `Artists of ${E.name.en}` : `هنرمندان ${E.name.fa}`}</h2><ul>${a.map(x => { const w = E.works.find(w => known(w) && (w.artist.fa === x.fa || w.artist.en === x.en)); return `<li>${w || page(x) ? `<a href="${page(x) ? to(0, page(x)) : to(w)}">` : ''}<b>${X(x)}</b>${x.work ? `<span${en() && /[\u0600-\u06ff]/.test(x.work.en) ? ' lang="fa" dir="rtl"' : ''}>${X(x.work)}</span>` : ''}${w || page(x) ? '</a>' : ''}</li>` }).join('')}</ul></section>` : '')
     + `<section class="facts dark"><h2 class="mid">${en() ? 'About this evening' : 'دربارهٔ این شب'}</h2><dl>${(E.facts || []).map(([k, v]) => `<div><dt>${X(k)}</dt><dd>${X(v)}</dd></div>`).join('')}</dl><div class="two"><a class="thin" href="#visit">${en() ? 'A private viewing' : 'بازدید خصوصی'}</a><a class="thin" href="#evenings">${en() ? 'All evenings' : 'همهٔ شب‌ها'}</a></div></section>`;
 }
+
+// a name drawn large, with one long stroke between two letters that join, as a pen would draw it. The stroke is a line let down a little in the middle (tools/names.py draws the wall of names the same way).
+// It stands where such strokes look best: after the teeth of a sin or the arm of a kaf, before a last ye, rather late in the word. A name in other letters, or without such a place, is simply written large
+const JOIN = 'بپتثجچحخسشصضطظعغفقکگلمنهیئ', good4 = { س: 3, ش: 3, ص: 3, ض: 3, ک: 3, گ: 3, ف: 2, ق: 2, ل: 0, ه: 1 }, then4 = { ی: 3, ک: 2, ن: 2, ب: 2, ت: 2, ا: 1 };
+const joint = t => { let best = 0, top = -1; for (let i = 0; i < t.length - 1; i++) { const a = t[i], b = t[i + 1], end = !/\p{L}/u.test(t[i + 2] || ' '); if (!JOIN.includes(a) || !/[آ-ی]/.test(b) || a === 'ل' && /[اآألإه]/.test(b)) continue; const n = (good4[a] ?? 1) + (end || b === 'ا' ? then4[b] || 0 : 0) + i / t.length * 3; if (n > top) { top = n; best = i + 1 } } return best };
+function drawn(name) {
+  const t = name.fa.trim(); if (en() || !/^[\u0621-\u064a\u067e\u0686\u0698\u06a9\u06af\u06cc\u200c ]+$/.test(t)) return `<h1 class="who">${X(name)}</h1>`;
+  const W = t.split(/ +/), two = W.slice(1).map((_, i) => [W.slice(0, i + 1).join(' '), W.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map(x => x.length)) - Math.max(...b.map(x => x.length))), L = two[0] || [t], at = L.map(joint), long = at[1] ? 1 : at[0] ? 0 : -1; if (long < 0 || L.some(x => x.length > 15)) return `<h1 class="who">${X(name)}</h1>`;
+  return `<h1 class="who drawn"><span class="sr">${esc(t)}</span>${L.map((x, i) => `<span class="ln${i === long ? ' long' : ''}" aria-hidden="true">${at[i] ? `<span>${esc(x.slice(0, at[i]))}\u200d</span><i><svg preserveAspectRatio="none"><path/></svg></i><span>\u200d${esc(x.slice(at[i]))}</span>` : `<span>${esc(x)}</span>`}</span>`).join('')}</h1>`;
+}
+// both lines have letters of one size, as large as the longer one allows, and the stroke takes what is left of the line. The longer a stroke, the deeper it hangs
+function ink() {
+  for (const h of all('.drawn')) {
+    const W = h.clientWidth, S = all('.ln', h); if (!W) continue; h.style.fontSize = '100px'; const wide = Math.max(...S.map(l => all('span', l).reduce((n, x) => n + x.getBoundingClientRect().width, 0) + (l.className === 'ln' ? 60 : 110)));
+    h.style.fontSize = ''; const most = parseFloat(getComputedStyle(h).fontSize), z = Math.min(most, W / wide * 100); h.style.fontSize = z + 'px';
+    // the box is a whole number of pixels high and stands on the line, so that a stroke meets its letters without a step
+    for (const i of all('i', h)) { const l = i.offsetWidth / z * 2048, y = 12 * 2048 / z, t = y - 180, sag = 84 * (l / 3300) ** .9, o = 24 / l * 100, d = n => n.toFixed(1), v = i.firstChild; v.setAttribute('viewBox', `0 0 100 ${d(y)}`); v.firstChild.setAttribute('d', `M${-o} ${d(t)}H0C5 ${d(t)} 24 ${d(t + sag)} 50 ${d(t + sag)}S95 ${d(t)} 100 ${d(t)}H${100 + o}V${d(y)}H100C95 ${d(y)} 76 ${d(y + sag * 1.1)} 50 ${d(y + sag * 1.1)}S5 ${d(y)} 0 ${d(y)}H${-o}Z`) }
+  }
+}
+addEventListener('resize', ink); document.fonts?.load?.('400 20px Sahel', 'نام').then(ink, () => {});
+
+// the address an artist gave us: only a real one becomes a link
+const web = s => { const a = /^@([\w.]+)$/.exec(s = s.trim()); try { const u = new URL(a ? 'https://instagram.com/' + a[1] : /^https?:\/\//i.test(s) ? s : 'https://' + s); if (/\s/.test(s) || !/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return null; const h = u.hostname.replace(/^www\./, ''), i = h === 'instagram.com' && /^\/([\w.]+)/.exec(u.pathname); return { href: u.href, name: i ? '@' + i[1] : h, insta: !!i } } catch { return null } };
+const tongue = s => /[\u0600-\u06ff]/.test(s) ? 'lang="fa" dir="rtl"' : 'lang="en" dir="ltr"';
+// a work on its own artist's wall: the name of the work comes first there
+const caption = w => { const l = [w.year && num(w.year), list([kind(w), measure(w)])].filter(Boolean); return `<h2>${X(title(w))}</h2>${l.map(x => `<p>${esc(x)}</p>`).join('')}` };
+
+// one artist: their name beside a work, a few lines about them, their works, one of them in a room, and the evenings they were part of
+function person() {
+  const [first1, ...rest] = E.works, hung = E.works.filter(hangs), r = hung.find(x => x !== first1 && x.w && x.h) || hung.find(x => x.w && x.h) || hung[0], shows = took(E), site = web(E.link || ''), bio = T(E.bio).trim();
+  const m = /^[^\n]{24,170}?[.!؟?](?=\s|$)/.exec(bio), lead = m ? m[0] : bio.length < 170 && !bio.includes('\n') ? bio : '', more = bio.slice(lead.length).trim(), where = shows.map(e => T(e.name));
+  paintOn($('eve'), E);
+  $('eve').innerHTML = `<section class="first dim"><a class="hung" id="at-${first1.id}" href="${to(first1)}">${frame(first1)}<small>${esc(list([T(title(first1)), first1.year && num(first1.year)]))}</small></a><div class="tx">${drawn(E.name)}${where.length ? `<p>${en() ? `An artist of ${esc(where.join(' and '))}` : `از هنرمندان ${esc(where.join(' و '))}`}</p>` : ''}<div class="two">${rest.length ? `<button type="button" class="thin" data-go="p-works">${en() ? 'Works' : 'آثار'}</button>` : ''}${r ? `<button type="button" class="thin" data-go="p-live">${en() ? 'The works in a home' : 'آثار در یک خانه'}</button>` : ''}</div></div></section>`
+    + (bio || E.gallery || site ? `<section class="words">${bio ? `<div ${tongue(bio)}>${lead ? `<h2 class="mid">${esc(lead)}</h2>` : ''}${more.split(/\n+/).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}${E.gallery || site ? `<dl>${E.gallery ? `<div><dt>${en() ? 'Gallery' : 'گالری'}</dt><dd>${esc(E.gallery)}</dd></div>` : ''}${site ? `<div><dt>${site.insta ? (en() ? 'Instagram' : 'اینستاگرام') : en() ? 'Website' : 'وب‌سایت'}</dt><dd><a class="thin" dir="ltr" href="${esc(site.href)}" target="_blank" rel="noopener">${esc(site.name)}</a></dd></div>` : ''}</dl>` : ''}</section>` : '')
+    + (rest.length ? `<div class="wall" id="p-works">${rest.map(w => `<a class="hang ${shape(w)}" id="at-${w.id}" href="${to(w)}">${frame(w, 'loading="lazy"')}<div class="label">${caption(w)}</div></a>`).join('')}</div>` : '')
+    + (r ? `<section class="live" id="p-live"><a class="room" href="${to(r, E, true)}" aria-label="${en() ? 'See the works in a home' : 'آثار را در یک خانه ببینید'}"></a><div class="label"><div><h2 class="mid">${X(title(r))}</h2><p>${r.w && r.h && broad(r) === r.w ? measure(r) + (en() ? ', to scale' : '، به نسبت اندازهٔ واقعی') : en() ? 'Not to scale' : 'اندازهٔ اثر در این تصویر دقیق نیست'}</p></div>${choice()}<a class="thin" href="${to(r, E, true)}">${hung.length > 1 ? (en() ? 'More works in this home' : 'آثار دیگر در همین خانه') : en() ? 'See it larger' : 'بزرگ‌تر ببینید'}</a></div></section>` : '')
+    + shows.map(e => night(e, `<p>${en() ? 'This artist’s work was shown on this evening.' : 'آثار این هنرمند در این شب به نمایش درآمد.'}</p><p>${X(e.date)}</p>`)).join('')
+    + `<section class="come"><h2 class="mid">${E.works.length > 1 ? (en() ? 'See these works in person.' : 'این آثار را از نزدیک ببینید.') : en() ? 'See this work in person.' : 'این اثر را از نزدیک ببینید.'}</h2><a class="gold" href="#visit" data-visit>${en() ? 'A private viewing' : 'بازدید خصوصی'}</a>${PEOPLE.length > 1 ? `<a class="thin" href="#people">${en() ? 'All artists' : 'همهٔ هنرمندان'}</a>` : ''}</section>`;
+  if (r) enter($('p-live'), r, liked || 'modern'); ink();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) $(b.dataset.go).scrollIntoView({ behavior: still ? 'instant' : 'smooth' }); if (e.target.closest('[data-visit]')) { want = [E, E.works[0]]; viewing(true) } });
+
+// all artists who have a page here, each with one work, in order of family name
+function people() {
+  const was = E, by2 = p => last(T(p.name)); all('[data-people]').forEach(n => { n.hidden = !PEOPLE.length }); if (!PEOPLE.length) return;
+  $('crowd').innerHTML = `<div class="wall" style="${paint(PEOPLE[0])}">${[...PEOPLE].sort((a, b) => by2(a).localeCompare(by2(b), en() ? 'en' : 'fa')).map(p => { E = p; const w = p.works[0], n = took(p).map(e => T(e.name)), k = p.works.length; return `<a class="hang wall" href="${to()}">${frame(w, 'loading="lazy"')}<div class="label"><h2 class="n">${X(p.name)}</h2>${n.length ? `<p>${en() ? `An artist of ${esc(n.join(' and '))}` : `از هنرمندان ${esc(n.join(' و '))}`}</p>` : ''}<p>${en() ? k === 1 ? 'One work' : `${k} works` : k === 1 ? 'یک اثر' : `${digits(k)} اثر`}</p><span class="thin">${en() ? 'See the works' : 'دیدن آثار'}</span></div></a>` }).join('')}</div>`;
+  E = was;
+}
+
+// an evening as a picture that leads to its page
+function night(e, words) { const b = e.photo?.wide || e.photo?.tall; return `<a class="past${b ? '' : ' bare'}" href="${to(0, e)}" style="${paint(e)}">${b ? `<img src="${b.lit}" alt="${X(e.photo.alt)}" loading="lazy">` : ''}<div class="tx"><div>${sign(e)}<h2 class="${sign(e) && !en() ? 'sr' : 'mid'}">${X(e.name)}</h2></div><div>${words}<span class="thin">${en() ? 'See this evening' : 'دیدن این شب'}</span></div></div></a>` }
 
 // every evening so far, newest first, and the one to come
 function archive() {
   const was = E;
   $('shelf').innerHTML = [...EVENINGS].sort((a, b) => a.iso < b.iso ? 1 : -1).map(e => {
-    E = e; const n = (e.artists || []).length, k = e.works.every(w => KIND[w.category]) ? [...new Set(e.works.map(w => T(KIND[w.category])))] : [], b = e.photo?.wide || e.photo?.tall;
+    E = e; const n = (e.artists || []).length, k = e.works.every(w => KIND[w.category]) ? [...new Set(e.works.map(w => T(KIND[w.category])))] : [];
     const kinds = k.length > 1 ? k.slice(0, -1).join(en() ? ', ' : '، ') + (en() ? ' and ' : ' و ') + k[k.length - 1] : k[0], what = capital((kinds || '').toLowerCase());
-    return `<a class="past${b ? '' : ' bare'}" href="${to()}" style="${paint(e)}">${b ? `<img src="${b.lit}" alt="${X(e.photo.alt)}" loading="lazy">` : ''}<div class="tx"><div>${sign(e)}<h2 class="${sign(e) && !en() ? 'sr' : 'mid'}">${X(e.name)}</h2></div><div><p>${X(held(e, e.date))}</p><p>${esc(list([what, n && (en() ? `${what ? '' : 'Works by '}${n} artists` : `${what ? '' : 'آثار '}${digits(n)} هنرمند`), e.film && (en() ? 'with film' : 'همراه با فیلم')]))}</p><span class="thin">${en() ? 'See this evening' : 'دیدن این شب'}</span></div></div></a>`;
+    return night(e, `<p>${X(held(e, e.date))}</p><p>${esc(list([what, n && (en() ? `${what ? '' : 'Works by '}${n} artists` : `${what ? '' : 'آثار '}${digits(n)} هنرمند`), e.film && (en() ? 'with film' : 'همراه با فیلم')]))}</p>`);
   }).join('') + `<section class="next-wall wallside dim"><img class="nail" src="/site/i/nail.webp" alt="" width="360" height="660" loading="lazy"><h2 class="mid">${en() ? 'The next&nbsp;evening is&nbsp;coming.' : 'شب بعدی در راه است.'}</h2><p>${en() ? 'We invite each guest by name.' : 'هر مهمان را با نام دعوت می‌کنیم.'}</p><a class="thin" href="#invitation">${X(NEXT_ONE)}</a></section>`;
   E = was;
 }
@@ -143,9 +200,9 @@ function others() {
 
 /* ---------- a private viewing: the chosen work hangs beside the sentence ---------- */
 let want = null;                    // [evening, work]. Remembered as long as the tab is open: a phone may throw the page away while the guest is on WhatsApp, and keep the name and the number
-const chosen = () => { try { const [i, k] = sessionStorage.getItem('hooma-work').split('/'), e = EVENINGS.find(x => x.id === i), w = e.works.find(x => x.id === k); return w && [e, w] } catch {} };
+const chosen = () => { try { const [i, k] = sessionStorage.getItem('hooma-work').split('/'), e = [...EVENINGS, ...PEOPLE].find(x => key(x) === i), w = e.works.find(x => x.id === k); return w && [e, w] } catch {} };
 function viewing(quick) {
-  want = want || chosen() || [LEAD, LEAD.works.find(w => w.id === LEAD.show?.visit) || LEAD.works[0]]; try { sessionStorage.setItem('hooma-work', want.map(x => x.id).join('/')) } catch {}
+  want = want || chosen() || [LEAD, LEAD.works.find(w => w.id === LEAD.show?.visit) || LEAD.works[0]]; try { sessionStorage.setItem('hooma-work', key(want[0]) + '/' + want[1].id) } catch {}
   E = want[0]; const w = want[1], box = $('v-art'), set = () => { box.innerHTML = frame(w, 'loading="lazy"') };
   $('v-work').textContent = T(spoken(w)); paintOn(box, E);
   $('pick').innerHTML = E.works.map(x => `<label><input type="radio" name="w" value="${esc(x.id)}" aria-label="${X(spoken(x))}${x.alt ? '. ' + X(x.alt) : ''}"${x === w ? ' checked' : ''}><img src="${tiny(x)}" data-full="${raw(x)}" alt="" loading="lazy" style="aspect-ratio:auto ${x.thumb ? 1 : x.ratio}"></label>`).join('');
@@ -248,17 +305,18 @@ function bar() {
 function where() {
   let h = ''; try { h = decodeURIComponent(location.hash.slice(1)) } catch {}
   if (h === 'rooms') return { p: 'evening', e: LEAD, k: 'evening-' + LEAD.id, w: LEAD.works.find(hangs), room: true };
-  const m = h.match(/^evening-([^/]+)(?:\/([^/]+)(\/room)?)?$/), e = m && EVENINGS.find(x => x.id === m[1]), w = e?.works.find(w => w.id === m[2]);
-  return e ? { p: 'evening', e, k: 'evening-' + e.id, w, room: !!(m[3] && w && hangs(w)) } : ['evenings', 'artists', 'hosts', 'visit', 'invitation'].includes(h) ? { p: h, k: h } : { p: 'home', k: 'home' };
+  if (!h && window.SEE) h = 'artist-' + SEE;   // a page that is not on the site yet, see artists.js
+  const m = h.match(/^((?:evening|artist)-[^/]+)(?:\/([^/]+)(\/room)?)?$/), e = m && [...EVENINGS, ...PEOPLE].find(x => key(x) === m[1]), w = e?.works.find(w => w.id === m[2]);
+  return e ? { p: 'evening', e, k: key(e), w, room: !!(m[3] && w && hangs(w)) } : ['evenings', 'artists', 'hosts', 'visit', 'invitation', PEOPLE.length && 'people'].includes(h) ? { p: h, k: h } : { p: 'home', k: 'home' };
 }
-const NAMES = { home: both('هوما آرت', 'Hooma Art'), evenings: both('شب‌ها', 'Evenings'), artists: both('برای هنرمندان', 'For artists'), hosts: both('میزبانی و حمایت', 'Host or sponsor'), visit: both('بازدید خصوصی', 'A private viewing'), invitation: NEXT_ONE };
+const NAMES = { home: both('هوما آرت', 'Hooma Art'), evenings: both('شب‌ها', 'Evenings'), artists: both('برای هنرمندان', 'For artists'), people: both('هنرمندان', 'Artists'), hosts: both('میزبانی و حمایت', 'Host or sponsor'), visit: both('بازدید خصوصی', 'A private viewing'), invitation: NEXT_ONE };
 const named = r => { const p = r.e ? r.e.name : NAMES[r.k], t = r.w ? spoken(r.w) : p; $('main').setAttribute('aria-label', en() ? capital(p.en) : p.fa); document.title = r.k === 'home' ? 'هوما آرت | Hooma Art' : en() ? `${capital(t.en)} | Hooma Art` : `${t.fa} | هوما آرت` };
 let pg = where().p, here = where().k, fwd = false, inside = false, then = null; const been = {}, own = () => { try { history.scrollRestoration = 'manual' } catch {} }; own();   // the page remembers its own place
 
 function show(r) {
-  pg = r.p; here = r.k; E = r.e || (pg === 'visit' && want ? want[0] : LEAD); named(r); if (pg === 'evening' && $('eve').dataset.id !== E.id) { $('eve').dataset.id = E.id; evening(); watch() }
-  all('.page').forEach(n => n.hidden = n.dataset.p !== pg); root.dataset.pg = pg; all('.sent-off').forEach(n => n.classList.remove('sent-off')); all('.done').forEach(n => { n.textContent = ''; delete n.dataset.en });
-  const n = pg === 'evening' ? 'evenings' : pg; all('nav a[href^="#"]').forEach(a => a.hash === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  pg = r.p; here = r.k; E = r.e || (pg === 'visit' && want ? want[0] : LEAD); named(r); all('.page').forEach(n => n.hidden = n.dataset.p !== pg); if (pg === 'evening' && $('eve').dataset.id !== here) { $('eve').dataset.id = here; evening(); watch() }
+  root.dataset.pg = pg; all('.sent-off').forEach(n => n.classList.remove('sent-off')); all('.done').forEach(n => { n.textContent = ''; delete n.dataset.en });
+  const n = pg !== 'evening' ? pg : E.person ? 'people' : 'evenings'; all('nav a[href^="#"]').forEach(a => a.hash === '#' + n ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   all(`[data-p=${pg}] .dim:not(.lit-up)`).forEach(x => reach.observe(x));
   if (pg === 'visit') inRow();
   if (pg === 'home') { dawn(); if (near && !near.ready && document.readyState === 'complete') later(near.go) }
@@ -317,14 +375,15 @@ function look(w, room) {
     atHome = ''; delete N.dataset.home; A.className = 'hung' + (long ? ' cloth' : ''); const l = lines(w, true), story = T(w.story) && capital(T(w.story)); $('n-k').textContent = l.filter(x => x !== story).join(en() ? '. ' : '، '); $('n-d').innerHTML = story ? esc(story) : l.length > 1 ? '' : `<a class="thin" href="${chat(w)}">${en() ? 'Details on request, on WhatsApp' : 'جزئیات اثر را در واتس‌اپ برایتان می‌گوییم'}</a>`; A.innerHTML = frame(w); A.scrollLeft = 0; if (hangs(w)) ahead(first(w));
   }
   $('n-home').hidden = !hangs(w); $('n-home').textContent = room ? (en() ? 'The work up close' : 'اثر از نزدیک') : en() ? 'See it in a home' : 'در یک خانه ببینید'; if (!up(N)) lay(N, true); share(); N.scrollTop = 0;
+  $('n-prev').hidden = $('n-next').hidden = o.length < 2;
   for (const d of [1, -1]) { const x = o[(o.indexOf(w) + d + o.length) % o.length]; new Image().src = lite(raw(x), small.matches ? 'm' : 'l') }
 }
 function away(quick) { if (!up(N)) return; const w = now; now = null; atHome = ''; straight = false; lay(N, false); if (quick || !w) return; const n = opener?.hash === to(w) && opener.getClientRects().length ? opener : $('eve').querySelector('#at-' + w.id), b = n?.closest('.on') || n, r = b?.getBoundingClientRect(); if (pg === 'evening' && r && (r.bottom < innerHeight * .3 || r.top > innerHeight * .7)) b.scrollIntoView({ block: 'center', behavior: 'instant' }); n?.focus({ preventScroll: true }) }
 const leave = () => { if (busy) return; if (atHome && !straight) return house(); ours = true; inside ? history.back() : location.replace(to()) };
-const turn = d => { if (busy) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); const o = atHome ? E.works.filter(hangs) : E.works; location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length], E, atHome)) };
+const turn = d => { const o = atHome ? E.works.filter(hangs) : E.works; if (busy || o.length < 2) return; ours = true; $('n-art').setAttribute('aria-live', 'polite'); location.replace(to(o[(o.indexOf(now) + d + o.length) % o.length], E, atHome)) };
 const house = () => { if (busy) return; ours = true; straight = false; $('n-art').setAttribute('aria-live', 'off'); location.replace(to(now, E, !atHome)) };   // the work alone, or in a room
 const another = d => { const o = Object.keys(ROOMS); enter(N, now, atHome = liked = o[(o.indexOf(atHome) + d + o.length) % o.length]) };
-document.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (!b) return; liked = b.dataset.room; if (up(N)) enter(N, now, atHome = liked); else enter($('live'), lived, liked) });
+document.addEventListener('click', e => { const b = e.target.closest('[data-room]'); if (!b) return; liked = b.dataset.room; if (up(N)) enter(N, now, atHome = liked); else { const L = b.closest('.live'); enter(L, L === $('live') ? lived : E.works.find(w => w.id === L.querySelector('.room').dataset.w), liked) } });
 $('n-home').onclick = house; $('n-x').onclick = leave; $('n-next').onclick = () => turn(1); $('n-prev').onclick = () => turn(-1); N.addEventListener('cancel', e => { e.preventDefault(); leave() });
 N.addEventListener('close', () => { if (now && !N.open) { now = null; atHome = ''; leave() } });   // closed by the phone's own back gesture
 $('n-ask').onclick = () => { want = [E, now]; viewing(true); fwd = true; location.hash = 'visit' };
@@ -383,7 +442,7 @@ addEventListener('click', e => {
 function speak() {
   all('[data-en]').forEach(n => { n.dataset.fa ??= n.innerHTML; n.innerHTML = en() ? n.dataset.en : n.dataset.fa }); all('[data-at]').forEach(n => n.setAttribute(n.dataset.at, en() ? n.dataset.atEn : n.dataset.atFa));
   all('.lang').forEach(b => { b.textContent = en() ? 'فا' : 'EN'; b.lang = en() ? 'fa' : 'en'; b.setAttribute('aria-label', en() ? 'فارسی' : 'English') });
-  const e = E; home(); others(); archive(); viewing(true); E = e; if ($('eve').dataset.id) evening(); watch(); ofPhoto();
+  const e = E; home(); others(); archive(); people(); viewing(true); E = e; if (pg === 'evening' && $('eve').dataset.id) evening(); else delete $('eve').dataset.id; watch(); ofPhoto();
 }
 all('.lang').forEach(b => b.onclick = () => {
   root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {}
@@ -393,6 +452,8 @@ all('.lang').forEach(b => b.onclick = () => {
 // a phone that let the page sleep, or comes back from WhatsApp, loads it again: one stands where one stood
 let left = {}; try { if (performance.getEntriesByType('navigation')[0].type !== 'navigate') left = JSON.parse(sessionStorage.getItem('hooma-left')) || {} } catch {}
 for (const t of ['pagehide', 'visibilitychange']) addEventListener(t, () => { try { sessionStorage.setItem('hooma-left', JSON.stringify({ [here]: Math.round(scrollY) })) } catch {} });
+// whoever looks at a page that is not on the site yet is told so, and has a way back to where they came from: their private page, or the owner's
+if (window.SEE) { const n = document.createElement('p'), own2 = location.search === '?owner'; n.className = 'early'; document.body.classList.add('seeing'); n.innerHTML = `<span data-en="A preview. Nobody else can see it.">پیش‌نمایش؛ کسی جز شما آن را نمی‌بیند.</span><a class="thin" href="${own2 ? '/admin#pages' : '/welcome'}" data-en="Back">بازگشت</a>`; document.body.append(n) }
 const fresh = pg !== 'home' || !scrollY; speak(); if (fresh) root.classList.add('js'); root.classList.add('here'); show(where()); fresh ? jump(left[here] || 0) : settle(); if (where().w) look(where().w, where().room);
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
 document.addEventListener('load', e => { if (e.target.rel === 'stylesheet') { inRow(); step() } }, true);   // a stylesheet that came only at the second asking

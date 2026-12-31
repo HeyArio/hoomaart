@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دعوت هنرمند | هوما آرت</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="هوما آرت">
+<meta property="og:description" content="این صفحه فقط برای شماست.">
+<meta property="og:image" content="https://hoomaart.ir/site/i/scene/share.jpg">
+<meta name="theme-color" content="#052129">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/site/lib/Sahel-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/style.css" onerror="const l=this.cloneNode();setTimeout(()=>this.replaceWith(l),1500)">
+<style>
+/* The private page of one artist, opened by the link the owner sent (/welcome#key, see artists.js). It wears the site's clothes (site/style.css);
+   here is only what it has to itself. Petrol is the artists' colour */
+:root{--petrol:#052129}
+.tongue{position:absolute;z-index:3;top:calc(14*var(--u));inset-inline-end:var(--side);min-height:44px}
+.hello{min-height:min(var(--h),calc(844*var(--u)))}.hello .card{gap:calc(14*var(--u))}.hello .card p{line-height:1.95}.hello .card p+p:not(.err,.said){margin-top:calc(10*var(--u))}.hello .card .two{justify-content:center}
+.hello .said{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;width:100%;padding:calc(12*var(--u)) 0;border-block:1px solid rgba(20,50,42,.25)}
+.hello .url{direction:ltr;overflow-wrap:anywhere}.hello .ask{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(22*var(--u))}
+.steps{position:relative;z-index:0;overflow:hidden;overflow:clip;background:linear-gradient(var(--night),var(--petrol) calc(130*var(--u)),var(--petrol) calc(100% - 130*var(--u)),var(--night))}
+.part{padding:calc(56*var(--u)) var(--side) 0}.part>p{margin-top:calc(8*var(--u))}
+/* one work: the wall with its nail, on which the photograph hangs as soon as it is chosen; what there is to say about it; and the work in a room */
+.nailed{position:relative;display:grid;place-items:center;margin-top:calc(26*var(--u));height:calc(400*var(--u));background:radial-gradient(74% 46% at 50% 46%,rgba(60,170,186,.62),rgba(24,104,120,.36) 46%,rgba(5,33,41,0));cursor:pointer}
+.nailed .nail{width:calc(92*var(--u));height:auto;margin:calc(-90*var(--u)) 0 0 calc(20*var(--u))}
+.nailed .call{position:absolute;inset:auto var(--side) calc(26*var(--u));text-align:center}
+.nailed input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.keys .nailed:focus-within{outline:2px solid var(--text);outline-offset:-8px}
+.nailed .shadow{width:min(100%,calc(480*var(--u)*var(--ar)));height:auto;aspect-ratio:var(--ar)}
+.nailed.has{height:auto;padding:calc(64*var(--u)) var(--side) calc(62*var(--u));background:radial-gradient(96% 46% at 50% 46%,rgba(60,170,186,.66),rgba(24,104,120,.42) 48%,rgba(5,33,41,0))}.nailed.has .call{inset-block-end:calc(8*var(--u))}
+.fields{padding:calc(14*var(--u)) var(--side) 0;display:grid;grid-template-columns:1fr 1fr;column-gap:calc(24*var(--u));align-content:start}.fields>:is(.all,details,.err,.hint,.tick){grid-column:1/-1}
+.hint{margin-top:calc(8*var(--u));font-size:calc(15*var(--u));line-height:1.7}.hint:empty{display:none}
+summary{cursor:pointer;list-style:none;width:fit-content;margin-top:calc(10*var(--u))}summary::-webkit-details-marker{display:none}
+.try{position:relative;height:calc(470*var(--u));margin-top:calc(34*var(--u));background:var(--ground);display:flex;flex-direction:column;justify-content:flex-end;transition:background-color .7s}.try .room{bottom:calc(96*var(--u))}.try .label{padding:0 var(--side) calc(18*var(--u))}
+.try .label::before{inset-block-start:calc(-70*var(--u));background:linear-gradient(transparent,var(--ground) calc(76*var(--u)))}
+.under{display:flex;flex-wrap:wrap;gap:0 calc(26*var(--u));padding:calc(18*var(--u)) var(--side) 0}.under .sure{color:#ffb4a9}
+/* a work that is finished steps back, so that the next one has the room */
+.shut{display:grid;grid-template-columns:calc(96*var(--u)) 1fr;gap:0 calc(20*var(--u));align-items:center;margin:calc(26*var(--u)) var(--side) 0}
+.shut img{justify-self:center;width:min(100%,calc(110*var(--u)*var(--ar)));height:auto;aspect-ratio:var(--ar);box-shadow:0 calc(3*var(--u)) calc(9*var(--u)) rgba(0,0,0,.6)}.shut h3{font-weight:300;font-size:calc(23*var(--u));line-height:1.5;overflow-wrap:anywhere}.shut p{font-size:calc(15*var(--u))}.shut .under{padding:0;gap:0 calc(20*var(--u));font-size:calc(16*var(--u))}
+textarea{display:block;width:100%;background:none;border:0;border-bottom:1px solid;border-radius:0;color:inherit;font:inherit;font-size:max(16px,calc(19*var(--u)));line-height:1.8;padding:calc(4*var(--u)) 0;outline:0;resize:none;overflow:hidden}textarea:focus{border-bottom-width:2px;padding-bottom:calc(4*var(--u) - 1px)}
+.tick{display:grid;grid-template-columns:calc(26*var(--u)) 1fr;gap:calc(16*var(--u));padding:calc(12*var(--u)) 0;align-items:start;cursor:pointer}.tick input{appearance:none;-webkit-appearance:none;width:calc(26*var(--u))!important;height:calc(26*var(--u))!important;min-height:0!important;border:1px solid var(--soft)!important;padding:0!important;margin-top:calc(3*var(--u));cursor:pointer}
+.tick input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M6 13.5l5 5L20.5 8' fill='none' stroke='%23f1efe9' stroke-width='1.8'/%3E%3C/svg%3E") 50%/100%}.keys .tick input:focus-visible{outline:2px solid;outline-offset:4px}.tick span{text-wrap:balance}
+.last{padding:calc(34*var(--u)) var(--side) calc(96*var(--u))}.last p{margin-top:calc(14*var(--u));font-size:calc(15*var(--u))}.last .err{margin:0 0 calc(14*var(--u));font-size:calc(17*var(--u))}
+/* a quiet word at the foot of the window: whether everything is kept */
+#kept{position:fixed;z-index:9;inset:auto 0 0;padding:calc(6*var(--u)) var(--side) calc(8*var(--u));text-align:center;font-size:calc(14*var(--u));line-height:1.6;color:var(--soft);background:linear-gradient(rgba(5,20,28,0),rgba(5,20,28,.9) 34%);pointer-events:none;transition:opacity .4s}#kept:empty{opacity:0}#kept.bad{color:#ffb4a9}
+@media(min-width:860px),(min-width:500px) and (max-height:500px){
+ .steps{padding-inline:max(0px,calc(50vw - 640*var(--u)))}.pair{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:calc(26*var(--u));padding-inline:var(--side);column-gap:calc(48*var(--u))}
+ .pair::before{content:"";position:absolute;z-index:-1;inset:calc(-160*var(--u)) -30vw auto;height:calc(900*var(--u));background:radial-gradient(46% 50% at 66% 50%,rgba(48,150,166,.58),rgba(36,124,140,.4) 32%,rgba(20,84,98,.17) 64%,rgba(5,33,41,0));pointer-events:none}[dir=ltr] .pair::before{transform:scaleX(-1)}
+ .pair .nailed{grid-area:1/1;margin:0;min-height:calc(540*var(--u));background:none}.pair .nailed.has{padding:calc(56*var(--u)) calc(20*var(--u))}
+ .pair .fields{grid-area:1/2;padding:0;align-content:center}.pair .try{grid-column:1/-1;height:calc(620*var(--u))}.pair .under{grid-column:1/-1;padding-inline:0}
+ .try .room{bottom:0}.try .label{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding-inline:calc(34*var(--u))}
+ .shut{grid-template-columns:calc(150*var(--u)) 1fr;gap:0 calc(34*var(--u))}.shut img{width:min(100%,calc(130*var(--u)*var(--ar)))}
+ .ends{display:grid;grid-template-columns:1fr 1fr;gap:calc(48*var(--u));padding-inline:var(--side)}.ends .part{padding-inline:0}.last .gold{width:auto;padding-inline:calc(60*var(--u))}
+}
+@media(max-width:859px) and (min-height:501px){.steps>*{max-width:calc(560*var(--u));margin-inline:auto}   /* an upright tablet: the lines stay short enough to write on, and the light still reaches both edges */
+ .nailed{margin-inline:calc(50% - 50vw)}.nailed.has{padding-inline:max(var(--side),calc(50vw - 256*var(--u)))}}
+</style>
+<script>{const r=document.documentElement;if(!window.CSS||!CSS.supports('height','100svh'))r.style.setProperty('--h',innerHeight+'px');try{if(localStorage.getItem('hooma-lang')==='en'){r.lang='en';r.dir='ltr'}}catch{}}</script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><symbol id="crown" viewBox="0 0 261 116"><path d="M49.8 113.5C50.7 113.1 53.3 112.2 55 111.4C56.7 110.6 58.3 109.7 59.9 108.8C61.6 108 63.2 107.1 64.8 106.2C66.5 105.4 68 104.6 69.8 103.8C71.6 103 73.6 102.3 75.5 101.6C77.3 100.9 78.9 100.2 80.7 99.6C82.4 99 84.1 98.6 85.8 98.1C87.5 97.6 89.2 97 90.9 96.6C92.7 96.1 94.4 95.6 96.2 95.3C98 94.9 99.8 94.6 101.6 94.2C103.4 93.9 105.2 93.4 107 93.1C108.8 92.8 110.6 92.6 112.4 92.4C114.2 92.3 116 92.1 117.8 92C119.6 91.8 121.4 91.8 123.3 91.8C125.1 91.8 126.8 91.8 128.7 91.8C130.6 91.8 132.8 91.8 134.7 91.9C136.6 92 138.3 92.1 140.1 92.3C141.9 92.5 143.7 92.6 145.5 92.8C147.3 93.1 149.2 93.4 151 93.7C152.8 94 154.6 94.3 156.4 94.7C158.2 95 160.1 95.5 161.9 95.9C163.7 96.3 165.5 96.7 167.2 97.2C169 97.7 170.7 98.3 172.4 98.9C174.2 99.4 175.9 99.9 177.8 100.5C179.6 101.1 181.7 101.9 183.5 102.5C185.3 103.2 186.9 103.6 188.6 104.3C190.2 104.9 191.9 105.8 193.6 106.5C195.3 107.3 197 108 198.7 108.7C200.3 109.5 201.9 110.3 203.6 111C205.2 111.7 207.7 112.7 208.5 113.1C209 112.4 210.4 110.2 211.2 108.6C212.1 107.1 212.8 105.3 213.6 103.7C214.3 102.1 215 100.8 215.8 99.3C216.6 97.8 217.5 96.1 218.4 94.5C219.3 93 220.2 91.4 221.1 89.8C222 88.3 223 86.7 224 85.2C225 83.7 226.1 82.1 227.2 80.7C228.2 79.3 229.1 78.1 230.2 76.7C231.3 75.3 232.5 73.8 233.8 72.5C235 71.1 236.2 69.8 237.5 68.5C238.8 67.2 240 65.9 241.4 64.7C242.8 63.5 244.3 62.3 245.7 61.3C247 60.3 248.3 59.4 249.7 58.5C251.2 57.6 252.8 56.7 254.3 55.9C255.9 55 258.1 53.9 258.9 53.5C258 53.4 255 52.9 253.2 52.9C251.4 52.8 249.9 52.9 248.2 53.1C246.4 53.2 244.5 53.5 242.8 54C241 54.4 239.2 55.1 237.6 55.8C236 56.5 234.7 57.3 233.1 58.1C231.5 59 229.8 60.1 228.2 60.6C226.6 61.2 225 61.4 223.3 61.4C221.6 61.4 219.8 60.9 218.1 60.4C216.4 59.9 214.8 58.9 213.2 58.3C211.6 57.6 210.3 57 208.6 56.6C206.9 56.1 204 55.8 203.1 55.6C203.5 56.3 204.6 58.4 205.5 59.9C206.3 61.4 207.5 62.8 208.3 64.4C209 66.1 209.5 67.8 209.7 69.5C209.9 71.3 209.8 73.2 209.3 74.8C208.8 76.4 207.9 77.8 206.9 79.1C205.8 80.5 204.4 81.9 202.9 82.9C201.5 83.9 199.8 84.6 198.1 85.1C196.4 85.5 194.6 85.5 192.8 85.5C191.1 85.5 189.2 85.2 187.4 85C185.6 84.8 183.7 84.6 181.8 84.4C180 84.2 178.2 84 176.3 83.7C174.5 83.4 172.6 83.1 170.8 82.7C169 82.3 167 82 165.3 81.5C163.6 81.1 162.2 80.7 160.5 80.2C158.9 79.8 157.1 79.3 155.4 78.6C153.7 78 151.9 77.3 150.4 76.4C148.8 75.5 147.2 74.4 145.9 73.1C144.7 71.8 143.6 70.4 142.8 68.9C142 67.3 141.3 65.6 140.9 63.9C140.5 62.2 140.4 60.4 140.4 58.6C140.3 56.9 140.5 55.2 140.8 53.5C141.1 51.8 141.5 50.1 142.2 48.4C142.9 46.8 143.9 45.1 144.9 43.8C145.9 42.4 147 41.4 148.3 40.4C149.7 39.3 151.3 38.4 153 37.6C154.6 36.8 156.4 36.2 158.1 35.7C159.8 35.1 161.8 34.8 163.4 34.2C165 33.7 167 32.5 167.7 32.2C166.9 31.8 164.4 30.6 162.7 30.1C160.9 29.6 159.1 29.5 157.3 29.4C155.4 29.3 153.6 29.4 151.7 29.3C149.9 29.1 148 29.2 146.4 28.5C144.8 27.8 143.3 26.4 142.1 25.1C141 23.7 140.2 22 139.3 20.4C138.5 18.8 137.9 17.1 137.1 15.5C136.4 13.8 135.7 12.1 134.9 10.5C134.1 8.9 133.5 7.2 132.4 5.9C131.4 4.6 129.2 3.2 128.5 2.7C127.9 3.3 125.9 5.1 125 6.5C124 7.9 123.5 9.3 122.7 10.9C122 12.5 121.2 14.3 120.5 15.9C119.8 17.5 119.3 19 118.5 20.6C117.7 22.2 116.8 24.1 115.6 25.4C114.3 26.7 112.8 27.8 111.2 28.4C109.7 29 108.1 29 106.4 29.2C104.6 29.4 102.6 29.4 100.8 29.6C99.1 29.7 97.5 29.7 95.8 30.2C94.1 30.6 91.5 31.9 90.6 32.2C91.3 32.5 93.3 33.7 94.9 34.3C96.4 34.9 98.3 35.2 100 35.8C101.7 36.4 103.4 37.1 105 37.9C106.6 38.7 108.3 39.6 109.7 40.7C111 41.7 112.1 42.8 113.2 44.1C114.3 45.5 115.4 47.1 116.2 48.8C117 50.4 117.7 52.1 118.1 53.9C118.4 55.6 118.5 57.4 118.4 59.3C118.4 61.1 118.2 63 117.6 64.8C117.1 66.6 116.3 68.4 115.3 70C114.3 71.5 113 72.8 111.6 74C110.2 75.2 108.6 76.2 107 77C105.5 77.9 103.7 78.6 102.1 79.2C100.5 79.8 99.1 80.2 97.4 80.5C95.7 80.9 93.9 81.2 92.1 81.5C90.4 81.8 88.6 82 86.8 82.3C85 82.6 83.2 83.1 81.5 83.5C79.7 83.9 77.9 84.4 76.1 84.8C74.3 85.1 72.5 85.5 70.8 85.6C69 85.8 67.2 85.9 65.4 85.8C63.6 85.7 61.8 85.6 60.1 85.2C58.4 84.7 56.7 84 55.3 83.1C53.8 82.1 52.5 80.8 51.5 79.5C50.5 78.1 49.7 76.8 49.3 75.2C48.8 73.6 48.6 71.7 48.6 69.9C48.7 68.2 49.2 66.6 49.8 65C50.4 63.4 51.3 61.9 52.2 60.4C53 58.8 54.4 56.4 54.8 55.6C53.9 55.8 51.2 56.1 49.4 56.8C47.6 57.4 45.7 58.7 43.9 59.4C42.2 60.2 40.6 61 38.9 61.3C37.1 61.6 35.3 61.6 33.5 61.3C31.8 61.1 30.2 60.4 28.5 59.7C26.8 59 25 58 23.3 57.3C21.6 56.5 20.1 55.8 18.4 55.2C16.7 54.6 15.1 54.1 13.2 53.8C11.3 53.5 9 53.1 7 53.2C5.1 53.2 2.3 53.8 1.4 53.9C2.1 54.4 4.1 55.8 5.5 56.8C7 57.7 8.7 58.6 10.2 59.7C11.7 60.7 13.1 61.8 14.5 63C16 64.1 17.7 65.5 19.1 66.8C20.5 68.1 21.7 69.5 22.9 70.8C24.2 72.2 25.4 73.5 26.6 74.9C27.8 76.4 29 77.8 30.1 79.3C31.2 80.8 32.3 82.4 33.3 84C34.4 85.5 35.4 87.1 36.3 88.7C37.3 90.3 38.2 91.8 39.2 93.5C40.1 95.2 41.1 97.2 42 98.9C42.9 100.6 43.8 102.1 44.6 103.7C45.5 105.4 46.3 107 47.2 108.6C48.1 110.2 49.4 112.7 49.8 113.5Z"/></symbol></svg>
+<noscript><p style="padding:40px 26px">این صفحه بدون جاوااسکریپت باز نمی‌شود.</p></noscript>
+<main>
+<section class="letter hello" id="hello"><button type="button" class="tongue lang" id="lang"></button><div class="card"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><h1 id="dear">&nbsp;</h1><div id="word"></div></div></section>
+<form class="steps" id="form" novalidate hidden>
+<section class="part" id="one"><h2 class="mid" data-en="Your works">آثار شما</h2><p data-en="Hang each work on the wall with a photograph.<br>Choose one that shows only the work, without the wall around it.">هر اثر را با یک عکس روی دیوار بیاویزید.<br>بهتر است در عکس فقط خود اثر باشد، نه دیوار دورش.</p></section>
+<div id="works"></div>
+<section class="part" id="more"><button type="button" class="thin" data-en="Add another work">افزودن اثر دیگر</button></section>
+<div class="ends"><section class="part"><h2 class="mid" data-en="About you">دربارهٔ شما</h2>
+<label class="fld"><span data-en="Your name in Persian">نام شما، همان‌طور که باید دیده شود</span><input id="n-fa" dir="auto" maxlength="80" autocomplete="off" spellcheck="false"></label><p class="err" id="n-err"></p>
+<label class="fld"><span data-en="Your name, as it should be seen">نام شما به انگلیسی</span><input id="n-en" dir="ltr" maxlength="80" autocomplete="off" spellcheck="false"></label>
+<label class="fld"><span data-en="A few lines in Persian, by you or your gallery">چند جمله، به قلم خودتان یا گالری‌تان</span><textarea id="b-fa" rows="3" maxlength="3000" dir="auto"></textarea></label>
+<details id="b-more"><summary class="thin" data-en="A few lines in English, if you like">همین چند جمله به انگلیسی، اگر مایلید</summary><label class="fld"><span data-en="In English">به انگلیسی</span><textarea id="b-en" rows="3" maxlength="3000" dir="ltr"></textarea></label></details>
+<label class="fld"><span data-en="Your gallery, if you work with one">گالری شما، اگر با گالری کار می‌کنید</span><input id="gal" dir="auto" maxlength="120" autocomplete="off" spellcheck="false"></label>
+<label class="fld"><span data-en="Website or Instagram, if you like">وب‌سایت یا اینستاگرام، اگر مایلید</span><input id="url" dir="ltr" maxlength="300" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label></section>
+<section class="part" id="three"><h2 class="mid" data-en="Your permission">اجازهٔ شما</h2>
+<label class="tick"><input type="checkbox" id="ok-site"><span data-en="Pictures of my works may appear on Hooma&nbsp;Art’s website.">تصویر آثارم در سایت هوما آرت بیاید.</span></label><p class="err" id="ok-err"></p>
+<label class="tick"><input type="checkbox" id="ok-news"><span data-en="My name may appear in Hooma&nbsp;Art’s invitations and news.">نامم در دعوت‌نامه‌ها و خبرهای هوما آرت بیاید.</span></label>
+<label class="tick"><input type="checkbox" id="ok-ads"><span data-en="My name may appear in sponsors’ advertising.">نامم در تبلیغات حامیان بیاید.</span></label>
+<p class="hint" data-en="Your page needs only the first one. You can take each of them back on this page, whenever you like.">برای صفحه‌تان فقط اولی لازم است. هر کدام را هر وقت بخواهید، در همین صفحه پس بگیرید.</p></section></div>
+<section class="last"><p class="err" id="stop" role="alert"></p><button class="gold" id="send" data-en="Send to Hooma Art">فرستادن برای هوما آرت</button><p id="then"></p><div class="two"><a class="thin" id="peek" data-en="See my page first">اول صفحه‌ام را ببینم</a><a class="thin" href="https://wa.me/989123800864" target="_blank" rel="noopener" data-en="Talk to us on WhatsApp">گفت‌وگو در واتس‌اپ</a></div></section>
+</form></main>
+<p id="kept" role="status"></p>
+<script>
+'use strict';
+{
+const $ = i => document.getElementById(i), all = (q, n = document) => [...n.querySelectorAll(q)], root = document.documentElement, WA = 'https://wa.me/989123800864';
+const en = () => root.lang === 'en', t = (fa, e) => en() ? e : fa, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const S = (fa, e, tag = 'span', more = '') => `<${tag} data-fa="${esc(fa)}" data-en="${esc(e)}" ${more}>${t(fa, e)}</${tag}>`;   // words that follow the language button
+const latin = s => String(s).replace(/[۰-۹٠-٩]/g, d => d.charCodeAt(0) & 15).replace(/[٫,،\/]/, '.'), digits = s => en() ? String(s) : String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]), size = v => { const n = +latin(v); return n > 0 && n <= 1000 ? Math.round(n * 10) / 10 : 0 };
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, soon = { behavior: still ? 'auto' : 'smooth' };
+const LOST = ['ارتباط برقرار نشد. لطفاً کمی بعد دوباره امتحان کنید.', 'There was no connection. Please try again in a moment.'];
+// the key stands in the link behind the #. It is remembered while the tab is open, for whoever comes back from looking at the page
+let key = location.hash.slice(1).toLowerCase(); try { if (key) sessionStorage.setItem('hooma-link', key); else key = sessionStorage.getItem('hooma-link') || '' } catch {}
+let P = null, D = null, word = null, US = false;      // what the server knows, what is written here, and which words stand on the card
+
+/* ---------- talking to the server, one thing after the other ---------- */
+let line = Promise.resolve(); const next = f => line = line.then(f, f);
+async function ask(m, u, b) {
+  const stop = new AbortController, late = setTimeout(() => stop.abort(), 30e3);
+  try { const r = await fetch('/api/mine' + u, { method: m, headers: { 'X-Link': key, ...(b && { 'Content-Type': 'application/json' }) }, body: b && JSON.stringify(b), signal: stop.signal }), j = await r.json(); return { ok: r.ok, code: r.status, ...j, error: j.error } } finally { clearTimeout(late) }
+}
+// a photograph takes a while on a slow line, so its artist sees how far it is
+const carry = (b, far) => new Promise((ok, bad) => { const x = new XMLHttpRequest; x.open('POST', '/api/mine/photo'); x.setRequestHeader('X-Link', key); x.setRequestHeader('Content-Type', 'application/json'); x.timeout = 24e4; x.upload.onprogress = e => e.lengthComputable && far(Math.round(e.loaded / e.total * 100)); x.onload = () => { try { ok({ ok: x.status === 200, code: x.status, ...JSON.parse(x.responseText) }) } catch { bad(new Error) } }; x.onerror = x.ontimeout = x.onabort = () => bad(new Error); x.send(JSON.stringify(b)) });
+const kept = (fa, e, bad) => { const k = $('kept'); k.className = bad ? 'bad' : ''; k.innerHTML = fa ? S(fa, e) : ''; clearTimeout(kept.t); if (fa && !bad) kept.t = setTimeout(() => { k.textContent = '' }, 2500) };
+// everything written is kept at once: on the phone until the server has it, then there
+const shelf = () => 'hooma-draft-' + P.id; let dirty = 0, saved = 0, wait;
+function write() { D = gather(); dirty++; try { localStorage.setItem(shelf(), JSON.stringify({ v: P.v, D })) } catch {} clearTimeout(wait); wait = setTimeout(save, 900) }
+const save = () => { clearTimeout(wait); return next(async () => {
+  if (!P || P.stage !== 'open' || saved === dirty) return true; const n = dirty;
+  try {
+    const r = await ask('PUT', '', { v: P.v, ...D }); if (r.code === 409 || r.code === 404) { anew(r); return false } if (!r.ok) throw 0;
+    P = { ...P, ...r }; saved = n; try { saved === dirty ? localStorage.removeItem(shelf()) : localStorage.setItem(shelf(), JSON.stringify({ v: P.v, D })) } catch {} kept('ذخیره شد', 'Saved'); return true;
+  } catch { kept('هنوز ذخیره نشده است. وقتی ارتباط برقرار شود، خودش ذخیره می‌شود.', 'Not saved yet. It will be, as soon as there is a connection.', true); clearTimeout(wait); wait = setTimeout(save, 5000); return false }
+}) };
+// changed elsewhere in the meantime, on another phone or by us: the newest is shown
+function anew(r) { if (r.code === 404) { P = null; return draw() } const was = P; take(r); if (was.stage === 'open' && r.stage === 'open') kept('این صفحه جای دیگری هم باز بود. تازه‌ترین نسخه را آوردیم.', 'This page was open elsewhere too. Here is its newest version.', true); }
+function take(r) { P = r; US = r.us ?? US; D = r.draft; dirty = saved = 0; draw() }
+
+/* ---------- the card ---------- */
+const button = (id, fa, e, gold) => S(fa, e, 'button', `type="button" id="${id}" class="${gold ? 'gold' : 'thin'}"`), look = (fa, e) => S(fa, e, 'a', `class="thin" href="/see/${P.id}#artist-${P.slug || 'preview'}"`), wa = (fa, e, say) => S(fa, e, 'a', `class="thin" target="_blank" rel="noopener" href="${WA}${say ? '?text=' + encodeURIComponent(say) : ''}"`);
+const SAY = {
+  lost: () => ['این لینک دیگر کار نمی‌کند.', 'This link no longer works.', S('شاید لینک تازه‌ای برایتان فرستاده باشیم.<br>اگر پیدایش نکردید، به ما پیام بدهید.', 'We may have sent you a new one.<br>If you cannot find it, please message us.', 'p') + wa('گفت‌وگو در واتس‌اپ', 'Talk to us on WhatsApp')],
+  off: () => ['این صفحه باز نشد.', 'This page would not open.', S(...LOST, 'p') + button('retry', 'دوباره امتحان کنید', 'Try again')],
+  note: () => [0, 0, S('یادداشتی برای شما داریم:', 'We have a note for you:', 'p') + `<p class="said" dir="auto">${esc(P.note)}</p>` + button('start', 'ادامه دهید', 'Continue')],
+  open: () => [0, 0, S('این صفحه فقط برای شماست.<br>آثارتان را همین‌جا برایمان بفرستید،<br>خودتان یا گالری‌تان.', 'This page is only for you.<br>Send us your works here,<br>yourself or through your gallery.', 'p') + S('تا شما و ما تأیید نکنیم،<br>چیزی نمایش داده نمی‌شود.<br>هر جا خواستید دست بکشید؛<br>با همین لینک ادامه می‌دهید.', 'Nothing is shown<br>until you and we have both agreed.<br>Stop whenever you like.<br>This link brings you back.', 'p') + button('start', D.works.length ? 'ادامه دهید' : 'شروع کنید', D.works.length ? 'Continue' : 'Begin')],
+  change: () => [0, 0, S('صفحهٔ شما در سایت است.<br>هر تغییری که این‌جا بدهید،<br>با تأیید ما در سایت می‌آید.', 'Your page is on the site.<br>Whatever you change here<br>appears there once we have agreed.', 'p') + button('start', 'ادامه دهید', 'Continue') + take_down()],
+  sent: () => [0, 0, S('سپاسگزاریم.<br>صفحهٔ شما به دست ما رسید.<br>آن را می‌بینیم و خبرتان می‌کنیم.', 'Thank you.<br>We have your page.<br>We will look at it and let you know.', 'p') + `<div class="two">${look('دیدن صفحه', 'See the page')}${wa('خبر دادن در واتس‌اپ', 'Tell us on WhatsApp', t('سلام، صفحه‌ام را برایتان فرستادم.', 'Hello, I have sent you my page.'))}</div>` + button('edit', 'می‌خواهم چیزی را تغییر دهم', 'I would like to change something')],
+  ready: () => [0, 0, S('صفحهٔ شما آماده است.<br>لطفاً آن را ببینید.<br>فقط با تأیید شما در سایت می‌آید.', 'Your page is ready.<br>Please have a look at it.<br>It appears on the site only when you agree.', 'p') + look('دیدن صفحه', 'See the page') + button('yes', 'تأیید می‌کنم، نمایش داده شود', 'I agree, please show it', true) + (US ? S('شما با رمز میزبان وارد شده‌اید. لطفاً فقط با اجازهٔ خود هنرمند تأیید کنید.', 'You are signed in as the host. Please agree only with the artist’s own permission.', 'small') : '') + button('edit', 'می‌خواهم چیزی را تغییر دهم', 'I would like to change something')],
+  done: () => [0, 0, S('صفحهٔ شما در سایت است.', 'Your page is on the site.', 'p') + `<a class="thin url" href="/artist/${P.slug}">hoomaart.ir/artist/${P.slug}</a>` + `<div class="two">${button('copy', 'کپی نشانی', 'Copy the address')}${button('edit', 'افزودن اثر یا تغییر', 'Add or change something')}</div>` + take_down()],
+};
+const take_down = () => `<div class="ask" id="ask">${button('off', 'برداشتن صفحه از سایت', 'Take my page off the site')}</div><p class="err" id="card-err" role="alert"></p>`;
+function draw() {
+  word = !P ? 'lost' : P.stage !== 'open' ? P.stage : P.note ? 'note' : P.live ? 'change' : 'open'; const [fa, e, h] = SAY[word]();
+  $('dear').innerHTML = fa ? S(fa, e) : S(`${esc(D.name.fa || D.name.en)} گرامی،`, `Dear <bdi>${esc(D.name.en || D.name.fa)}</bdi>,`); $('word').innerHTML = h + (h.includes('card-err') ? '' : '<p class="err" id="card-err" role="alert"></p>');
+  $('form').hidden = !P || P.stage !== 'open'; if (!$('form').hidden) fill(); speak();
+}
+const card = (fa, e) => { const n = $('card-err'); if (n) n.innerHTML = fa ? S(fa, e) : '' };
+$('hello').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const go = async (u, up) => { b.disabled = true; card(); try { const r = await ask('POST', u, { v: P.v }); take(r); if (r.ok && up !== undefined) up() } catch { card(...LOST); b.disabled = false } };
+  if (b.id === 'start') $('one').scrollIntoView(soon);
+  if (b.id === 'retry') open();
+  if (b.id === 'edit') go('/edit', () => $('one').scrollIntoView(soon));
+  if (b.id === 'yes') go('/yes', () => {});
+  if (b.id === 'copy') { const u = 'https://hoomaart.ir/artist/' + P.slug; try { await navigator.clipboard.writeText(u) } catch { const r = document.createRange(); r.selectNodeContents(document.querySelector('.url')); getSelection().removeAllRanges(); getSelection().addRange(r); try { document.execCommand('copy') } catch {} } b.dataset.fa = 'کپی شد'; b.dataset.en = 'Copied'; speak() }
+  if (b.id === 'off') { $('ask').innerHTML = S('صفحه از سایت برداشته شود؟', 'Take the page off the site?', 'p') + button('off-yes', 'بله، برداشته شود', 'Yes, take it off') + button('off-no', 'نه', 'No'); $('off-no').focus() }
+  if (b.id === 'off-no') { $('ask').outerHTML = take_down().split('<p')[0]; $('off').focus() }
+  if (b.id === 'off-yes') { await save(); go('/off', () => {}) }
+});
+
+/* ---------- the works ---------- */
+const ROOMS = { old: ['خانهٔ قدیمی', 'Old house'], modern: ['خانهٔ امروز', 'Modern home'], night: ['شب', 'Night'] }; let room = 'modern'; const opened = new Set();
+const small = i => i.replace('.jpg', innerWidth < 860 ? '-m.jpg' : '.jpg'), box = (k, fa, e, v, x = '', c = '') => `<label class="fld ${c}">${S(fa, e)}<input data-k="${k}" value="${esc(v)}" autocomplete="off" spellcheck="false" ${x}></label>`;
+const wall = (w, h = '') => `<label class="nailed${w ? ' has' : ''}">${w ? `<img class="shadow" src="${small(w.img)}" alt="" style="--ar:${w.ratio};background-image:url(${w.img.replace('.jpg', '-t.jpg')})">` : '<img class="nail" src="/site/i/nail.webp" alt="" width="360" height="660">'}<span class="call">${w ? S('انتخاب عکسی دیگر', 'Choose another photo', 'span', 'class="thin"') : S('عکس اثر را انتخاب کنید', 'Choose a photo of the work', 'span', 'class="thin"')}</span><input type="file" accept="image/*" aria-label="${t('عکس اثر', 'Photo of the work')}"></label>${h}`;
+const fields = w => `<div class="fields">${w ? box('title.fa', 'عنوان اثر', 'Title', w.title.fa, 'maxlength="160" dir="auto"', 'all') + '<p class="err" data-err></p>' + box('year', 'سال', 'Year', digits(w.year), 'maxlength="20" dir="auto"') + box('medium.fa', 'تکنیک', 'Medium', w.medium.fa, 'maxlength="160" dir="auto"') + box('w', 'عرض (سانتی‌متر)', 'Width (cm)', w.w ? digits(w.w) : '', 'inputmode="decimal" maxlength="7" dir="auto"') + box('h', 'ارتفاع (سانتی‌متر)', 'Height (cm)', w.h ? digits(w.h) : '', 'inputmode="decimal" maxlength="7" dir="auto"') + '<p class="hint" data-hint></p>'
+  + `<label class="tick"><input type="checkbox" data-k="solid"${w.solid ? ' checked' : ''}>${S('این اثر حجم است و به دیوار آویخته نمی‌شود.', 'This work stands; it does not hang on a wall.')}</label><details${w.title.en || w.medium.en ? ' open' : ''}>${S('عنوان و تکنیک به انگلیسی، اگر مایلید', 'Title and medium in English, if you wrote them in Persian', 'summary', 'class="thin"')}${box('title.en', 'عنوان به انگلیسی', 'Title in English', w.title.en, 'maxlength="160" dir="ltr"')}${box('medium.en', 'تکنیک به انگلیسی', 'Medium in English', w.medium.en, 'maxlength="160" dir="ltr"')}</details>` : S('عکس که روی دیوار نشست، نام و اندازه‌اش را می‌پرسیم.', 'Once the photo hangs, we will ask for its title and size.', 'p', 'class="hint all"')}</div>`;
+const line2 = w => [w.year && digits(w.year), w.medium[en() ? 'en' : 'fa'] || w.medium.fa || w.medium.en, w.w && w.h && (en() ? `${w.w} × ${w.h} cm` : `${digits(w.w)} × ${digits(w.h)} سانتی‌متر`)].filter(Boolean).join(t('، ', ', '));
+const GONE = S('برداشتن این اثر', 'Remove this work', 'button', 'type="button" class="thin" data-do="gone"');
+const piece = (w, i) => opened.has(w.id)
+  ? `<article class="pair" data-id="${w.id}">${wall(w)}${fields(w)}<div class="try" hidden><div class="room"></div><div class="label"><p></p><span class="rooms" role="group">${Object.entries(ROOMS).map(([k, x]) => S(...x, 'button', `type="button" class="thin" data-room="${k}"`)).join('')}</span></div></div><div class="under">${S('این اثر آماده است', 'This work is ready', 'button', 'type="button" class="thin" data-do="shut"')}${GONE}</div></article>`
+  : `<article class="shut" data-id="${w.id}"><img src="${w.img.replace('.jpg', '-m.jpg')}" alt="" style="--ar:${w.ratio}"><div><h3 dir="auto">${esc(w.title[en() ? 'en' : 'fa'] || w.title.fa || w.title.en) || S('عنوان ندارد', 'No title yet')}</h3><p>${esc(line2(w))}</p><div class="under">${S('تغییر', 'Change', 'button', 'type="button" class="thin" data-do="open"')}${i ? S('اول بیاید', 'Show first', 'button', 'type="button" class="thin" data-do="first"') : ''}${GONE}</div></div></article>`;
+let busy = null;   // the wall whose photograph is on its way: it stays as it is while the others are drawn anew
+function hangAll(empty) { empty = empty || busy && !busy.dataset.id; $('works').innerHTML = D.works.map(piece).join('') + (empty || !D.works.length ? `<article class="pair" data-id="">${wall()}${fields()}</article>` : ''); if (busy) $('works').querySelector(`[data-id="${busy.dataset.id}"]`)?.replaceWith(busy); all('[type=file]', $('works')).forEach(n => { n.disabled = !!busy }); $('more').hidden = !D.works.length || !!empty || D.works.length >= 12; all('.pair', $('works')).forEach(tryOn) }
+const at = n => n.closest('article'), of = n => D.works.find(w => w.id === at(n)?.dataset.id);
+// the work in a room, at its true size, as soon as its size is known
+function tryOn(a) {
+  const w = D.works.find(w => w.id === a.dataset.id), T = a.querySelector('.try'), H = a.querySelector('[data-hint]'); if (!w || !T) return; const real = w.w && w.h, off = real ? w.w / w.h / w.ratio : 1, wrong = Math.max(off, 1 / off) > 1.08, turned = wrong && Math.abs(w.h / w.w / w.ratio - 1) < .08;
+  H.innerHTML = (w.solid || !wrong ? '' : turned ? S('شاید جای عرض و ارتفاع عوض شده باشد.', 'Perhaps width and height have changed places.') : S('شکل عکس با این اندازه یکی نیست. شاید کمی از دیوار هم در عکس افتاده باشد.', 'The photo has a different shape from this size. Perhaps some of the wall is in it.')) + (w.px && Math.max(w.px, w.px / w.ratio) < 1000 ? S(' این عکس کوچک است و از نزدیک تار دیده می‌شود. اگر عکس بزرگ‌تری دارید، آن را انتخاب کنید.', ' This photo is small and will look soft up close. If you have a larger one, please choose it.') : '');
+  T.hidden = !real || w.solid; if (T.hidden) return; const l = innerWidth < 860 ? 'm' : 'l', R = T.querySelector('.room'), id = room + w.img + w.w; T.dataset.home = room; all('[data-room]', T).forEach(b => b.setAttribute('aria-pressed', b.dataset.room === room));
+  const wide = Math.min(w.w, 180, 120 * w.ratio); T.querySelector('p').innerHTML = wide === w.w ? S(`${String(w.w).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])} × ${String(w.h).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])} سانتی‌متر، به نسبت اندازهٔ واقعی`, `${w.w} × ${w.h} cm, to scale`) : S('این اثر از دیوار این اتاق بزرگ‌تر است.', 'This work is larger than the wall of this room.');
+  if (R.dataset.id === id) return; R.dataset.id = id; R.innerHTML = `<div class="${room}"><picture><source media="(min-aspect-ratio:11/10)" srcset="/site/i/l/home-${room}-wide.webp"><img src="/site/i/${l}/home-${room}-tall.webp" alt=""></picture><img class="placed" src="${small(w.img)}" alt="" style="width:${(wide / 555 * 100).toFixed(2)}%;aspect-ratio:${w.ratio}"></div>`;
+}
+function gather() {
+  const works = D.works.map(w => { const a = $('works').querySelector(`[data-id="${w.id}"].pair`); if (!a) return w; const v = k => a.querySelector(`[data-k="${k}"]`).value; return { ...w, title: { fa: v('title.fa'), en: v('title.en') }, medium: { fa: v('medium.fa'), en: v('medium.en') }, year: latin(v('year')), w: size(v('w')), h: size(v('h')), solid: a.querySelector('[data-k=solid]').checked } });
+  return { name: { fa: $('n-fa').value, en: $('n-en').value }, bio: { fa: $('b-fa').value, en: $('b-en').value }, gallery: $('gal').value, link: $('url').value, works, ok: { site: $('ok-site').checked, news: $('ok-news').checked, ads: $('ok-ads').checked } };
+}
+const grow = n => { if (!n.offsetParent) return; n.style.height = 'auto'; n.style.height = n.scrollHeight + 2 + 'px' };
+function fill() {
+  $('n-fa').value = D.name.fa; $('n-en').value = D.name.en; $('b-fa').value = D.bio.fa; $('b-en').value = D.bio.en; $('b-more').open = !!D.bio.en; $('gal').value = D.gallery; $('url').value = D.link; for (const k of ['site', 'news', 'ads']) $('ok-' + k).checked = !!D.ok[k];
+  for (const w of D.works) if (!w.title.fa && !w.title.en) opened.add(w.id); hangAll(); all('textarea').forEach(grow); $('peek').href = `/see/${P.id}#artist-${P.slug || 'preview'}`; $('peek').hidden = !D.works.length; $('stop').textContent = ''; all('.err', $('form')).forEach(n => { n.textContent = '' });
+  $('then').innerHTML = P.live ? S('صفحهٔ کنونی‌تان تا تأیید ما همان‌طور در سایت می‌ماند.', 'Until we have agreed, your page stays on the site as it is.') : S('پیش از نمایش، صفحهٔ آماده را می‌بینید و تأیید می‌کنید.', 'You will see the finished page and agree to it before it is shown.');
+}
+$('form').addEventListener('input', e => { if (e.target.type === 'file') return; if (e.target.tagName === 'TEXTAREA') grow(e.target); write(); const a = at(e.target); if (a) { tryOn(a); if (/^title/.test(e.target.dataset.k)) a.querySelector('[data-err]').textContent = '' } if (e.target.id.startsWith('n-')) $('n-err').textContent = ''; if (e.target.id === 'ok-site') $('ok-err').textContent = ''; $('stop').textContent = '' });
+$('form').addEventListener('toggle', e => all('textarea', e.target).forEach(grow), true);
+$('form').addEventListener('focusout', () => { if (dirty !== saved) save() });
+$('more').firstElementChild.onclick = () => { D = gather(); opened.clear(); for (const w of D.works) if (!w.title.fa.trim() && !w.title.en.trim()) opened.add(w.id); hangAll(true); $('works').lastElementChild.scrollIntoView({ ...soon, block: 'center' }) };
+$('works').addEventListener('click', async e => {
+  const r = e.target.closest('[data-room]'); if (r) { room = r.dataset.room; return all('.pair', $('works')).forEach(tryOn) }
+  const b = e.target.closest('[data-do]'); if (!b) return; const w = of(b), a = at(b), k = b.dataset.do; D = gather(); const back = () => $('works').querySelector(`[data-id="${w.id}"]`);
+  if (k === 'open') { opened.add(w.id); hangAll(); back().scrollIntoView({ ...soon, block: 'start' }) }
+  if (k === 'shut') { if (!D.works.find(x => x.id === w.id).title.fa.trim() && !D.works.find(x => x.id === w.id).title.en.trim()) return untitled(w.id); opened.delete(w.id); hangAll(); back().scrollIntoView({ block: 'center' }) }
+  if (k === 'first') { D.works = [D.works.find(x => x.id === w.id), ...D.works.filter(x => x.id !== w.id)]; hangAll(); write() }
+  if (k === 'gone') { b.outerHTML = `<span class="sure" data-ask>${S('برداشته شود؟', 'Remove it?')}</span>${S('بله', 'Yes', 'button', 'type="button" class="thin" data-do="gone-yes"')}${S('نه', 'No', 'button', 'type="button" class="thin" data-do="gone-no"')}`; a.querySelector('[data-do=gone-no]').focus() }
+  if (k === 'gone-no') hangAll();
+  if (k === 'gone-yes') { D.works = D.works.filter(x => x.id !== w.id); opened.delete(w.id); hangAll(); write(); $('peek').hidden = !D.works.length }
+});
+const untitled = i => { opened.add(i); let a = $('works').querySelector(`[data-id="${i}"].pair`); if (!a) { hangAll(); a = $('works').querySelector(`[data-id="${i}"].pair`) } a.querySelector('[data-err]').innerHTML = S('لطفاً عنوان اثر را بنویسید. اگر عنوانی ندارد، بنویسید «بدون عنوان».', 'Please write the title. If it has none, write “Untitled”.'); const n = a.querySelector('[data-k="title.fa"]'); n.focus({ preventScroll: true }); n.scrollIntoView({ ...soon, block: 'center' }) };
+
+/* ---------- a photograph: read here, made smaller here, and only then sent. Where it was taken is not in the copies ---------- */
+const canvas = (from, w, h, most) => { const k = Math.min(1, most / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(from, 0, 0, c.width, c.height); return c };
+async function sizes(f) {
+  const u = URL.createObjectURL(f), i = new Image; try { await new Promise((ok, bad) => { i.onload = ok; i.onerror = bad; i.src = u }) } finally { URL.revokeObjectURL(u) }
+  const w = i.naturalWidth, h = i.naturalHeight; if (!w || !h) throw 0; const a = canvas(i, w, h, 2400), m = canvas(a, a.width, a.height, w / h > 2.6 ? 1500 : 1000), s = canvas(m, m.width, m.height, 180); let q = .88, image; do image = a.toDataURL('image/jpeg', q); while (image.length > 6.2e6 && (q -= .1) > .3);
+  return { image, m: m.toDataURL('image/jpeg', .8), t: s.toDataURL('image/jpeg', .6), ar: a.width / a.height };
+}
+$('works').addEventListener('change', async e => {
+  const f = e.target.type === 'file' && e.target.files[0]; if (!f) return; const a = at(e.target), id = a.dataset.id, n = a.querySelector('.nailed'), call = n.querySelector('.call'), say = (fa, e) => { call.innerHTML = S(fa, e) }; let x;
+  try { x = await sizes(f) } catch { say('این عکس باز نشد. لطفاً عکس دیگری انتخاب کنید.', 'That photo would not open. Please choose another.'); e.target.value = ''; return }
+  n.classList.add('has'); n.querySelector('img').outerHTML = `<img class="shadow" src="${x.m}" alt="" style="--ar:${x.ar.toFixed(3)}">`; const input = n.querySelector('input'), hold = on => { busy = on ? a : null; all('[type=file]', $('works')).forEach(n => { n.disabled = on }) }; hold(true); const go = p => say(`عکس در راه است، ${String(p).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])}٪`, `On its way, ${p}%`);
+  const send = () => { go(0); next(async () => {   // what was written before goes first, so nothing is written over
+    let r; try { if (dirty !== saved) { const s = await ask('PUT', '', { v: P.v, ...D }); if (s.code === 409 || s.code === 404) { busy = null; return anew(s) } if (!s.ok) throw 0; P = { ...P, ...s }; saved = dirty } r = await carry({ v: P.v, work: id, image: x.image, m: x.m, t: x.t }, go) } catch { }
+    if (r?.ok) {
+      const fresh = r.draft.works.find(w => id ? w.id === id : !D.works.some(o => o.id === w.id)); P = { ...P, ...r }; D = gather(); const old = D.works.find(w => w.id === id); if (old) Object.assign(old, { img: fresh.img, ratio: fresh.ratio, px: fresh.px }); else D.works.push(fresh);
+      opened.add(fresh.id); const act = document.activeElement, k = act?.dataset?.k, on = k && at(act)?.dataset.id; busy = null; hangAll(); if (on) $('works').querySelector(`[data-id="${on}"] [data-k="${k}"]`)?.focus({ preventScroll: true }); $('peek').hidden = false; return kept('ذخیره شد', 'Saved');
+    }
+    if (r?.code === 409 || r?.code === 404) { busy = null; return anew(r) }
+    say(...(r?.error === 'photo' ? ['این عکس باز نشد. لطفاً عکس دیگری انتخاب کنید.', 'That photo would not open. Please choose another.'] : r?.code === 507 ? ['فعلاً جا برای عکس تازه نیست. لطفاً به ما خبر بدهید.', 'There is no room for a new photo just now. Please let us know.'] : ['عکس نرسید.', 'The photo did not arrive.'])); hold(false); input.value = '';
+    if (!r?.error || r.code >= 429 && r.code !== 507) { call.innerHTML += ' ' + S('دوباره بفرستید', 'Send it again', 'button', 'type="button" class="thin"'); call.lastElementChild.onclick = v => { v.preventDefault(); hold(true); send() } }
+  }) }; send();
+});
+
+/* ---------- sending it ---------- */
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('send'); if (b.disabled) return; D = gather(); const stop = (fa, e) => { $('stop').innerHTML = S(fa, e) }, bare = D.works.find(w => !w.title.fa.trim() && !w.title.en.trim());
+  if (!D.works.length) { stop('هنوز اثری روی دیوار نیست.', 'There is no work on the wall yet.'); return $('one').scrollIntoView(soon) }
+  if (bare) return untitled(bare.id);
+  if (!D.name.fa.trim() && !D.name.en.trim()) { $('n-err').innerHTML = S('لطفاً نامتان را بنویسید.', 'Please write your name.'); return $('n-fa').focus() }
+  if (!D.ok.site) { $('ok-err').innerHTML = S('بدون این اجازه نمی‌توانیم صفحه‌تان را بسازیم.', 'We cannot make your page without this permission.'); $('ok-site').focus({ preventScroll: true }); return $('three').scrollIntoView(soon) }
+  b.disabled = true; b.innerHTML = t('در حال ارسال…', 'Sending…'); let r; write(); if (await save()) try { r = await next(() => ask('POST', '/send', { v: P.v })) } catch {}
+  b.disabled = false; b.innerHTML = t(b.dataset.fa, b.dataset.en); if (r?.ok || r?.code === 409) { take(r); scrollTo({ top: 0, behavior: 'instant' }); return } if (P?.stage === 'open') stop('فرستاده نشد. لطفاً دوباره امتحان کنید.', 'It could not be sent. Please try again.');
+});
+addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); const L = all('input:not([type=file],[type=checkbox]),textarea', $('form')).filter(n => n.offsetParent), n = L[L.indexOf(e.target) + 1]; n ? n.focus() : e.target.blur() } });
+document.addEventListener('visibilitychange', () => { if (!P) return; if (document.hidden) { if (dirty !== saved) save(); return } if (dirty === saved) next(async () => { try { const r = await ask('GET', ''); if (r.ok ? r.v !== P.v && dirty === saved : r.code === 404) r.ok ? take(r) : anew(r) } catch {} }) });
+addEventListener('online', () => { if (P && dirty !== saved) save() });
+
+/* ---------- language, and the start ---------- */
+function speak() { all('[data-en]').forEach(n => { n.dataset.fa ??= n.innerHTML; n.innerHTML = en() ? n.dataset.en : n.dataset.fa }); const b = $('lang'); b.textContent = en() ? 'فا' : 'EN'; b.lang = en() ? 'fa' : 'en'; b.setAttribute('aria-label', en() ? 'فارسی' : 'English') }
+$('lang').onclick = () => { if (P && !$('form').hidden) D = gather(); root.lang = en() ? 'fa' : 'en'; root.dir = en() ? 'ltr' : 'rtl'; try { localStorage.setItem('hooma-lang', root.lang) } catch {} if (P && !$('form').hidden) hangAll(!!$('works').querySelector('[data-id=""]')); speak() };
+addEventListener('keydown', () => root.classList.add('keys'), true); addEventListener('pointerdown', () => root.classList.remove('keys'), true); root.classList.add('js');
+addEventListener('hashchange', () => { const k = location.hash.slice(1).toLowerCase(); if (k && k !== key) location.reload() });
+async function open() {
+  if (!key) return draw();
+  try {
+    const r = await ask('GET', ''); if (!r.ok && r.code !== 404) throw 0; if (!r.ok) { P = null; return draw() } take(r);
+    // words that did not reach the server last time, because the line was gone
+    try { const o = JSON.parse(localStorage.getItem(shelf())); if (o && o.v === P.v && P.stage === 'open') { D = o.D; draw(); dirty++; save() } else localStorage.removeItem(shelf()) } catch {}
+  } catch { word = 'off'; const [fa, e, h] = SAY.off(); $('dear').innerHTML = S(fa, e); $('word').innerHTML = h; speak() }
+}
+open();
+}
+</script>
+</body>
+</html>

@@ -42,15 +42,22 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 .ltr .more{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(20*var(--u));margin-top:calc(6*var(--u));font-size:calc(16*var(--u))}
 .ltr .thin{text-decoration-color:rgba(16,28,77,.4)}
 .reach{display:grid;grid-template-columns:minmax(max-content,1fr) 1fr;gap:calc(10*var(--u));margin:calc(16*var(--u)) 0 calc(8*var(--u))}
-.reach a{display:flex;align-items:center;justify-content:center;min-height:max(46px,calc(50*var(--u)));padding:calc(4*var(--u)) calc(6*var(--u));border:1px solid var(--ink);text-align:center;font-size:calc(17*var(--u));line-height:1.4;white-space:nowrap}
-.reach a:first-child{background:var(--ink);color:#fff}.reach.long{grid-template-columns:1fr 1fr}.reach.long a{white-space:normal}   /* two numbers in one line of a form */
+.reach :is(a,button){display:flex;align-items:center;justify-content:center;min-height:max(46px,calc(50*var(--u)));padding:calc(4*var(--u)) calc(6*var(--u));border:1px solid var(--ink);text-align:center;font-size:calc(17*var(--u));line-height:1.4;white-space:nowrap}
+.reach :first-child{background:var(--ink);color:#fff}.reach.long{grid-template-columns:1fr 1fr}.reach.long a{white-space:normal}   /* two numbers in one line of a form */
 .where{border:0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 calc(16*var(--u));margin-top:calc(6*var(--u));border-top:1px solid rgba(16,28,77,.2);font-size:calc(15.5*var(--u))}
 .where label{position:relative;display:flex;align-items:center;min-height:44px;cursor:pointer;color:#3b4570}
 .where input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
 .where input:checked+span{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:calc(7*var(--u))}
 .where input:focus-visible+span{outline:2px solid;outline-offset:5px}
 .end{display:flex;flex-wrap:wrap;gap:0 calc(20*var(--u));align-items:center;font-size:calc(15.5*var(--u));color:#8d2418}
-.end button{min-height:44px}.end p{color:#3b4570;margin-inline-end:calc(-8*var(--u))}.end p~button{position:relative;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(7*var(--u))}.end button+button{color:var(--ink)}.end [data-no]{margin-inline-start:auto}.end [data-no]::after{content:"";position:absolute;inset:0 calc(-10*var(--u)) 0 calc(-22*var(--u))}   /* the small word answers around itself */
+.end button{min-height:44px;position:relative}.end p{color:#3b4570;margin-inline-end:calc(-8*var(--u))}.end :is(p,label)~button{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(7*var(--u))}.end button+button{color:var(--ink)}.end [data-no]{margin-inline-start:auto}.end [data-no]::after{content:"";position:absolute;inset:0 calc(-10*var(--u)) 0 calc(-22*var(--u))}   /* the small word answers around itself */
+
+/* an artist's page: what it waits for, and what can be done next */
+.ltr .may{font-size:calc(15*var(--u));line-height:1.75}.ltr .more button{min-height:44px;font-size:inherit}
+.ltr textarea{display:block;width:100%;margin-top:calc(8*var(--u));border:0;border-bottom:1px solid;border-radius:0;outline:0;background:none;color:inherit;font:inherit;font-size:max(16px,calc(18*var(--u)));line-height:1.7;resize:vertical}.ltr textarea:focus{border-bottom-width:2px}
+.ltr .of p{max-height:none}
+[data-page] .of+.may{margin-top:calc(12*var(--u))}[data-page] .reach{display:flex;flex-wrap:wrap}[data-page] .reach>*{flex:1 1 auto;padding-inline:calc(10*var(--u))}
+#pageForm{margin-bottom:calc(30*var(--u))}
 
 /* a word about what just happened */
 #note,#came{position:fixed;z-index:12;inset:auto 0 calc(20*var(--u));width:fit-content;max-width:calc(100vw - 32px);margin-inline:auto;padding:calc(10*var(--u)) calc(22*var(--u));border:1px solid rgba(244,243,238,.45);background:var(--ink);color:#fff;box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(0,0,0,.6);transition:opacity .4s}:is(#note,#came):empty{opacity:0;pointer-events:none;transition:none}
@@ -107,9 +114,18 @@ summary.again{cursor:pointer;width:fit-content;padding-block:max(0px,calc(22px -
 <div id="app" hidden>
 <header class="top"><a class="brand" href="/"><svg class="crown" viewBox="0 0 261 116" aria-hidden="true"><use href="#crown"/></svg><span>هوما آرت</span></a><div class="tools"><button type="button" id="logout">خروج</button></div></header>
 <main>
-<nav class="ways" aria-label="بخش‌ها"><a href="#requests">درخواست‌ها</a><a href="#works">گالری قدیمی</a></nav>
+<nav class="ways" aria-label="بخش‌ها"><a href="#requests">درخواست‌ها</a><a href="#pages" id="pagesTab">صفحهٔ هنرمندان</a><a href="#works">گالری قدیمی</a></nav>
 
 <section id="requests"><div class="lead"><h1 class="big">درخواست‌ها</h1><p id="fresh"></p></div><div id="subs"></div></section>
+
+<section id="pages" hidden><div class="lead"><h1 class="big">صفحهٔ هنرمندان</h1><p id="pagesSay"></p></div>
+<div class="do"><button type="button" class="thin" id="addPage">دعوت یک هنرمند</button></div>
+<form class="paper" id="pageForm" hidden novalidate><h2 class="mid">دعوت یک هنرمند</h2>
+<label class="fld"><span>نام هنرمند</span><input name="name_fa" autocomplete="off"></label>
+<label class="fld"><span>نام به انگلیسی، اگر می‌دانید</span><input name="name_en" dir="ltr" autocomplete="off"></label>
+<small class="wide">یک لینک خصوصی برای او ساخته می‌شود. لینک را در واتس‌اپ می‌فرستید و او آثارش را همان‌جا می‌گذارد. تا شما و او تأیید نکنید، چیزی در سایت نمی‌آید.</small>
+<div class="do wide"><button class="keep">ساختن لینک</button><button type="button" class="thin" data-no>انصراف</button><p class="err" role="alert"></p></div></form>
+<div id="pageList"></div></section>
 
 <div class="old" id="old" hidden>
 <div class="lead"><h1 class="big">گالری قدیمی</h1><p>این گالری در سایت بسته است و فقط شما آن را می‌بینید. نشانه‌های QR هم صفحهٔ اول سایت را باز می‌کنند.</p></div>
@@ -177,7 +193,7 @@ const change = async (m, u, b, done) => { try { const r = await api(m, u, b); co
 
 const ROLE = { artist: 'هنرمند', space: 'صاحب فضا', sponsor: 'حامی', collector: 'خریدار', viewing: 'بازدید یا دعوت', other: 'دیگر' }, ST = { new: 'تازه', contacted: 'تماس گرفته شد', done: 'بسته شد' };
 const CAT = { painting: 'نقاشی', photography: 'عکاسی', print: 'چاپ دستی', sculpture: 'مجسمه', calligraphy: 'خوشنویسی', other: 'دیگر' };
-const SHOWN = (window.EVENINGS || []).flatMap(e => e.works);
+const SHOWN = (window.EVENINGS || []).flatMap(e => e.works); let pages = [];
 let subs = [], works = [], artists = [], editing = null;
 
 /* ---------- the second of two quick taps at one place is ignored, as on the site: it would open what lies under the finger by then ---------- */
@@ -198,12 +214,12 @@ $('#login form').addEventListener('submit', async e => {
 });
 $('#logout').addEventListener('click', async () => { if (await change('POST', '/api/admin/logout')) door() });
 
-/* ---------- the parts of the page: #requests, #works, #artists, #studio ---------- */
+/* ---------- the parts of the page: #requests, #pages, #works, #artists, #studio ---------- */
 const OLD = ['works', 'artists', 'studio'];
 function part() {
-  const at = OLD.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'requests';
-  $('#requests').hidden = at !== 'requests'; $('#old').hidden = at === 'requests'; OLD.forEach(k => { $('#' + k).hidden = k !== at });
-  all('.ways a').forEach(a => { const h = a.hash.slice(1); (h === at || (a.closest('main>nav') && h === 'works' && at !== 'requests')) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
+  const at = ['pages', ...OLD].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'requests';
+  $('#requests').hidden = at !== 'requests'; $('#pages').hidden = at !== 'pages'; $('#old').hidden = !OLD.includes(at); OLD.forEach(k => { $('#' + k).hidden = k !== at });
+  all('.ways a').forEach(a => { const h = a.hash.slice(1); (h === at || (a.closest('main>nav') && h === 'works' && OLD.includes(at))) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') });
 }
 addEventListener('hashchange', () => { part(); scrollTo(0, 0) });
 
@@ -214,7 +230,7 @@ function wish(s) {
   const m = s.message || '', after = head => m.startsWith(head) ? m.slice(head.length).trim() : ''; let x, i;
   const said = t => t.split('\n').map(l => l.trim()).filter((l, i, a) => l || a[i - 1]).join('\n');   // one empty line is enough
   if ((x = after('درخواست دعوت:')) && (i = (x + '،').indexOf('،')) < 60) return { kind: `دعوت به ${x.slice(0, i).trim() || 'شب بعدی'}`, said: said(x.slice(i + 1)) };
-  if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: SHOWN.find(w => w.id === x.slice(i + 1, -1)) };
+  if ((x = after('درخواست بازدید:')) && (i = x.lastIndexOf('(')) >= 0 && /^[a-z0-9-]+\)$/.test(x.slice(i + 1))) return { kind: 'بازدید خصوصی', said: said(x.slice(0, i)), work: [...SHOWN, ...pages.flatMap(p => [...(p.live?.works || []), ...p.draft.works])].find(w => w.id === x.slice(i + 1, -1)) };
   return { kind: s.role === 'artist' ? 'دیدار با هنرمند' : ROLE[s.role] || ROLE.other, said: said(m) };
 }
 // the number that is dialled when a guest's number is pressed. It is written in many ways: with strokes or long dashes, the code of the city apart from it, the (0) of +44 (0)20, a second number or an extension behind the first
@@ -249,7 +265,7 @@ const link = l => { const u = /^https?:\/\/\S+$/i.test(l) ? l : /^[\w-]+(\.[\w-]
 const bit = (x, k, v) => new Intl.DateTimeFormat('fa-IR', { [k]: v }).formatToParts(x).find(p => p.type === k).value, day = d => { const x = new Date(d); return `${bit(x, 'day', 'numeric')} ${bit(x, 'month', 'long')}` };
 const when = d => { const x = new Date(d); return `${Date.now() - x > 2e10 ? `${day(x)} ${bit(x, 'year', 'numeric')}` : `${bit(x, 'weekday', 'long')} ${day(x)}`}، ${x.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}` };
 function letter(s) {
-  const x = wish(s), w = x.work, old = s.work && works.find(o => o.id === s.work), pic = w && (w.img || `/site/i/${w.id}.jpg`).replace(/\/i\/([^/]+)\.\w+$/, '/i/m/$1.webp');
+  const x = wish(s), w = x.work, old = s.work && works.find(o => o.id === s.work), pic = w && (w.img || `/site/i/${w.id}.jpg`).replace(/\/i\/([^/]+)\.\w+$/, '/i/m/$1.webp').replace(/^(\/uploads\/[a-f0-9]{24})\.jpg$/, '$1-m.jpg');
   return `<article class="ltr" data-st="${esc(s.status)}" data-id="${esc(s.id)}"><p class="kind"><span>${esc(x.kind)}</span><span>${when(s.at)}</span></p><h3 dir="auto">${esc(s.name)}</h3>`
     + (pic ? `<div class="of"><img src="${esc(pic)}" alt="" loading="lazy" style="--ar:${+w.ratio || 1}"><p>${esc(x.said)}</p></div>` : x.said ? `<p class="said" dir="auto">${esc(x.said)}</p>` : '')
     + (s.work ? `<p>اثر: ${esc(old ? old.title.fa || old.title.en : s.work)}</p>` : '') + (s.image ? `<a class="shot" href="${esc(s.image)}" target="_blank" rel="noopener"><img src="${esc(s.image)}" alt="عکسی که فرستاده شده" loading="lazy"></a>` : '')
@@ -323,6 +339,62 @@ function tell(l, at) {
 function came(t) { const c = $('#came'), b = t && `<button type="button">${t}</button>`; if (c.innerHTML !== b) c.innerHTML = b }   // written only when it changes, or a finger on it would press nothing
 $('#came').addEventListener('click', () => { location.hash = 'requests'; scrollTo(0, 0); if (fresh.length) { subs = [...fresh, ...subs]; fresh = []; came(''); return letters() } loadSubs(Date.now()).catch(e => { if (e.message !== 'auth') note(LOST) }) });
 
+/* ---------- the artists' pages: a private link for each, and two yeses, ours and theirs, before anything is on the site. See artists.js ---------- */
+const called = p => p.draft.name.fa || p.draft.name.en, home = p => `${location.origin}/welcome#${p.key}`, there = p => `${location.origin}/artist/${p.slug}`;
+const RANK = { sent: 0, ready: 1, open: 2, done: 3 }, waits = () => pages.filter(p => p.stage === 'sent').length;
+// what is said to an artist on WhatsApp. The owner can still change every word there
+const says = {
+  invite: p => p.draft.name.fa ? `${called(p)} گرامی، سلام.\nاز هوما آرت به شما پیام می‌دهیم. خوشحال می‌شویم آثارتان در سایت ما هم دیده شود.\nاین صفحه فقط برای شماست. آثارتان را همین‌جا برایمان بفرستید، خودتان یا گالری‌تان:\n${home(p)}\nتا شما و ما تأیید نکنیم، چیزی نمایش داده نمی‌شود.` : `Dear ${called(p)},\nWe are writing from Hooma Art. We would be glad to show your works on our site too.\nThis page is only for you. Send us your works here, yourself or through your gallery:\n${home(p)}\nNothing is shown until you and we have both agreed.`,
+  note: p => p.draft.name.fa ? `${called(p)} گرامی، سلام.\nیادداشتی در صفحهٔ خصوصی‌تان برایتان گذاشته‌ایم:\n${home(p)}` : `Dear ${called(p)},\nWe have left you a note on your private page:\n${home(p)}`,
+  ready: p => p.draft.name.fa ? `${called(p)} گرامی، سلام.\nصفحهٔ شما آماده است. لطفاً آن را ببینید و اگر می‌پسندید، همان‌جا تأیید کنید:\n${home(p)}` : `Dear ${called(p)},\nYour page is ready. Please have a look, and if you like it, agree to it there:\n${home(p)}`,
+  done: p => p.draft.name.fa ? `${called(p)} گرامی، سلام.\nصفحهٔ شما در سایت هوما آرت است:\n${there(p)}\nهر وقت خواستید چیزی اضافه کنید یا تغییر دهید، لینک خصوصی‌تان همیشه کار می‌کند.` : `Dear ${called(p)},\nYour page is on Hooma Art’s site:\n${there(p)}\nWhenever you would like to add or change something, your private link still works.`,
+};
+const tellThem = (k, p, t) => `<a href="https://wa.me/?text=${encodeURIComponent(says[k](p))}" target="_blank" rel="noopener">${t}</a>`, act = (k, t) => `<button type="button" class="thin" data-do="${k}">${t}</button>`;
+const look = p => p.draft.works.length ? `/see/${p.id}?owner#artist-${p.slug || 'preview'}` : '';
+function pageCard(p) {
+  const n = p.draft.works.length, w = p.draft.works[0], ok = p.draft.ok, st = p.stage;
+  const state = st === 'sent' ? 'منتظر شماست' : st === 'ready' ? 'منتظر تأیید هنرمند' : st === 'done' ? 'در سایت است' : p.live ? 'در سایت است؛ در حال تغییر' : p.note ? 'منتظر تغییری که خواستید' : !p.seen ? 'لینک هنوز باز نشده است' : n ? 'در حال تکمیل' : 'لینک را باز کرده است';
+  const may = [['site', 'تصویر آثار در سایت'], ['news', 'نام در دعوت‌نامه‌ها و خبرها'], ['ads', 'نام در تبلیغات حامیان']].filter(([k]) => ok[k]).map(([k, t]) => `${t} (${day(ok[k])})`);
+  const see = look(p), seeIt = `<a href="${see}">دیدن صفحه</a>`;
+  const main = st === 'sent' ? seeIt + `<button type="button" data-do="ok">تأیید</button>` : st === 'ready' ? tellThem('ready', p, 'خبر دادن در واتس‌اپ') + seeIt : st === 'done' ? `<a href="${there(p)}" target="_blank" rel="noopener">دیدن در سایت</a>` + tellThem('done', p, 'خبر دادن در واتس‌اپ') : tellThem(p.note ? 'note' : 'invite', p, 'فرستادن در واتس‌اپ') + `<button type="button" data-do="copy">کپی لینک</button>`;
+  return `<article class="ltr" data-page="${p.id}" data-v="${p.v}" data-st="${st === 'sent' ? 'new' : 'open'}"><p class="kind"><span>${state}</span><span>${when(p.at)}</span></p><h3 dir="auto">${esc(called(p))}</h3>`
+    + (w ? `<div class="of"><img src="${esc(w.img.replace('.jpg', '-m.jpg'))}" alt="" loading="lazy" style="--ar:${+w.ratio || 1}"><p>${n > 1 ? fa(n) : 'یک'} اثر${st === 'sent' && p.live ? '<br>صفحهٔ قبلی تا تأیید شما در سایت می‌ماند.' : ''}${st === 'sent' && p.us ? '<br>از همین مرورگر پر شده است؛ پس از شما، خود هنرمند هم تأیید می‌کند.' : ''}</p></div>` : '')
+    + (may.length && st !== 'open' ? `<p class="may">اجازه داده است: ${may.join('، ')}</p>` : '') + (p.live && p.yes ? `<p class="may">تأیید نمایش: ${day(p.yes.at)}${p.yes.us ? '، از مرورگر شما' : ''}</p>` : '') + (p.note ? `<p class="may">یادداشت شما: ${esc(p.note)}</p>` : '')
+    + `<div class="reach">${main}</div><div class="more">${st === 'sent' || st === 'ready' ? act('back', 'خواستن یک تغییر') : ''}${st === 'open' && see ? `<a class="thin" href="${see}">دیدن صفحه</a>` : ''}<a class="thin" href="${home(p)}" target="_blank" rel="noopener">${st === 'open' ? 'پر کردن به جای او' : 'صفحهٔ خصوصی او'}</a>${st !== 'open' ? act('copy', 'کپی لینک خصوصی') : ''}${act('key', 'لینک تازه')}${p.live ? act('off', 'برداشتن از سایت') : ''}</div><div class="end"><button type="button" data-do="del">حذف</button></div></article>`;
+}
+const tabCount = () => { const n = waits(); $('#pagesTab').textContent = 'صفحهٔ هنرمندان' + (n ? ` (${fa(n)})` : ''); return n };
+function drawPages() {
+  const n = tabCount(); $('#addPage').hidden = !pages.length || !$('#pageForm').hidden; if (!pages.length) $('#pageForm').hidden = false;
+  $('#pageForm [data-no]').hidden = !pages.length; $('#pagesSay').textContent = n ? `${n > 1 ? fa(n) : 'یک'} صفحه منتظر شماست.` : pages.length ? 'صفحه‌ای منتظر شما نیست.' : 'هر هنرمند می‌تواند این‌جا دیواری از آن خود داشته باشد.';
+  $('#pageList').innerHTML = `<div class="post">${[...pages].sort((a, b) => RANK[a.stage] - RANK[b.stage] || (a.at < b.at ? 1 : -1)).map(pageCard).join('')}</div>`;
+}
+async function loadPages(soft) { const r = await fetch('/api/admin/pages'); if (!r.ok) throw new Error(r.status); const was = String(pages.map(p => p.id + p.v)); pages = await r.json(); if (String(pages.map(p => p.id + p.v)) === was && soft) return;
+  if (soft && !$('#pages').hidden && ($('#pageList [data-yes],#pageList textarea') || touched)) { tabCount(); $('#pagesSay').innerHTML = '<button type="button" class="thin">تغییر تازه‌ای رسیده است. ببینید</button>'; return } drawPages() }
+$('#pagesSay').addEventListener('click', e => { if (e.target.closest('button')) drawPages() });
+// one card changes where it stands: the others do not move under the finger. A yes counts for the version its card shows
+async function pageDo(p, u, b, done) {
+  try { const r = await api(u ? 'POST' : 'DELETE', `/api/admin/pages/${p.id}${u}`, u ? { v: +$(`[data-page="${p.id}"]`).dataset.v, ...b } : undefined), j = await r.json(); if (r.status === 409 || r.status === 404) { note('این صفحه همین حالا تغییر کرده است. لطفاً دوباره نگاه کنید.'); return loadPages() } if (!r.ok) throw new Error(r.status);
+    const c = $(`[data-page="${p.id}"]`); if (u) { pages[pages.indexOf(p)] = j; c.outerHTML = pageCard(j); tabCount(); $(`[data-page="${p.id}"] .reach>*`).focus({ preventScroll: true }) } else { pages = pages.filter(x => x !== p); drawPages() } note(done);
+  } catch (e) { if (e.message !== 'auth') note('انجام نشد. ' + LOST) }
+}
+const SURE = { key: ['لینک قبلی دیگر کار نمی‌کند. لینک تازه ساخته شود؟', 'بله، ساخته شود'], off: ['صفحه از سایت برداشته شود؟', 'بله، برداشته شود'], del: ['صفحه، عکس‌ها و لینک برای همیشه حذف شوند؟', 'بله، حذف شوند'] };
+$('#pageList').addEventListener('click', async e => {
+  const b = e.target.closest('button'), c = b?.closest('[data-page]'), p = c && pages.find(x => x.id === c.dataset.page); if (!p) return; const k = b.dataset.do, end = c.querySelector('.end');
+  if (k === 'copy') { try { await navigator.clipboard.writeText(home(p)); note('لینک کپی شد.') } catch { prompt('لینک خصوصی', home(p)) } }
+  if (k === 'ok') { b.disabled = true; pageDo(p, '/ok', {}, p.live && !p.us ? 'تغییرها در سایت آمد.' : 'تأیید شد. حالا به هنرمند خبر بدهید تا او هم تأیید کند.') }
+  if (SURE[k]) { end.innerHTML = `<p>${SURE[k][0]}</p><button type="button" data-yes="${k}">${SURE[k][1]}</button><button type="button" data-no>نه</button>`; end.lastChild.focus() }
+  if (k === 'back') { end.innerHTML = `<label style="width:100%">چه چیزی را تغییر دهد؟<textarea rows="3" maxlength="2000"></textarea></label><button type="button" data-yes="back">فرستادن به صفحهٔ او</button><button type="button" data-no>انصراف</button>`; end.querySelector('textarea').focus() }
+  if ('no' in b.dataset) { end.innerHTML = '<button type="button" data-do="del">حذف</button>'; end.firstChild.focus() }
+  const y = b.dataset.yes; if (!y) return; const said = end.querySelector('textarea')?.value.trim(); if (y === 'back' && !said) return end.querySelector('textarea').focus(); b.disabled = true;
+  if (y === 'back') pageDo(p, '/back', { note: said }, 'یادداشت در صفحهٔ او آمد. حالا در واتس‌اپ خبر بدهید.'); if (y === 'key') pageDo(p, '/key', {}, 'لینک تازه ساخته شد.'); if (y === 'off') pageDo(p, '/off', {}, 'از سایت برداشته شد.'); if (y === 'del') pageDo(p, '', null, 'حذف شد.');
+});
+const pf = $('#pageForm'); $('#addPage').addEventListener('click', () => { pf.hidden = false; $('#addPage').hidden = true; pf.name_fa.focus() }); $('[data-no]', pf).addEventListener('click', () => { pf.hidden = true; drawPages() });
+pf.addEventListener('submit', async e => {
+  e.preventDefault(); const say = t => { $('.err', pf).textContent = t }, k = $('.keep', pf); if (!pf.name_fa.value.trim() && !pf.name_en.value.trim()) return say('لطفاً نام هنرمند را بنویسید.'); say(''); k.disabled = true;
+  try { const r = await api('POST', '/api/admin/pages', { name: { fa: pf.name_fa.value, en: pf.name_en.value } }); if (!r.ok) throw new Error(r.status); const p = await r.json(); pages.push(p); pf.reset(); pf.hidden = true; drawPages(); const c = $(`[data-page="${p.id}"]`); c.scrollIntoView({ block: 'center' }); c.querySelector('.reach a').focus({ preventScroll: true }); note('لینک ساخته شد. حالا آن را بفرستید.') } catch (x) { if (x.message !== 'auth') say(LOST) } k.disabled = false;
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden) { touched = false; loadPages(true).catch(() => {}) } }); setInterval(() => { if (!document.hidden && !$('#app').hidden) loadPages(true).catch(() => {}) }, 60000);
+
 /* ---------- what is left of the first gallery ---------- */
 function readImage(file, max = 2000) { return new Promise((ok, bad) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok({ data: c.toDataURL('image/jpeg', .9), ratio: c.width / c.height }) }; i.onerror = bad; i.src = u }) }
 const nameOf = id => { const a = artists.find(x => x.id === id); return a ? a.name.fa || a.name.en : '' }, titleOf = w => w.title.fa || w.title.en, join = a => a.filter(Boolean).map(esc).join('، ');
@@ -392,7 +464,7 @@ async function loadStudio() {
 
 // signed in already, or not yet
 async function open() {
-  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); subs = await r.json(); const rest = loadOld().catch(old); await Promise.race([rest, new Promise(f => setTimeout(f, 3000))]); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); rest.then(loadStudio).catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
+  try { const r = await fetch('/api/admin/submissions'); if (r.status === 401) return door(); if (!r.ok) throw new Error(r.status); subs = await r.json(); await loadPages().catch(() => { $('#pagesSay').textContent = 'این بخش باز نشد. لطفاً کمی بعد دوباره امتحان کنید.' }); const rest = loadOld().catch(old); await Promise.race([rest, new Promise(f => setTimeout(f, 3000))]); letters(); $('#login').hidden = true; $('#app').hidden = false; part(); rest.then(loadStudio).catch(() => {}) } catch (e) { if (e.message !== 'auth') { door(); $('#wrong').textContent = LOST } }
 }
 open();
 }
